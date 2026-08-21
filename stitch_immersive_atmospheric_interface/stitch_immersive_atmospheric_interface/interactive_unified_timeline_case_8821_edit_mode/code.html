@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PROJECT CHRONOS - Case Timeline</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;family=Vollkorn&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "surface-container-highest": "#353535",
+                "on-error-container": "#ffdad6",
+                "terminal-bg": "#0D0D0D",
+                "tertiary-fixed-dim": "#ffb3b3",
+                "surface": "#131313",
+                "primary-container": "#00e5ff",
+                "on-secondary-fixed-variant": "#624000",
+                "outline-variant": "#3b494c",
+                "on-tertiary": "#680014",
+                "inverse-surface": "#e5e2e1",
+                "on-secondary-fixed": "#291800",
+                "on-surface": "#e5e2e1",
+                "surface-container-high": "#2a2a2a",
+                "primary-fixed": "#9cf0ff",
+                "cork-base": "#2B1B17",
+                "weathered-paper": "#D9C5B2",
+                "tertiary-fixed": "#ffdad9",
+                "on-tertiary-fixed": "#400009",
+                "primary-fixed-dim": "#00daf3",
+                "on-error": "#690005",
+                "surface-bright": "#393939",
+                "secondary-fixed": "#ffddb3",
+                "on-primary-container": "#00626e",
+                "on-tertiary-fixed-variant": "#920021",
+                "inverse-primary": "#006875",
+                "on-secondary": "#452b00",
+                "surface-container": "#20201f",
+                "primary": "#c3f5ff",
+                "surface-tint": "#00daf3",
+                "on-primary-fixed-variant": "#004f58",
+                "secondary-container": "#feaa00",
+                "tertiary-container": "#ffc1c0",
+                "tertiary": "#ffe7e6",
+                "on-primary-fixed": "#001f24",
+                "on-secondary-container": "#684300",
+                "outline": "#849396",
+                "on-surface-variant": "#bac9cc",
+                "surface-variant": "#353535",
+                "secondary-fixed-dim": "#ffb950",
+                "on-primary": "#00363d",
+                "on-background": "#e5e2e1",
+                "secondary": "#ffcf8f",
+                "error": "#ffb4ab",
+                "error-container": "#93000a",
+                "surface-container-low": "#1c1b1b",
+                "connection-red": "#B22222",
+                "on-tertiary-container": "#b4002b",
+                "inverse-on-surface": "#313030",
+                "surface-container-lowest": "#0e0e0e",
+                "surface-dim": "#131313",
+                "charcoal-shadow": "#121212",
+                "background": "#131313"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+        },
+        "spacing": {
+                "stack-lg": "32px",
+                "stack-md": "16px",
+                "stack-sm": "8px",
+                "margin-mobile": "16px",
+                "margin-desktop": "32px",
+                "unit": "4px",
+                "gutter-canvas": "24px"
+        },
+        "fontFamily": {
+                "body-md": [
+                        "Inter"
+                ],
+                "label-caps": [
+                        "JetBrains Mono"
+                ],
+                "headline-lg-mobile": [
+                        "Inter"
+                ],
+                "case-title": [
+                        "Inter"
+                ],
+                "note-serif": [
+                        "Vollkorn"
+                ],
+                "headline-lg": [
+                        "Inter"
+                ],
+                "data-mono": [
+                        "JetBrains Mono"
+                ]
+        },
+        "fontSize": {
+                "body-md": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "label-caps": [
+                        "12px",
+                        {
+                                "lineHeight": "16px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "headline-lg-mobile": [
+                        "24px",
+                        {
+                                "lineHeight": "32px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "case-title": [
+                        "48px",
+                        {
+                                "lineHeight": "56px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "800"
+                        }
+                ],
+                "note-serif": [
+                        "18px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-lg": [
+                        "32px",
+                        {
+                                "lineHeight": "40px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "data-mono": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "fontWeight": "500"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+<style>
+        .neon-glow {
+            text-shadow: 0 0 10px rgba(0, 218, 243, 0.7), 0 0 20px rgba(0, 218, 243, 0.5);
+        }
+        .connection-line {
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 218, 243, 0.8) 50%, transparent 100%);
+        }
+        .cork-texture {
+            background-color: #0D0D0D;
+            background-image: radial-gradient(circle at 50% 50%, rgba(0,218,243,0.05) 0%, transparent 80%),
+                              linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+        .glass-panel, .evidence-card {
+            background: rgba(20, 20, 20, 0.4) !important;
+            backdrop-filter: blur(16px) saturate(180%) !important;
+            border: 1px solid rgba(0, 218, 243, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-panel:hover, .evidence-card:hover {
+            transform: scale(1.02) translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 218, 243, 0.15) !important;
+            border-color: rgba(0, 218, 243, 0.4);
+        }
+        
+        .evidence-card {
+            position: relative;
+        }
+        
+        .border-l-4.border-outline { border-color: rgba(132, 147, 150, 0.6) !important; }
+        .glass-panel.border-outline:hover { box-shadow: 0 12px 40px rgba(132, 147, 150, 0.15) !important; border-color: rgba(132, 147, 150, 0.4); }
+        
+        .border-l-4.border-error { border-color: rgba(255, 180, 171, 0.6) !important; }
+        .glass-panel.border-error:hover { box-shadow: 0 12px 40px rgba(255, 180, 171, 0.15) !important; border-color: rgba(255, 180, 171, 0.4); }
+        
+        .border-l-4.border-connection-red { border-color: rgba(178, 34, 34, 0.6) !important; }
+        .evidence-card.border-connection-red:hover { box-shadow: 0 12px 40px rgba(178, 34, 34, 0.15) !important; border-color: rgba(178, 34, 34, 0.4); }
+
+        .timeline-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .timeline-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .evidence-pin {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md text-body-md overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-gutter-canvas h-16 bg-terminal-bg/90 backdrop-blur-md shadow-md shadow-charcoal-shadow border-b border-primary-fixed-dim/30 hidden md:flex">
+<div class="flex items-center gap-6">
+<h1 class="font-case-title text-headline-lg-mobile text-primary tracking-tighter neon-glow">PROJECT CHRONOS</h1>
+<nav class="flex gap-4">
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors scale-95 duration-100 py-4" href="#">CASE #8821</a>
+<a class="font-label-caps text-label-caps text-primary-fixed-dim font-bold border-b-2 border-primary-fixed-dim hover:text-primary-container transition-colors scale-95 duration-100 py-4" href="#">STATUS: IN PROGRESS</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors scale-95 duration-100 py-4" href="#">ACTIVE LEADS: 14</a>
+</nav>
+</div>
+<div class="flex gap-4 text-primary-fixed-dim"><button class="flex items-center gap-2 px-3 py-1 rounded border border-primary-fixed-dim/30 hover:bg-primary-fixed-dim/10 transition-all font-label-caps text-[12px] uppercase tracking-wider" id="edit-mode-toggle"><span class="material-symbols-outlined text-[18px]">edit_note</span>Modify Timeline</button>
+<span class="material-symbols-outlined hover:text-primary-container cursor-pointer transition-colors" data-weight="fill" style="font-variation-settings: 'FILL' 1;">notifications</span>
+<span class="material-symbols-outlined hover:text-primary-container cursor-pointer transition-colors" data-weight="fill" style="font-variation-settings: 'FILL' 1;">settings</span>
+<button class="hidden flex items-center gap-2 px-3 py-1 rounded bg-primary-fixed-dim/20 border border-primary-fixed-dim text-primary shadow-[0_0_15px_rgba(0,218,243,0.4)] animate-pulse font-label-caps text-[12px] uppercase tracking-wider" id="commit-changes"><span class="material-symbols-outlined text-[18px]">check_circle</span>Commit Changes</button></div>
+</header>
+<!-- SideNavBar (Desktop) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] z-40 flex flex-col py-stack-md bg-terminal-bg border-r border-primary-fixed-dim/20 shadow-[inset_-10px_0_15px_rgba(0,0,0,0.5)] shadow-2xl docked full-height left-0 w-64 hidden md:flex">
+<div class="px-6 mb-8">
+<h2 class="font-headline-lg text-primary text-headline-lg-mobile neon-glow">CASE FILE</h2>
+<p class="font-label-caps text-label-caps text-primary-fixed-dim/60 mt-1">V.24.4-FORENSICS</p>
+</div>
+<nav class="flex-1 flex flex-col gap-2 px-4">
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant hover:bg-primary-fixed-dim/10 hover:text-primary transition-all border border-transparent hover:border-primary-fixed-dim/30" href="#">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">folder_open</span>
+<span class="font-label-caps text-label-caps">EVIDENCE</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant hover:bg-primary-fixed-dim/10 hover:text-primary transition-all border border-transparent hover:border-primary-fixed-dim/30" href="#">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">groups</span>
+<span class="font-label-caps text-label-caps">WITNESSES</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded bg-primary-fixed-dim/20 text-primary border border-primary-fixed-dim/50 shadow-[0_0_10px_rgba(0,218,243,0.2)] transform -translate-x-1 transition-all font-bold" href="#">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span class="font-label-caps text-label-caps">ALIBIS</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant hover:bg-primary-fixed-dim/10 hover:text-primary transition-all border border-transparent hover:border-primary-fixed-dim/30" href="#">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">report_problem</span>
+<span class="font-label-caps text-label-caps">VIOLATIONS</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant hover:bg-primary-fixed-dim/10 hover:text-primary transition-all border border-transparent hover:border-primary-fixed-dim/30" href="#">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">inventory_2</span>
+<span class="font-label-caps text-label-caps">ARCHIVE</span>
+</a>
+</nav>
+<div class="px-6 mt-auto">
+<div class="flex items-center gap-3 text-primary-fixed-dim/60">
+<div class="w-8 h-8 rounded-full bg-surface-container-high border border-primary-fixed-dim/50 overflow-hidden shadow-[0_0_8px_rgba(0,218,243,0.3)]">
+<img class="w-full h-full object-cover mix-blend-luminosity opacity-80" data-alt="A gritty, cinematic portrait of a lead investigator in a high-tech control room, dramatic lighting highlighting facial features, modern noir aesthetic, cyan and deep black tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuArAMytL9bgRtmaP7qDwx32pPsXfrClLVi1xZm0LYdL5qptJFkUZy5gelhJmG-w0616Qtqmp0hPk9WWGpBmZ2zsrnDkReeHmyxlUI-CE6X81kmcZRbbXihEEv1T2RxccQZnngY1ISDuvx_86D_0_Z6Ym9NxU2V9UI1pAKZ2rbrAx8qtmNPjJk0oxe_p0wUP0SNghTXyqH8g0ZcDhHyIT4hQbwmgk2Xg6EmEoL0ANpMFHYy0AN5Isg2N"/>
+</div>
+<span class="font-label-caps text-label-caps">LEAD INVESTIGATOR</span>
+</div>
+</div>
+</aside>
+<!-- BottomNavBar (Mobile) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 px-8 bg-surface-container/90 backdrop-blur-lg border-t border-primary-fixed-dim/20 shadow-[0_-4px_20px_rgba(0,0,0,0.6)] md:hidden rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-primary-fixed-dim drop-shadow-[0_0_8px_rgba(0,218,243,0.8)] transform scale-110 duration-200" href="#">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">reorder</span>
+<span class="font-label-caps text-label-caps mt-1">TIMELINE</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">map</span>
+<span class="font-label-caps text-label-caps mt-1">MAP VIEW</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">insights</span>
+<span class="font-label-caps text-label-caps mt-1">ANALYTICS</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">ios_share</span>
+<span class="font-label-caps text-label-caps mt-1">EXPORT</span>
+</a>
+</nav>
+<!-- Main Content: Canvas Area -->
+<main class="md:ml-64 mt-16 min-h-[calc(100vh-64px)] cork-texture relative p-margin-mobile md:p-margin-desktop pb-24 md:pb-margin-desktop overflow-y-auto">
+<!-- Swimlane background highlights -->
+<div class="absolute left-0 top-0 bottom-0 w-1/3 bg-primary-fixed-dim/[0.02] border-r border-primary-fixed-dim/10 hidden lg:block z-0 pointer-events-none"></div>
+<div class="absolute right-0 top-0 bottom-0 w-1/3 bg-error/[0.02] border-l border-error/10 hidden lg:block z-0 pointer-events-none"></div>
+<!-- Central Timeline Axis -->
+<div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-primary-fixed-dim/30 shadow-[0_0_8px_rgba(0,218,243,0.4)] transform -translate-x-1/2 z-0 hidden lg:block"></div>
+<div class="absolute left-8 top-0 bottom-0 w-0.5 bg-primary-fixed-dim/30 shadow-[0_0_8px_rgba(0,218,243,0.4)] z-0 lg:hidden block"></div>
+<div class="max-w-6xl mx-auto relative z-10 flex flex-col lg:items-center gap-16"><svg class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full pointer-events-none z-0 hidden lg:block" viewbox="0 0 800 1200"><path d="M 350 100 Q 200 400 350 850" fill="none" opacity="0.4" stroke="#00daf3" stroke-dasharray="2 6" stroke-width="1"></path></svg>
+<!-- Timeline Node 1 -->
+<div class="w-full lg:w-1/2 lg:pr-12 lg:self-start relative pl-12 lg:pl-0 timeline-reveal">
+<div class="absolute left-[-16px] lg:right-[-26px] lg:left-auto top-6 w-4 h-4 rounded-full bg-primary-fixed-dim shadow-[0_0_15px_#00daf3] z-20 hidden lg:block transition-all duration-300 hover:scale-150"></div>
+<div class="absolute left-[30px] top-6 w-3 h-3 rounded-full bg-primary-fixed-dim shadow-[0_0_10px_#00daf3] z-20 lg:hidden block transition-all duration-300 hover:scale-150"></div>
+<div class="evidence-card p-4 rounded-md max-w-sm ml-auto lg:mr-4"><div class="edit-controls absolute -top-3 -right-3 flex gap-1 opacity-0 transition-opacity duration-300 pointer-events-none"><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-move shadow-lg">drag_indicator</span><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-pointer shadow-lg">edit</span></div>
+<div class="flex items-center justify-between mb-3 border-b border-primary-fixed-dim/20 pb-2">
+<span class="font-data-mono text-data-mono text-primary-fixed-dim">01:10:04.291 AM</span>
+<span class="font-label-caps text-label-caps px-2 py-1 bg-surface-dim text-on-surface rounded border border-outline/30">CCTV</span>
+</div>
+<div class="mb-4"><label class="block text-[10px] uppercase text-primary-fixed-dim/50 font-label-caps mb-1">Event Description</label><textarea class="timeline-input text-body-md h-20 resize-none">Black Sedan (Plate 7XYZ89) enters alleyway</textarea></div>
+<div class="h-32 bg-surface-dim rounded overflow-hidden relative border border-primary-fixed-dim/30">
+<img class="w-full h-full object-cover opacity-90 mix-blend-luminosity filter contrast-125" data-alt="Grainy black and white CCTV footage capturing a dark sedan entering a narrow, shadowed alleyway late at night. High contrast, modern noir, digital timestamp overlay in cyan." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsEiwQ4KEPEZC6gMqgNes7z-ldVYvNp3f44lME12ILqnL_-MccGWf7s4alcs9OV_r6PnFWvLX21E9GCXkljXC2ZuojLt1t1XKWfSSnVzmM1vnxwF2gQEgnbiQGl4Gw2e0btKLbrQ-g-8BQVh_9D_n05vdvad7sT_Ukuszf6taaBh9ixdt_CxPALNAO4LdBjU81tB8226_x5PyrYCYJtWQ_bKPMAuLbj411tgmqgh1L-9wGsibExZm5"/>
+<div class="absolute inset-0 border border-primary-fixed-dim/50 shadow-[inset_0_0_15px_rgba(0,218,243,0.2)] pointer-events-none"></div>
+</div>
+<div class="mt-3 text-right flex justify-between items-center">
+<span class="font-data-mono text-[10px] text-on-surface-variant/70 tracking-widest"><span class="text-primary-fixed-dim/50">TAG:</span> VISUAL-1A</span>
+<span class="font-data-mono text-[10px] text-primary-fixed-dim/60 bg-black/40 px-1.5 py-0.5 rounded">SHA: a8f2...9c41</span>
+</div>
+</div>
+</div>
+<!-- Timeline Node 2 -->
+<div class="w-full lg:w-1/2 lg:pl-12 lg:self-end relative pl-12 lg:pl-0 timeline-reveal">
+<div class="absolute left-[-26px] top-6 w-3 h-3 rounded-full bg-outline shadow-[0_0_10px_#849396] z-20 hidden lg:block transition-all duration-300 hover:scale-150"></div>
+<div class="glass-panel p-4 rounded-md max-w-sm border-l-4 border-outline lg:ml-4"><div class="edit-controls absolute -top-3 -right-3 flex gap-1 opacity-0 transition-opacity duration-300 pointer-events-none"><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-move shadow-lg">drag_indicator</span><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-pointer shadow-lg">edit</span></div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-data-mono text-data-mono text-outline">01:20:12.842 AM</span>
+<span class="font-label-caps text-label-caps px-2 py-1 bg-surface-dim text-outline rounded border border-outline/30">SENSOR</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface">Store silent alarm triggered (Back Entrance)</p>
+<div class="mt-3 text-right"><span class="font-data-mono text-[10px] text-outline/60 bg-black/40 px-1.5 py-0.5 rounded">SHA: 7d2e...f1a4</span></div></div>
+</div>
+<!-- Timeline Node 3 -->
+<div class="w-full lg:w-1/2 lg:pr-12 lg:self-start relative pl-12 lg:pl-0 timeline-reveal">
+<div class="absolute left-[-16px] lg:right-[-26px] lg:left-auto top-6 w-4 h-4 rounded-full bg-error shadow-[0_0_15px_#ffb4ab] z-20 hidden lg:block animate-pulse transition-all duration-300 hover:scale-150"></div>
+<div class="glass-panel p-4 rounded-md max-w-sm border-l-4 border-error bg-error-container/5 lg:mr-4 ml-auto"><div class="edit-controls absolute -top-3 -right-3 flex gap-1 opacity-0 transition-opacity duration-300 pointer-events-none"><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-move shadow-lg">drag_indicator</span><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-pointer shadow-lg">edit</span></div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-data-mono text-data-mono text-error">01:22:01.005 AM</span>
+<span class="font-label-caps text-label-caps px-2 py-1 bg-error/10 border border-error/30 text-error rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">graphic_eq</span> ACOUSTIC
+                        </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface">Gunshot audio detected</p>
+<p class="font-data-mono text-data-mono text-error/80 mt-2 bg-error/5 p-1 rounded inline-block">CONF: 99.892%</p>
+<div class="mt-3 text-right"><span class="font-data-mono text-[10px] text-error/60 bg-black/40 px-1.5 py-0.5 rounded">SHA: 3c9b...8e21</span></div></div>
+</div>
+<!-- AI Overlay / Copilot panel floating nearby -->
+<div class="w-full lg:absolute lg:right-8 lg:top-1/3 lg:w-96 z-30 mt-8 lg:mt-0 glass-panel border border-primary-fixed-dim/60 rounded-lg shadow-[0_0_30px_rgba(0,218,243,0.15)] p-6 backdrop-blur-xl bg-terminal-bg/95 timeline-reveal"><div class="edit-controls absolute -top-3 -right-3 flex gap-1 opacity-0 transition-opacity duration-300 pointer-events-none"><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-move shadow-lg">drag_indicator</span><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-pointer shadow-lg">edit</span></div>
+<div class="flex items-center justify-between mb-4 border-b border-primary-fixed-dim/30 pb-3">
+<div class="flex items-center gap-3 text-primary-fixed-dim">
+<span class="material-symbols-outlined animate-pulse text-error">memory</span>
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile uppercase tracking-wider neon-glow">AI Insight</h3>
+</div>
+<span class="font-data-mono text-[10px] text-primary-fixed-dim/50 border border-primary-fixed-dim/20 px-1 rounded">SYS.ANALYST</span>
+</div>
+<div class="space-y-4">
+<div class="bg-error-container/10 border border-error/40 p-4 rounded-md relative overflow-hidden">
+<div class="absolute top-0 right-0 w-16 h-16 bg-error/10 blur-xl rounded-full translate-x-1/2 -translate-y-1/2"></div>
+<h4 class="font-label-caps text-label-caps text-error mb-2 flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">warning</span>SMT PHYSICS SOLVER CONTRADICTION</h4>
+<p class="font-body-md text-[14px] text-on-surface/90 mb-4">Suspect claim (West Diner) is kinematically inconsistent with verified timestamps.</p>
+<!-- Tactical Data Viz -->
+<div class="bg-black/60 p-3 rounded border border-error/20 mb-3 space-y-2">
+<div class="flex justify-between items-end">
+<span class="text-[10px] uppercase text-on-surface-variant font-data-mono">Alibi Claim</span>
+<span class="font-data-mono text-on-surface">35 mph</span>
+</div>
+<div class="w-full bg-surface-dim h-2 rounded overflow-hidden">
+<div class="bg-outline w-[15%] h-full"></div>
+</div>
+<div class="flex justify-between items-end pt-2 border-t border-white/5">
+<span class="text-[10px] uppercase text-error font-data-mono">Required Spd</span>
+<span class="font-data-mono text-error font-bold text-lg">240 mph</span>
+</div>
+<div class="w-full bg-surface-dim h-2 rounded overflow-hidden">
+<div class="bg-error w-full h-full relative">
+<div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+</div>
+</div>
+</div>
+<!-- Mini Map Placeholder -->
+<div class="h-20 w-full bg-[#111] rounded border border-primary-fixed-dim/20 relative overflow-hidden mb-2">
+<div class="absolute inset-0 bg-[linear-gradient(rgba(0,218,243,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(0,218,243,0.1)_1px,transparent_1px)] bg-[size:10px_10px]"></div>
+<div class="absolute top-1/2 left-1/4 w-2 h-2 bg-outline rounded-full shadow-[0_0_5px_#849396] transform -translate-y-1/2"></div>
+<div class="absolute top-1/2 right-1/4 w-2 h-2 bg-error rounded-full shadow-[0_0_8px_#ffb4ab] transform -translate-y-1/2"></div>
+<svg class="absolute inset-0 w-full h-full pointer-events-none" viewbox="0 0 100 40"><path d="M 25 20 Q 50 -10 75 20" fill="none" stroke="#ffb4ab" stroke-dasharray="2 2" stroke-width="1.5"></path></svg>
+<span class="absolute bottom-1 right-1 text-[8px] font-data-mono text-primary-fixed-dim/50">GEO-SPATIAL DELTA: 12.4mi</span>
+</div>
+</div>
+<button class="w-full py-2.5 bg-primary-fixed-dim/10 text-primary-fixed-dim border border-primary-fixed-dim/50 font-label-caps text-label-caps uppercase hover:bg-primary-fixed-dim hover:text-terminal-bg transition-colors shadow-[0_0_10px_rgba(0,218,243,0.2)]">Flag for Review</button>
+</div>
+</div>
+<!-- Timeline Node 4 -->
+<div class="w-full lg:w-1/2 lg:pl-12 lg:self-end relative pl-12 lg:pl-0 mt-8 lg:mt-0 timeline-reveal">
+<div class="absolute left-[-26px] top-6 w-4 h-4 rounded-full bg-primary-fixed-dim shadow-[0_0_15px_#00daf3] z-20 hidden lg:block transition-all duration-300 hover:scale-150"></div>
+<div class="glass-panel p-4 rounded-md max-w-sm border-l-4 border-primary-fixed-dim lg:ml-4"><div class="edit-controls absolute -top-3 -right-3 flex gap-1 opacity-0 transition-opacity duration-300 pointer-events-none"><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-move shadow-lg">drag_indicator</span><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-pointer shadow-lg">edit</span></div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-data-mono text-data-mono text-primary-fixed-dim">01:22:15.902 AM</span>
+<span class="font-label-caps text-label-caps px-2 py-1 bg-primary-fixed-dim/10 border border-primary-fixed-dim/30 text-primary-fixed-dim rounded">DIGITAL</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface">Suspect Mark Davis: Phone cell ping</p>
+<p class="font-data-mono text-data-mono text-primary-fixed-dim/80 mt-2 bg-black/40 p-2 rounded border border-primary-fixed-dim/10">Tower #42 - 200m from scene</p>
+<div class="mt-3 text-right"><span class="font-data-mono text-[10px] text-primary-fixed-dim/60 bg-black/40 px-1.5 py-0.5 rounded">SHA: 9f4a...d3c2</span></div></div>
+</div>
+<!-- Timeline Node 5 -->
+<div class="w-full lg:w-1/2 lg:pr-12 lg:self-start relative pl-12 lg:pl-0 mt-8 lg:mt-0 timeline-reveal">
+<div class="absolute left-[-16px] lg:right-[-26px] lg:left-auto top-6 w-4 h-4 rounded-full bg-connection-red shadow-[0_0_15px_#B22222] z-20 hidden lg:block transition-all duration-300 hover:scale-150"></div>
+<div class="evidence-card p-4 rounded-md max-w-sm border-l-4 border-connection-red shadow-[0_0_20px_rgba(178,34,34,0.15)] bg-surface-container-high lg:mr-4 ml-auto"><div class="edit-controls absolute -top-3 -right-3 flex gap-1 opacity-0 transition-opacity duration-300 pointer-events-none"><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-move shadow-lg">drag_indicator</span><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-pointer shadow-lg">edit</span></div>
+<div class="flex items-center justify-between mb-3 border-b border-connection-red/20 pb-2">
+<span class="font-data-mono text-data-mono text-connection-red">01:25:44.912 AM</span>
+<span class="font-label-caps text-label-caps px-2 py-1 bg-connection-red/20 border border-connection-red/50 text-connection-red rounded">CRITICAL LEAD</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface mb-2 font-bold">Black Sedan speeds away North</p>
+<div class="mt-3 text-right flex justify-between items-center">
+<span class="font-data-mono text-[10px] text-connection-red/60 tracking-widest">TAG: VISUAL-1B</span>
+<span class="font-data-mono text-[10px] text-connection-red/60 bg-black/40 px-1.5 py-0.5 rounded">SHA: f4d1...2b99</span>
+</div>
+</div>
+</div>
+<!-- Timeline Node 6 -->
+<div class="w-full lg:w-1/2 lg:pl-12 lg:self-end relative pl-12 lg:pl-0 mt-8 lg:mt-0 timeline-reveal">
+<div class="absolute left-[-26px] top-6 w-3 h-3 rounded-full bg-outline shadow-[0_0_10px_#849396] z-20 hidden lg:block transition-all duration-300 hover:scale-150"></div>
+<div class="glass-panel p-4 rounded-md max-w-sm border-l-4 border-outline lg:ml-4"><div class="edit-controls absolute -top-3 -right-3 flex gap-1 opacity-0 transition-opacity duration-300 pointer-events-none"><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-move shadow-lg">drag_indicator</span><span class="material-symbols-outlined bg-terminal-bg border border-primary-fixed-dim/50 text-primary-fixed-dim rounded-full p-1 text-[16px] cursor-pointer shadow-lg">edit</span></div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-data-mono text-data-mono text-outline">01:45:00.000 AM</span>
+<span class="font-label-caps text-label-caps px-2 py-1 bg-surface-dim border border-outline/30 text-outline rounded flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">science</span> LAB
+                        </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface">Autopsy: Estimated Time of Death window confirmed</p>
+<div class="mt-3 text-right"><span class="font-data-mono text-[10px] text-outline/60 bg-black/40 px-1.5 py-0.5 rounded">SHA: 1e5d...b7f0</span></div></div>
+</div>
+</div>
+</main>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                } else {
+                    entry.target.classList.remove('is-visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.timeline-reveal').forEach(node => {
+            observer.observe(node);
+        });
+    });
+</script>
+</body></html>

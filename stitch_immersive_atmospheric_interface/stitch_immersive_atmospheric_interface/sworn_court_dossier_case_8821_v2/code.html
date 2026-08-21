@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sworn Court Dossier - Case #8821</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;family=Vollkorn&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "secondary-fixed-dim": "#ffb950",
+                "surface-variant": "#353535",
+                "primary-container": "#00e5ff",
+                "on-primary": "#00363d",
+                "primary-fixed-dim": "#00daf3",
+                "on-error-container": "#ffdad6",
+                "on-primary-fixed-variant": "#004f58",
+                "error-container": "#93000a",
+                "connection-red": "#B22222",
+                "tertiary-fixed": "#ffdad9",
+                "secondary-fixed": "#ffddb3",
+                "on-secondary-fixed": "#291800",
+                "surface-dim": "#131313",
+                "background": "#131313",
+                "on-surface-variant": "#bac9cc",
+                "terminal-bg": "#0D0D0D",
+                "inverse-on-surface": "#313030",
+                "outline": "#849396",
+                "tertiary-fixed-dim": "#ffb3b3",
+                "surface-bright": "#393939",
+                "on-secondary-fixed-variant": "#624000",
+                "tertiary-container": "#ffc1c0",
+                "inverse-primary": "#006875",
+                "surface-container-low": "#1c1b1b",
+                "secondary": "#ffcf8f",
+                "primary": "#c3f5ff",
+                "surface-container-highest": "#353535",
+                "surface-container-high": "#2a2a2a",
+                "on-tertiary-container": "#b4002b",
+                "on-primary-fixed": "#001f24",
+                "on-tertiary-fixed-variant": "#920021",
+                "error": "#ffb4ab",
+                "cork-base": "#2B1B17",
+                "on-surface": "#e5e2e1",
+                "on-secondary-container": "#684300",
+                "surface-container": "#20201f",
+                "outline-variant": "#3b494c",
+                "surface-container-lowest": "#0e0e0e",
+                "on-secondary": "#452b00",
+                "on-background": "#e5e2e1",
+                "tertiary": "#ffe7e6",
+                "weathered-paper": "#D9C5B2",
+                "primary-fixed": "#9cf0ff",
+                "on-tertiary-fixed": "#400009",
+                "secondary-container": "#feaa00",
+                "charcoal-shadow": "#121212",
+                "on-primary-container": "#00626e",
+                "on-tertiary": "#680014",
+                "surface-tint": "#00daf3",
+                "surface": "#131313",
+                "inverse-surface": "#e5e2e1",
+                "on-error": "#690005"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+        },
+        "spacing": {
+                "stack-sm": "8px",
+                "margin-mobile": "16px",
+                "gutter-canvas": "24px",
+                "stack-md": "16px",
+                "margin-desktop": "32px",
+                "stack-lg": "32px",
+                "unit": "4px"
+        },
+        "fontFamily": {
+                "note-serif": [
+                        "Vollkorn"
+                ],
+                "body-md": [
+                        "Inter"
+                ],
+                "headline-lg-mobile": [
+                        "Inter"
+                ],
+                "label-caps": [
+                        "JetBrains Mono"
+                ],
+                "headline-lg": [
+                        "Inter"
+                ],
+                "data-mono": [
+                        "JetBrains Mono"
+                ],
+                "case-title": [
+                        "Inter"
+                ]
+        },
+        "fontSize": {
+                "note-serif": [
+                        "18px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "body-md": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-lg-mobile": [
+                        "24px",
+                        {
+                                "lineHeight": "32px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "label-caps": [
+                        "12px",
+                        {
+                                "lineHeight": "16px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "headline-lg": [
+                        "32px",
+                        {
+                                "lineHeight": "40px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "data-mono": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "fontWeight": "500"
+                        }
+                ],
+                "case-title": [
+                        "48px",
+                        {
+                                "lineHeight": "56px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "800"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+<style>
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+        }
+        .glowing-badge {
+            box-shadow: 0 0 15px rgba(0, 218, 243, 0.4);
+        }
+        .vellum-texture {
+            background-color: rgba(217, 197, 178, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            background-image: 
+                radial-gradient(circle at 100% 50%, transparent 20%, rgba(255,255,255,.2) 21%, rgba(255,255,255,.2) 34%, transparent 35%, transparent),
+                radial-gradient(circle at 0% 50%, transparent 20%, rgba(255,255,255,.2) 21%, rgba(255,255,255,.2) 34%, transparent 35%, transparent);
+            background-size: 8px 8px;
+            color: #2B1B17;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.05), 0 20px 50px rgba(0,0,0,0.6);
+        }
+        .watermark {
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0, 218, 243, 0.03) 10px, rgba(0, 218, 243, 0.03) 20px);
+        }
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(60px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-document-entry {
+            animation: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md antialiased min-h-screen flex">
+<div class="noise-overlay"></div>
+<!-- SideNavBar (Legal Binder Tab Style) -->
+<nav class="bg-surface-container-lowest/90 backdrop-blur-md fixed left-0 top-0 h-full w-64 z-40 border-r border-outline-variant/30 shadow-2xl flex flex-col py-stack-lg hidden md:flex">
+<div class="px-gutter-canvas mb-stack-lg border-b border-outline-variant/30 pb-6">
+<h1 class="font-case-title text-[28px] leading-[32px] text-primary truncate tracking-tighter uppercase">CASE #882-04</h1>
+<p class="font-data-mono text-data-mono text-outline mt-unit">OPERATOR: V. KYLE</p>
+</div>
+<div class="px-gutter-canvas mb-stack-lg">
+<button class="w-full bg-surface-container border border-primary/30 text-primary hover:bg-primary/10 hover:border-primary font-label-caps text-label-caps py-3 rounded-none uppercase transition-all duration-300 active:scale-95 flex items-center justify-center gap-2 shadow-[inset_0_0_10px_rgba(0,218,243,0)] hover:shadow-[inset_0_0_10px_rgba(0,218,243,0.2)]">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                NEW FINDING
+            </button>
+</div>
+<ul class="flex-1 space-y-1 mt-4">
+<li>
+<a class="flex items-center gap-3 px-gutter-canvas py-4 font-label-caps text-label-caps text-outline hover:text-primary hover:bg-surface-variant/30 transition-all duration-200 ease-in-out border-l-2 border-transparent hover:border-primary/50" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 0;">grid_view</span>
+                    DASHBOARD
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-gutter-canvas py-4 font-label-caps text-label-caps text-primary bg-surface-variant/50 border-l-2 border-primary shadow-[inset_2px_0_10px_rgba(0,218,243,0.1)] transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">fingerprint</span>
+                    EXHIBITS
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-gutter-canvas py-4 font-label-caps text-label-caps text-outline hover:text-primary hover:bg-surface-variant/30 transition-all duration-200 ease-in-out border-l-2 border-transparent hover:border-primary/50" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 0;">history</span>
+                    TIMELINE
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-gutter-canvas py-4 font-label-caps text-label-caps text-outline hover:text-primary hover:bg-surface-variant/30 transition-all duration-200 ease-in-out border-l-2 border-transparent hover:border-primary/50" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 0;">sports_martial_arts</span>
+                    BALLISTICS
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-gutter-canvas py-4 font-label-caps text-label-caps text-outline hover:text-primary hover:bg-surface-variant/30 transition-all duration-200 ease-in-out border-l-2 border-transparent hover:border-primary/50" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 0;">inventory_2</span>
+                    ARCHIVE
+                </a>
+</li>
+</ul>
+<ul class="space-y-1 mt-auto border-t border-outline-variant/30 pt-4">
+<li>
+<a class="flex items-center gap-3 px-gutter-canvas py-3 font-label-caps text-label-caps text-outline hover:text-on-surface hover:bg-surface-variant/30 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+                    SETTINGS
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-gutter-canvas py-3 font-label-caps text-label-caps text-outline hover:text-on-surface hover:bg-surface-variant/30 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined text-[20px]">logout</span>
+                    LOGOUT
+                </a>
+</li>
+</ul>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 relative min-h-screen bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+CiAgPHBhdGggZD0iTTAgMGg0MHY0MEgweiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0wIDEwaDQwTTEwIDB2NDBNMCAzMGg0ME0zMCAwdjQwIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4wMikiIHN0cm9rZS13aWR0aD0iMSIvPgo8L3N2Zz4=')] bg-repeat">
+<!-- TopAppBar -->
+<header class="bg-surface-container-lowest/80 backdrop-blur-xl fixed top-0 w-full z-50 border-b border-outline-variant/30 shadow-[0_4px_30px_rgba(0,0,0,0.5)] flex justify-between items-center px-gutter-canvas h-16 md:w-[calc(100%-16rem)]">
+<div class="flex items-center gap-4">
+<span class="font-case-title text-[20px] text-on-surface tracking-widest uppercase opacity-80">PROJECT CHRONOS</span>
+</div>
+<div class="flex items-center gap-6">
+<!-- Search bar placeholder -->
+<div class="hidden lg:flex items-center bg-surface-container border border-outline-variant/50 px-4 py-1.5 rounded-full focus-within:border-primary/50 focus-within:shadow-[0_0_10px_rgba(0,218,243,0.1)] transition-all">
+<span class="material-symbols-outlined text-outline text-[18px]">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-on-surface font-data-mono text-sm w-56 placeholder-outline-variant outline-none ml-2" placeholder="Query records..." type="text"/>
+</div>
+<div class="flex gap-4">
+<button class="text-outline hover:text-primary transition-colors active:scale-95 transition-transform relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-connection-red rounded-full"></span>
+</button>
+<button class="text-outline hover:text-primary transition-colors active:scale-95 transition-transform">
+<span class="material-symbols-outlined">shield</span>
+</button>
+<button class="text-outline hover:text-primary transition-colors active:scale-95 transition-transform">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Document Canvas -->
+<div class="pt-28 pb-32 px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto">
+<!-- Digital Vellum Document -->
+<div class="vellum-texture rounded-xl relative overflow-hidden watermark border border-white/20 animate-document-entry">
+<!-- Cryptographic Watermark Overlay -->
+<div class="absolute inset-0 pointer-events-none opacity-[0.03] flex items-center justify-center mix-blend-multiply">
+<span class="font-data-mono text-[120px] text-primary rotate-45 transform whitespace-nowrap">MERKLE ROOT SEALED</span>
+</div>
+<div class="p-8 md:p-12 relative z-10">
+<!-- Document Header -->
+<div class="mb-stack-lg border-b-2 border-cork-base/20 pb-8 relative">
+<div class="absolute top-0 right-0 flex flex-col items-end">
+<div class="border border-primary/50 text-primary px-3 py-1 font-data-mono text-xs flex items-center gap-2 mb-2 bg-surface-container-lowest/80 rounded-sm backdrop-blur-sm shadow-[0_0_10px_rgba(0,218,243,0.2)]">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+                        MERKLE ROOT SEALED
+                    </div>
+<div class="text-connection-red font-label-caps text-[10px] tracking-widest border border-connection-red/50 px-2 py-1 bg-surface-container-lowest/80 backdrop-blur-sm shadow-[0_0_5px_rgba(178,34,34,0.2)]">
+                        CONFIDENTIAL / FOR OFFICIAL USE ONLY
+                    </div>
+</div>
+<h2 class="font-case-title text-[40px] leading-[48px] tracking-tight text-cork-base mb-2 mt-4 uppercase">Sworn Court Dossier</h2>
+<h3 class="font-headline-lg text-[20px] text-cork-base/70 font-normal tracking-widest uppercase mb-8">CASE #8821</h3>
+<div class="flex flex-wrap gap-8 mt-6 font-data-mono text-sm text-cork-base/80 bg-white/10 backdrop-blur-sm p-4 rounded-lg border border-white/20 shadow-sm">
+<div>
+<span class="block text-[10px] uppercase text-cork-base/60 mb-1 font-bold">Generated By</span>
+<span class="text-cork-base font-semibold">SYS_ADMIN_77</span>
+</div>
+<div>
+<span class="block text-[10px] uppercase text-cork-base/60 mb-1 font-bold">Timestamp (UTC)</span>
+<span class="text-cork-base font-semibold">2024-11-28 09:42:15</span>
+</div>
+<div>
+<span class="block text-[10px] uppercase text-cork-base/60 mb-1 font-bold">Classification</span>
+<span class="text-cork-base font-semibold">LEVEL 4 - RESTRICTED</span>
+</div>
+</div>
+</div>
+<!-- Executive Summary -->
+<section class="mb-stack-lg">
+<h4 class="font-label-caps text-cork-base tracking-widest border-b border-cork-base/20 pb-2 mb-6 flex items-center gap-2 font-bold text-sm">
+<span class="material-symbols-outlined text-[18px]">summarize</span>
+                    EXECUTIVE SUMMARY
+                </h4>
+<div class="p-6 relative">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary/60 to-primary/10"></div>
+<p class="font-note-serif text-[20px] leading-[32px] text-cork-base">
+                        Forensic analysis of the provided data streams concludes with a 99.8% certainty that the primary suspect's alibi is fabricated. Gait analysis from CCTV footage at Sector 7g perfectly aligns with the biomechanical profile of Subject Alpha. Furthermore, chemical residue found on EV-001 matches trace elements recovered from the primary scene. The chain of custody remains unbroken and cryptographically verified.
+                    </p>
+</div>
+</section>
+<!-- Evidence Exhibits List -->
+<section class="mb-stack-lg">
+<h4 class="font-label-caps text-cork-base tracking-widest border-b border-cork-base/20 pb-2 mb-6 flex items-center gap-2 font-bold text-sm">
+<span class="material-symbols-outlined text-[18px]">view_list</span>
+                    EVIDENCE EXHIBITS
+                </h4>
+<div class="space-y-6">
+<!-- Exhibit 1 -->
+<div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-lg flex flex-col md:flex-row shadow-lg hover:shadow-xl transition-shadow overflow-hidden">
+<div class="w-full md:w-56 h-40 md:h-auto bg-surface-container-highest relative group overflow-hidden border-b md:border-b-0 md:border-r border-white/10">
+<div class="bg-cover bg-center w-full h-full opacity-90 sepia-[.3] contrast-125" data-alt="A macro photography shot of a sleek, black 9mm semi-automatic pistol resting on a brushed steel forensic examination table. The lighting is cold, hard, and clinical, casting sharp shadows. The mood is serious and investigative, aligning with a high-tech noir aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBZHe0WJSMsPl8EcEewd9OvgJMpuLsmQbUKOLuGcvKbeubE-W5oOcHRrt8DNXEW6qcYiFdK5q3D-cpsnjFVO1L5CWMwNS1FIUFLM2fTodd_c8xPBVbR9p7LJx-McHf7moCupI5upXm0F80kBab1lon074HApnsTLoiu9cRH8Zdz17g0_fnf9igbcFbA0qpiRi1jCfxf1eRU7e7iOhk8Bk4yzSCfrv8hzkcdKu2iouDrzoK7zWURoX2E')"></div>
+<div class="absolute top-2 left-2 bg-surface-container-lowest/80 px-2 py-1 font-data-mono text-[10px] text-primary backdrop-blur-sm border border-primary/30 shadow-[0_0_5px_rgba(0,218,243,0.3)] rounded">EV-001</div>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<h5 class="font-headline-lg text-[22px] leading-tight text-cork-base font-bold">Recovered Firearm (Glock 19)</h5>
+<span class="text-[10px] uppercase font-label-caps px-2 py-1 bg-surface-container-lowest/60 backdrop-blur border border-cork-base/20 text-cork-base flex items-center gap-1 opacity-80 rounded">
+<span class="material-symbols-outlined text-[12px]">gavel</span>
+                                        Admissible
+                                    </span>
+</div>
+<p class="font-note-serif text-[16px] text-cork-base/80 mb-4 leading-relaxed">Recovered from secondary location. Serial number obliterated; restored via acid etching process.</p>
+</div>
+<div class="bg-surface-container-lowest/30 p-2.5 font-data-mono text-[11px] text-cork-base/80 flex items-center gap-2 border-l-2 border-primary/40 backdrop-blur-md rounded-r">
+<span class="text-primary font-bold">SHA-256:</span>
+<span class="truncate">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</span>
+</div>
+</div>
+</div>
+<!-- Exhibit 2 -->
+<div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-lg flex flex-col md:flex-row shadow-lg hover:shadow-xl transition-shadow overflow-hidden">
+<div class="w-full md:w-56 h-40 md:h-auto bg-surface-container-highest relative group overflow-hidden border-b md:border-b-0 md:border-r border-white/10">
+<div class="bg-cover bg-center w-full h-full opacity-90 sepia-[.3] contrast-125" data-alt="A low-resolution, grainy night-vision CCTV still showing a silhouette of a person running down a wet, neon-lit alleyway. The image has digital artifacts, scanlines, and a cyan timecode overlay in the corner. The aesthetic is gritty cyberpunk noir, focused on surveillance." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA6QPRvM5x530oezXwTDMs8UUYsrsVUg_VSrrgWlbdbc8-DZECSVdHSR6-vZ8pKQztAZAwBUdyyWHpGKEigCfw1ME2gjOzZrIyZQYmbV6Kq56tA9ycebPO85IznVey18NtcTKspPTQMaZQiQiu3g15zpZJXLwCYqkgUKdZf-cQ0F8RNskfI2NIzDJIY6Fls69yibThO9W5Gfe23Z7CPRVekVeAOhBqrplJvpmd2vXvSExVtnyxRIRt1')"></div>
+<div class="absolute top-2 left-2 bg-surface-container-lowest/80 px-2 py-1 font-data-mono text-[10px] text-primary backdrop-blur-sm border border-primary/30 shadow-[0_0_5px_rgba(0,218,243,0.3)] rounded">EV-002</div>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<h5 class="font-headline-lg text-[22px] leading-tight text-cork-base font-bold">CCTV Gait Match Analysis</h5>
+<span class="text-[10px] uppercase font-label-caps px-2 py-1 bg-surface-container-lowest/60 backdrop-blur border border-cork-base/20 text-cork-base flex items-center gap-1 opacity-80 rounded">
+<span class="material-symbols-outlined text-[12px]">gavel</span>
+                                        Admissible
+                                    </span>
+</div>
+<p class="font-note-serif text-[16px] text-cork-base/80 mb-4 leading-relaxed">AI-assisted kinetic modeling confirming subject match across 14 distinct articulation points.</p>
+</div>
+<div class="bg-surface-container-lowest/30 p-2.5 font-data-mono text-[11px] text-cork-base/80 flex items-center gap-2 border-l-2 border-primary/40 backdrop-blur-md rounded-r">
+<span class="text-primary font-bold">SHA-256:</span>
+<span class="truncate">8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Attestation Section -->
+<section class="mt-16 pt-10 border-t-2 border-cork-base/20">
+<h4 class="font-body-md text-[20px] text-cork-base/80 tracking-[0.2em] mb-10 text-center font-bold uppercase">OFFICIAL ATTESTATION</h4>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+<!-- Signature Pad 1 -->
+<div class="border border-white/20 p-6 bg-white/10 backdrop-blur-xl relative shadow-lg rounded-xl">
+<div class="absolute top-0 right-0 w-8 h-8 border-t border-r border-primary/40 pointer-events-none rounded-tr-xl"></div>
+<div class="absolute bottom-0 left-0 w-8 h-8 border-b border-l border-primary/40 pointer-events-none rounded-bl-xl"></div>
+<div class="h-28 border-b border-cork-base/30 mb-5 flex items-end justify-center pb-2 relative">
+<div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSJ0cmFuc3BhcmVudCIvPgo8Y2lyY2xlIGN4PSIyIiBjeT0iMiIgcj0iMSIgZmlsbD0icmdiYSgxMzgsIDE0NywgMTUwLCAwLjEpIi8+Cjwvc3ZnPg==')] opacity-50"></div>
+<span class="font-body-md text-[28px] text-cork-base font-bold opacity-90 relative z-10 transform -rotate-1">J. Harrison, Det.</span>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between font-data-mono text-[11px] text-cork-base/80 border-b border-white/10 pb-1">
+<span class="uppercase tracking-widest font-bold">Signatory:</span>
+<span class="text-cork-base font-semibold">Det. James Harrison</span>
+</div>
+<div class="flex justify-between font-data-mono text-[11px] text-cork-base/80 border-b border-white/10 pb-1">
+<span class="uppercase tracking-widest font-bold">Digital ID:</span>
+<span class="text-primary font-bold drop-shadow-[0_0_2px_rgba(0,218,243,0.5)]">JH-992-ALPHA</span>
+</div>
+<div class="flex justify-between font-data-mono text-[11px] text-cork-base/80">
+<span class="uppercase tracking-widest font-bold">Timestamp:</span>
+<span class="font-semibold text-cork-base">2024-11-28T10:01:22Z</span>
+</div>
+</div>
+</div>
+<!-- Signature Pad 2 -->
+<div class="border border-white/20 p-6 bg-white/10 backdrop-blur-xl relative shadow-lg rounded-xl">
+<div class="absolute top-0 right-0 w-8 h-8 border-t border-r border-primary/40 pointer-events-none rounded-tr-xl"></div>
+<div class="absolute bottom-0 left-0 w-8 h-8 border-b border-l border-primary/40 pointer-events-none rounded-bl-xl"></div>
+<div class="h-28 border-b border-cork-base/30 mb-5 flex items-end justify-center pb-2 relative">
+<div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSJ0cmFuc3BhcmVudCIvPgo8Y2lyY2xlIGN4PSIyIiBjeT0iMiIgcj0iMSIgZmlsbD0icmdiYSgxMzgsIDE0NywgMTUwLCAwLjEpIi8+Cjwvc3ZnPg==')] opacity-50"></div>
+<span class="font-body-md text-[28px] text-cork-base font-bold opacity-90 relative z-10 transform rotate-1">Dr. S. Vance</span>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between font-data-mono text-[11px] text-cork-base/80 border-b border-white/10 pb-1">
+<span class="uppercase tracking-widest font-bold">Signatory:</span>
+<span class="text-cork-base font-semibold">Dr. Sarah Vance, CME</span>
+</div>
+<div class="flex justify-between font-data-mono text-[11px] text-cork-base/80 border-b border-white/10 pb-1">
+<span class="uppercase tracking-widest font-bold">Digital ID:</span>
+<span class="text-primary font-bold drop-shadow-[0_0_2px_rgba(0,218,243,0.5)]">SV-MED-842</span>
+</div>
+<div class="flex justify-between font-data-mono text-[11px] text-cork-base/80">
+<span class="uppercase tracking-widest font-bold">Timestamp:</span>
+<span class="font-semibold text-cork-base">2024-11-28T10:05:41Z</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div> <!-- End Vellum Padding -->
+</div> <!-- End Vellum Texture Container -->
+<!-- Footer Actions -->
+<div class="mt-12 flex flex-col md:flex-row justify-between items-center gap-6 p-6 bg-surface-container-lowest border border-outline-variant/30 shadow-lg">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 bg-white p-1 border border-outline-variant/50">
+<!-- QR Code Placeholder -->
+<div class="w-full h-full bg-cover mix-blend-multiply" data-alt="A crisp, high-contrast black and white QR code square, sharp edges, digital artifact, representing cryptographic verification, isolated on a white background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBmPhvOLexvySib60LQl6RKVsQZV_GTjpnknTDDbRMDKFjb7HFMYq9TUO5LGi03zn5mVSXgVolnM12C7VAOUhaWBWlD8L0WRD5HX2P2j6HVmog94DMvmNsUxFdyCQRbkdwHyfXj_7gYZUQFf51Jgk5Qr1zNlYwCHWUgS-lRW_rW5X-l0_LrF44HMGLX5O1_USFzb4tvTzrhTn9jmUaAW1K5xNQRgeEJZ161qBlF5TRUrij1QNpZr0AP')"></div>
+</div>
+<div>
+<div class="font-label-caps text-xs text-outline mb-1 tracking-widest">SCAN FOR INTEGRITY CHECK</div>
+<div class="font-data-mono text-sm text-primary drop-shadow-[0_0_5px_rgba(0,218,243,0.3)]">Merkle-DAG Verification Active</div>
+</div>
+</div>
+<button class="bg-surface-container border border-primary/50 text-primary hover:bg-primary hover:text-charcoal-shadow hover:shadow-[0_0_15px_rgba(0,218,243,0.4)] font-label-caps px-8 py-3 uppercase flex items-center gap-2 transition-all duration-300 rounded-none active:scale-95">
+<span class="material-symbols-outlined">download</span>
+                    DOWNLOAD PDF/A
+                </button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="bg-surface-container-lowest/90 backdrop-blur-xl fixed bottom-0 w-full md:hidden z-50 border-t border-outline-variant/30 shadow-[0_-4px_20px_rgba(0,0,0,0.5)] flex justify-around items-center h-16 w-full">
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[24px]">inventory</span>
+<span class="font-label-caps text-[10px] mt-1">Evidence</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[24px]">sports_martial_arts</span>
+<span class="font-label-caps text-[10px] mt-1">Ballistics</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined text-[24px]">history</span>
+<span class="font-label-caps text-[10px] mt-1">Timeline</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary drop-shadow-[0_0_8px_rgba(0,218,243,0.6)] active:scale-90 transition-transform relative" href="#">
+<span class="absolute -top-1 w-8 h-1 bg-primary rounded-full blur-[2px]"></span>
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">description</span>
+<span class="font-label-caps text-[10px] mt-1 font-bold">Report</span>
+</a>
+</nav>
+</body></html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Biometric Gait Analysis - PROJECT CHRONOS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;family=Vollkorn:wght@400&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "secondary-fixed-dim": "#ffb950",
+                "surface-variant": "#353535",
+                "primary-container": "#00e5ff",
+                "on-primary": "#00363d",
+                "primary-fixed-dim": "#00daf3",
+                "on-error-container": "#ffdad6",
+                "on-primary-fixed-variant": "#004f58",
+                "error-container": "#93000a",
+                "connection-red": "#B22222",
+                "tertiary-fixed": "#ffdad9",
+                "secondary-fixed": "#ffddb3",
+                "on-secondary-fixed": "#291800",
+                "surface-dim": "#131313",
+                "background": "#131313",
+                "on-surface-variant": "#bac9cc",
+                "terminal-bg": "#0D0D0D",
+                "inverse-on-surface": "#313030",
+                "outline": "#849396",
+                "tertiary-fixed-dim": "#ffb3b3",
+                "surface-bright": "#393939",
+                "on-secondary-fixed-variant": "#624000",
+                "tertiary-container": "#ffc1c0",
+                "inverse-primary": "#006875",
+                "surface-container-low": "#1c1b1b",
+                "secondary": "#ffcf8f",
+                "primary": "#c3f5ff",
+                "surface-container-highest": "#353535",
+                "surface-container-high": "#2a2a2a",
+                "on-tertiary-container": "#b4002b",
+                "on-primary-fixed": "#001f24",
+                "on-tertiary-fixed-variant": "#920021",
+                "error": "#ffb4ab",
+                "cork-base": "#2B1B17",
+                "on-surface": "#e5e2e1",
+                "on-secondary-container": "#684300",
+                "surface-container": "#20201f",
+                "outline-variant": "#3b494c",
+                "surface-container-lowest": "#0e0e0e",
+                "on-secondary": "#452b00",
+                "on-background": "#e5e2e1",
+                "tertiary": "#ffe7e6",
+                "weathered-paper": "#D9C5B2",
+                "primary-fixed": "#9cf0ff",
+                "on-tertiary-fixed": "#400009",
+                "secondary-container": "#feaa00",
+                "charcoal-shadow": "#121212",
+                "on-primary-container": "#00626e",
+                "on-tertiary": "#680014",
+                "surface-tint": "#00daf3",
+                "surface": "#131313",
+                "inverse-surface": "#e5e2e1",
+                "on-error": "#690005"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+        },
+        "spacing": {
+                "stack-sm": "8px",
+                "margin-mobile": "16px",
+                "gutter-canvas": "24px",
+                "stack-md": "16px",
+                "margin-desktop": "32px",
+                "stack-lg": "32px",
+                "unit": "4px"
+        },
+        "fontFamily": {
+                "note-serif": [
+                        "Vollkorn"
+                ],
+                "body-md": [
+                        "Inter"
+                ],
+                "headline-lg-mobile": [
+                        "Inter"
+                ],
+                "label-caps": [
+                        "JetBrains Mono"
+                ],
+                "headline-lg": [
+                        "Inter"
+                ],
+                "data-mono": [
+                        "JetBrains Mono"
+                ],
+                "case-title": [
+                        "Inter"
+                ]
+        },
+        "fontSize": {
+                "note-serif": [
+                        "18px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "body-md": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-lg-mobile": [
+                        "24px",
+                        {
+                                "lineHeight": "32px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "label-caps": [
+                        "12px",
+                        {
+                                "lineHeight": "16px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "headline-lg": [
+                        "32px",
+                        {
+                                "lineHeight": "40px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "data-mono": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "fontWeight": "500"
+                        }
+                ],
+                "case-title": [
+                        "48px",
+                        {
+                                "lineHeight": "56px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "800"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+<style>
+        .glowing-box {
+            box-shadow: 0 0 15px rgba(0, 218, 243, 0.15), inset 0 0 10px rgba(0, 218, 243, 0.05);
+        }
+        .critical-glowing-box {
+            box-shadow: 0 0 25px rgba(178, 34, 34, 0.4), inset 0 0 15px rgba(178, 34, 34, 0.2);
+        }
+        .glass-panel {
+            background: rgba(19, 19, 19, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .crt-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .scanning-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 218, 243, 0.5);
+            box-shadow: 0 0 10px rgba(0, 218, 243, 0.8);
+            animation: scan 4s linear infinite;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        @keyframes pulse-scan {
+            0%, 100% { box-shadow: 0 0 15px rgba(0, 218, 243, 0.15), inset 0 0 10px rgba(0, 218, 243, 0.05); }
+            50% { box-shadow: 0 0 25px rgba(0, 218, 243, 0.3), inset 0 0 20px rgba(0, 218, 243, 0.15); }
+        }
+        
+        .pulse-scan-anim {
+            animation: pulse-scan 3s ease-in-out infinite;
+        }
+
+        @keyframes fade-in-curve {
+            from { stroke-dashoffset: 200; opacity: 0; }
+            to { stroke-dashoffset: 0; opacity: 1; }
+        }
+        
+        .curve-reveal {
+            stroke-dasharray: 200;
+            animation: fade-in-curve 2s ease-out forwards;
+        }
+
+        .chart-grid {
+            background-size: 20px 20px;
+            background-image: 
+                linear-gradient(to right, rgba(0, 218, 243, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 218, 243, 0.05) 1px, transparent 1px);
+        }
+
+        /* Ambient Cork Base Background */
+        body {
+            background-color: theme('colors.cork-base');
+            background-image: url('data:image/svg+xml,%3Csvg width="100" height="100" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100" height="100" filter="url(%23noise)" opacity="0.05"/%3E%3C/svg%3E');
+        }
+
+    </style>
+</head>
+<body class="text-on-background min-h-screen font-body-md antialiased overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-gutter-canvas h-16 bg-terminal-bg/90 backdrop-blur-xl border-b border-white/10 shadow-md shadow-charcoal-shadow">
+<div class="flex items-center gap-6">
+<span class="font-case-title text-headline-lg-mobile text-primary tracking-tighter">PROJECT CHRONOS</span>
+<nav class="hidden md:flex gap-6">
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary-container transition-colors scale-95 duration-100" href="#">CASE #8821</a>
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary-container transition-colors scale-95 duration-100" href="#">STATUS: IN PROGRESS</a>
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary-container transition-colors scale-95 duration-100" href="#">ACTIVE LEADS: 14</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="text-primary-fixed-dim hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+<button aria-label="Settings" class="text-primary-fixed-dim hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="hidden md:flex fixed left-0 top-16 h-[calc(100vh-64px)] z-40 flex-col py-stack-md bg-cork-base shadow-[inset_-10px_0_15px_rgba(0,0,0,0.5)] shadow-2xl w-64">
+<div class="px-6 mb-8 flex flex-col items-center">
+<div class="w-16 h-16 rounded-full bg-surface-container overflow-hidden border-2 border-outline-variant mb-4 relative">
+<img alt="Lead Investigator Avatar" class="object-cover w-full h-full grayscale opacity-80" data-alt="A gritty, high-contrast black and white portrait of a lead forensic investigator in a dimly lit, high-tech server room. Hard shadows emphasize intense focus. Modern noir aesthetic, cinematic lighting, highly detailed." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWm_8Wp6wKa2LklynZ9PrwvGay1qEN8Mg_a9cuJuBZuNR-Z5psCoHuv4HQ9Py_8bzi4Xcbdve1OznMpuKxQx91UHmvtgyS4z-iNOIeVXKHXbx5qT0nofBeCdcS23lC8cf9kAucDEkHWwmEzKwHJZVe6VUnYok37qEuE5WJ_vR6Jhw1tc1OZAe74cwokvFGmwtu8B-POAGyuR9liu-BZZO7gbrIKlF4uRirQw1vNUKnbcON5CowIqLe"/>
+</div>
+<h2 class="font-headline-lg text-primary text-center">CASE FILE</h2>
+<p class="font-label-caps text-label-caps text-weathered-paper/70 mt-1">V.24.4-FORENSICS</p>
+</div>
+<nav class="flex-1 flex flex-col gap-2 px-4">
+<a class="bg-weathered-paper text-on-secondary-container shadow-sm transform -translate-x-1 flex items-center gap-3 px-4 py-3 rounded-DEFAULT font-label-caps text-label-caps transition-all duration-300" href="#">
+<span class="material-symbols-outlined">folder_open</span>
+                EVIDENCE
+            </a>
+<a class="text-weathered-paper/70 hover:bg-white/5 hover:bg-white/10 transition-all duration-300 flex items-center gap-3 px-4 py-3 rounded-DEFAULT font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">groups</span>
+                WITNESSES
+            </a>
+<a class="text-weathered-paper/70 hover:bg-white/5 hover:bg-white/10 transition-all duration-300 flex items-center gap-3 px-4 py-3 rounded-DEFAULT font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">verified_user</span>
+                ALIBIS
+            </a>
+<a class="text-weathered-paper/70 hover:bg-white/5 hover:bg-white/10 transition-all duration-300 flex items-center gap-3 px-4 py-3 rounded-DEFAULT font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-connection-red">report_problem</span>
+                VIOLATIONS
+            </a>
+<a class="text-weathered-paper/70 hover:bg-white/5 hover:bg-white/10 transition-all duration-300 flex items-center gap-3 px-4 py-3 rounded-DEFAULT font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+                ARCHIVE
+            </a>
+</nav>
+</aside>
+<!-- Main Canvas -->
+<main class="pt-24 pb-24 md:pb-8 pl-0 md:pl-[280px] pr-4 md:pr-gutter-canvas min-h-screen bg-background">
+<!-- Header Section -->
+<div class="mb-stack-lg flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+<div>
+<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mb-2">BIOMETRIC GAIT ANALYSIS</h1>
+<p class="font-data-mono text-data-mono text-primary-fixed-dim">MODULE: KINEMATIC_RECOGNITION_v3.4 // SUBJ: MARK DAVIS vs UNKNOWN</p>
+</div>
+<!-- Match Verdict Badge -->
+<div class="critical-glowing-box bg-surface-container/90 border border-connection-red/50 p-4 rounded-DEFAULT flex items-center gap-4 min-w-[300px]">
+<div class="w-12 h-12 bg-connection-red/20 rounded-full flex items-center justify-center border border-connection-red text-connection-red">
+<span class="material-symbols-outlined text-[32px]">fingerprint</span>
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-connection-red uppercase mb-1">BIOMETRIC MATCH DETECTED</div>
+<div class="font-data-mono text-data-mono text-on-surface">92.4% Certainty <span class="text-surface-variant mx-1">|</span> CS: 0.924</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-canvas items-start">
+<!-- Video Analysis Area (Left) -->
+<div class="xl:col-span-8 flex flex-col gap-gutter-canvas">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Source A: CCTV -->
+<div class="glass-panel p-1 flex flex-col relative glowing-box pulse-scan-anim overflow-hidden rounded-DEFAULT">
+<div class="bg-surface-container-lowest px-3 py-2 flex justify-between items-center border-b border-white/10">
+<span class="font-label-caps text-label-caps text-primary-fixed-dim">SRC A: CAM_ALLEY_NIGHT</span>
+<span class="material-symbols-outlined text-outline-variant text-[16px]">videocam</span>
+</div>
+<div class="relative aspect-video bg-black overflow-hidden group">
+<div class="crt-overlay"></div>
+<div class="scanning-line"></div>
+<!-- Placeholder for CCTV Video -->
+<div class="absolute inset-0 w-full h-full bg-surface-dim bg-cover bg-center" data-alt="A very grainy, low-light, green-tinted night vision security camera still showing a shadowed figure walking down an urban alleyway. Harsh contrast, noisy texture. Modern noir surveillance aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBRySdd4RvOIA1q7_wDAToawlfeXh5yE_iNtboC3Wu2GfZ02AVeaFffW71vxjpSSFgG6OkGyJNbCTrMaD3tBRX_84-Ldcrsv_LbTnzPXPsb6x5E24ZqkHag6CT9YJ17Z4IZS6NgKv-5OxJBg-5BuNj2CdaREKg03_HvnODUiekZy9pHiCdN9wK5VJH2wkuqKr0yM2Z6TXHz3AX7U86d9awNAGSrG8U4lB1D0OqXayjoHCU2MkegYXM5')"></div>
+<!-- Simulated 3D Skeleton Overlay -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none z-30 opacity-80" preserveaspectratio="none" viewbox="0 0 100 100">
+<polyline class="drop-shadow-[0_0_4px_rgba(0,229,255,0.8)] curve-reveal" fill="none" points="50,20 50,45 40,65 42,90" stroke="#00e5ff" stroke-width="0.5"></polyline>
+<polyline class="drop-shadow-[0_0_4px_rgba(0,229,255,0.8)] curve-reveal" fill="none" points="50,45 60,60 55,85" stroke="#00e5ff" stroke-width="0.5"></polyline>
+<polyline class="drop-shadow-[0_0_4px_rgba(0,229,255,0.8)] curve-reveal" fill="none" points="50,25 35,40 30,55" stroke="#00e5ff" stroke-width="0.5"></polyline>
+<polyline class="drop-shadow-[0_0_4px_rgba(0,229,255,0.8)] curve-reveal" fill="none" points="50,25 65,35 60,50" stroke="#00e5ff" stroke-width="0.5"></polyline>
+<circle cx="50" cy="15" fill="none" r="3" stroke="#00e5ff" stroke-width="0.5"></circle>
+<!-- Joint Nodes -->
+<circle cx="50" cy="45" fill="#00e5ff" r="1"></circle>
+<circle cx="40" cy="65" fill="#00e5ff" r="1"></circle>
+<circle cx="60" cy="60" fill="#00e5ff" r="1"></circle>
+</svg>
+<div class="absolute bottom-2 left-2 font-data-mono text-[10px] text-primary-fixed-dim bg-black/60 px-2 py-1 rounded-DEFAULT backdrop-blur-sm border border-primary-fixed-dim/30">
+                                REC: 2023-11-14 02:14:09
+                            </div>
+</div>
+<div class="bg-surface-container-low p-2 font-data-mono text-[11px] text-on-surface-variant break-all border-t border-white/5">
+                            SHA-256: 8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4
+                        </div>
+</div>
+<!-- Source B: Golden Sample -->
+<div class="glass-panel p-1 flex flex-col relative glowing-box pulse-scan-anim overflow-hidden rounded-DEFAULT">
+<div class="bg-surface-container-lowest px-3 py-2 flex justify-between items-center border-b border-white/10">
+<span class="font-label-caps text-label-caps text-secondary-container">SRC B: SUBJ_DAVIS_REF</span>
+<span class="material-symbols-outlined text-secondary-container/50 text-[16px]">verified</span>
+</div>
+<div class="relative aspect-video bg-black overflow-hidden group">
+<div class="scanning-line" style="animation-delay: 2s; background: rgba(254, 170, 0, 0.5); box-shadow: 0 0 10px rgba(254, 170, 0, 0.8);"></div>
+<!-- Placeholder for Clear Video -->
+<div class="absolute inset-0 w-full h-full bg-surface-dim bg-cover bg-center" data-alt="A clear, high-resolution daylight telephoto shot of a Caucasian male in his 30s walking across a concrete plaza. Neutral expression. Crisp details, cinematic depth of field. Modern forensic evidence style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCgfu3_i-y7zDEJGa0VwJICamErqeQPdhx4OCsmaAXO8-Pi7QTe8UXXgIOJRJWSeF2aEaNtzfoPOTBBKZiIfeUJf5vqejNQRf5rBtJw44I5bLQVIAtThegWZHbmh_TCaiaQfxxIrxgoawnk-YKNn9PRlRpiGPXm8YFT6JfpB46tvzDQa_6umWEgOgAu96Vl7Srfv8Dot2NAXFNabJ4PPPf0Fp-nMT52A9E2fiwp4BACsfN2yGEhjWYs')"></div>
+<!-- Simulated 3D Skeleton Overlay (Amber for reference) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none z-30 opacity-80" preserveaspectratio="none" viewbox="0 0 100 100">
+<polyline class="drop-shadow-[0_0_4px_rgba(254,170,0,0.8)] curve-reveal" fill="none" points="50,20 50,45 42,65 44,90" stroke="#feaa00" stroke-width="0.5"></polyline>
+<polyline class="drop-shadow-[0_0_4px_rgba(254,170,0,0.8)] curve-reveal" fill="none" points="50,45 58,60 53,85" stroke="#feaa00" stroke-width="0.5"></polyline>
+<polyline class="drop-shadow-[0_0_4px_rgba(254,170,0,0.8)] curve-reveal" fill="none" points="50,25 36,40 32,55" stroke="#feaa00" stroke-width="0.5"></polyline>
+<polyline class="drop-shadow-[0_0_4px_rgba(254,170,0,0.8)] curve-reveal" fill="none" points="50,25 64,35 58,50" stroke="#feaa00" stroke-width="0.5"></polyline>
+<circle cx="50" cy="15" fill="none" r="3" stroke="#feaa00" stroke-width="0.5"></circle>
+<!-- Joint Nodes -->
+<circle cx="50" cy="45" fill="#feaa00" r="1"></circle>
+<circle cx="42" cy="65" fill="#feaa00" r="1"></circle>
+<circle cx="58" cy="60" fill="#feaa00" r="1"></circle>
+</svg>
+<div class="absolute bottom-2 left-2 font-data-mono text-[10px] text-secondary-container bg-black/60 px-2 py-1 rounded-DEFAULT backdrop-blur-sm border border-secondary-container/30">
+                                REF: DEPT_CORRECTIONS_FILE
+                            </div>
+</div>
+<div class="bg-surface-container-low p-2 font-data-mono text-[11px] text-on-surface-variant break-all border-t border-white/5">
+                            SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+                        </div>
+</div>
+</div>
+<!-- Kinematic Metrics Panel -->
+<div class="glass-panel rounded-DEFAULT p-6 relative bg-surface/40 backdrop-blur-lg">
+<h3 class="font-label-caps text-label-caps text-on-surface mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary-fixed-dim">ssid_chart</span>
+                        REAL-TIME KINEMATIC METRICS
+                    </h3>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Key Data Points -->
+<div class="flex flex-col gap-4">
+<div class="bg-surface/40 backdrop-blur-lg p-4 rounded-DEFAULT border border-white/10 relative overflow-hidden shadow-[inset_0_0_20px_rgba(0,0,0,0.8)]">
+<div class="absolute top-0 right-0 w-1 h-full bg-primary-fixed-dim"></div>
+<div class="font-label-caps text-[10px] text-on-surface-variant mb-1">STRIDE LENGTH (AVG)</div>
+<div class="font-body-md font-bold text-[24px] text-primary-fixed-dim leading-none tracking-tight">1.42<span class="text-[14px] text-outline ml-1">m</span></div>
+</div>
+<div class="bg-surface/40 backdrop-blur-lg p-4 rounded-DEFAULT border border-white/10 relative overflow-hidden shadow-[inset_0_0_20px_rgba(0,0,0,0.8)]">
+<div class="absolute top-0 right-0 w-1 h-full bg-primary-fixed-dim"></div>
+<div class="font-label-caps text-[10px] text-on-surface-variant mb-1">CADENCE</div>
+<div class="font-body-md font-bold text-[24px] text-primary-fixed-dim leading-none tracking-tight">112<span class="text-[14px] text-outline ml-1">spm</span></div>
+</div>
+<div class="bg-surface/40 backdrop-blur-lg p-4 rounded-DEFAULT border border-white/10 relative overflow-hidden shadow-[inset_0_0_20px_rgba(0,0,0,0.8)]">
+<div class="absolute top-0 right-0 w-1 h-full bg-primary-fixed-dim"></div>
+<div class="font-label-caps text-[10px] text-on-surface-variant mb-1">TORSO LEAN (Δ FROM VERTICAL)</div>
+<div class="font-body-md font-bold text-[24px] text-primary-fixed-dim leading-none tracking-tight">8.5<span class="text-[14px] text-outline ml-1">°</span></div>
+</div>
+</div>
+<!-- Graph Area -->
+<div class="lg:col-span-2 bg-surface/40 backdrop-blur-lg border border-white/10 rounded-DEFAULT p-4 flex flex-col shadow-[inset_0_0_30px_rgba(0,0,0,0.9)]">
+<div class="flex justify-between items-center mb-4">
+<div class="font-label-caps text-[10px] text-on-surface-variant">JOINT ANGULAR VELOCITY (KNEE/HIP)</div>
+<div class="flex gap-4 font-label-caps text-[10px]">
+<span class="flex items-center gap-1 text-primary-fixed-dim"><div class="w-2 h-2 rounded-full bg-primary-fixed-dim"></div> SRC A</span>
+<span class="flex items-center gap-1 text-secondary-container"><div class="w-2 h-2 rounded-full bg-secondary-container"></div> SRC B</span>
+</div>
+</div>
+<!-- Mock Graph -->
+<div class="flex-1 chart-grid relative min-h-[150px] overflow-hidden">
+<svg class="absolute inset-0 w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<!-- Grid lines -->
+<line stroke="rgba(255,255,255,0.05)" stroke-dasharray="2 2" stroke-width="0.5" x1="0" x2="100" y1="50" y2="50"></line>
+<!-- SRC A Curve (Cyan) -->
+<path class="drop-shadow-[0_0_4px_rgba(0,229,255,0.8)] curve-reveal" d="M0,50 Q10,20 20,50 T40,50 T60,50 T80,50 T100,50" fill="none" stroke="#00e5ff" stroke-width="2"></path>
+<!-- SRC B Curve (Amber) -->
+<path class="drop-shadow-[0_0_4px_rgba(254,170,0,0.8)] curve-reveal" d="M0,48 Q11,22 19,49 T41,51 T59,49 T81,52 T100,48" fill="none" stroke="#feaa00" stroke-dasharray="4 2" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Contextual Sidebar / AI Copilot (Right) -->
+<div class="xl:col-span-4 flex flex-col gap-gutter-canvas h-full">
+<!-- AI Drawer -->
+<div class="glass-panel flex-1 rounded-DEFAULT flex flex-col overflow-hidden border border-white/10 relative bg-surface/40 backdrop-blur-lg">
+<div class="absolute top-0 right-0 w-24 h-24 bg-primary-container/10 blur-[30px] rounded-full pointer-events-none"></div>
+<div class="p-4 border-b border-white/10 bg-terminal-bg/50 flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed-dim text-[18px]">smart_toy</span>
+<span class="font-label-caps text-label-caps text-primary">AI COPILOT</span>
+</div>
+<span class="font-data-mono text-[10px] text-surface-variant border border-surface-variant px-1 rounded-sm">V.9.2</span>
+</div>
+<div class="p-6 flex-1 flex flex-col gap-6 font-data-mono text-data-mono overflow-y-auto custom-scrollbar">
+<div class="flex gap-3">
+<div class="mt-1 w-2 h-2 rounded-full bg-primary-fixed-dim shrink-0 shadow-[0_0_8px_rgba(0,218,243,0.8)]"></div>
+<div class="text-on-surface">
+<span class="text-primary-fixed-dim block mb-1">&gt;&gt; SYSTEM ANALYSIS COMPLETE</span>
+                                Gait analysis confirms <span class="text-connection-red font-bold">92.4% identity match</span> between Unknown Intruder and Mark Davis. 
+                            </div>
+</div>
+<div class="flex gap-3">
+<div class="mt-1 w-2 h-2 rounded-full border border-primary-fixed-dim shrink-0"></div>
+<div class="text-on-surface-variant">
+                                Stride kinematics are unique and consistent across multi-camera handoffs. The pronounced 8.5° asymmetric torso lean correlates strongly with the subject's known L4-L5 lumbar injury.
+                            </div>
+</div>
+<div class="flex gap-3">
+<div class="mt-1 w-2 h-2 rounded-full border border-primary-fixed-dim shrink-0"></div>
+<div class="text-on-surface-variant">
+                                Secondary corroboration: Arm swing amplitude differential (Left: 45°, Right: 22°) matches historical baseline within 1.2 standard deviations.
+                            </div>
+</div>
+</div>
+<div class="p-4 bg-terminal-bg border-t border-white/10 m-4 rounded-DEFAULT shadow-[inset_0_0_10px_rgba(0,0,0,0.5)]">
+<div class="relative">
+<input class="w-full bg-transparent border-none text-primary-fixed-dim font-data-mono text-[12px] placeholder-surface-variant py-2 outline-none transition-colors" placeholder="Query AI Copilot..." type="text"/>
+<span class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-4 bg-primary-fixed-dim animate-pulse"></span>
+</div>
+</div>
+</div>
+<!-- Action Panel -->
+<div class="bg-weathered-paper p-6 rounded-DEFAULT shadow-[inset_0_0_40px_rgba(0,0,0,0.1)] relative">
+<span class="material-symbols-outlined absolute top-2 left-1/2 -translate-x-1/2 text-on-secondary-container/30 text-[20px] drop-shadow-sm">push_pin</span>
+<h4 class="font-note-serif text-note-serif text-on-secondary-fixed mb-4 mt-2 text-center">Investigator Actions</h4>
+<div class="flex flex-col gap-3">
+<button class="w-full bg-primary-fixed-dim text-charcoal-shadow font-label-caps text-label-caps py-3 px-4 uppercase hover:bg-primary transition-colors flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(0,218,243,0.3)]">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+                             Log Verification
+                         </button>
+<button class="w-full border border-secondary-container text-secondary-container font-label-caps text-label-caps py-3 px-4 uppercase hover:bg-secondary-container/10 transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">note_add</span>
+                             Add Case Note
+                         </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 px-8 bg-surface-container/60 backdrop-blur-lg border-t border-white/10 shadow-[0_-4px_20px_rgba(0,0,0,0.4)] rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 font-label-caps text-label-caps hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined mb-1">reorder</span>
+            TIMELINE
+        </a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 font-label-caps text-label-caps hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined mb-1">map</span>
+            MAP VIEW
+        </a>
+<a class="flex flex-col items-center justify-center text-primary-fixed-dim drop-shadow-[0_0_8px_rgba(0,218,243,0.5)] font-label-caps text-label-caps hover:text-primary transition-all scale-110 duration-200" href="#">
+<span class="material-symbols-outlined mb-1">insights</span>
+            ANALYTICS
+        </a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 font-label-caps text-label-caps hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined mb-1">ios_share</span>
+            EXPORT
+        </a>
+</nav>
+</body></html>

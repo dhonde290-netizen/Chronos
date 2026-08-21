@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admissibility Audit - Project CHRONOS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;family=Vollkorn:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "secondary-fixed-dim": "#ffb950",
+                "surface-variant": "#353535",
+                "primary-container": "#00e5ff",
+                "on-primary": "#00363d",
+                "primary-fixed-dim": "#00daf3",
+                "on-error-container": "#ffdad6",
+                "on-primary-fixed-variant": "#004f58",
+                "error-container": "#93000a",
+                "connection-red": "#B22222",
+                "tertiary-fixed": "#ffdad9",
+                "secondary-fixed": "#ffddb3",
+                "on-secondary-fixed": "#291800",
+                "surface-dim": "#131313",
+                "background": "#131313",
+                "on-surface-variant": "#bac9cc",
+                "terminal-bg": "#0D0D0D",
+                "inverse-on-surface": "#313030",
+                "outline": "#849396",
+                "tertiary-fixed-dim": "#ffb3b3",
+                "surface-bright": "#393939",
+                "on-secondary-fixed-variant": "#624000",
+                "tertiary-container": "#ffc1c0",
+                "inverse-primary": "#006875",
+                "surface-container-low": "#1c1b1b",
+                "secondary": "#ffcf8f",
+                "primary": "#c3f5ff",
+                "surface-container-highest": "#353535",
+                "surface-container-high": "#2a2a2a",
+                "on-tertiary-container": "#b4002b",
+                "on-primary-fixed": "#001f24",
+                "on-tertiary-fixed-variant": "#920021",
+                "error": "#ffb4ab",
+                "cork-base": "#2B1B17",
+                "on-surface": "#e5e2e1",
+                "on-secondary-container": "#684300",
+                "surface-container": "#20201f",
+                "outline-variant": "#3b494c",
+                "surface-container-lowest": "#0e0e0e",
+                "on-secondary": "#452b00",
+                "on-background": "#e5e2e1",
+                "tertiary": "#ffe7e6",
+                "weathered-paper": "#D9C5B2",
+                "primary-fixed": "#9cf0ff",
+                "on-tertiary-fixed": "#400009",
+                "secondary-container": "#feaa00",
+                "charcoal-shadow": "#121212",
+                "on-primary-container": "#00626e",
+                "on-tertiary": "#680014",
+                "surface-tint": "#00daf3",
+                "surface": "#131313",
+                "inverse-surface": "#e5e2e1",
+                "on-error": "#690005"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+        },
+        "spacing": {
+                "stack-sm": "8px",
+                "margin-mobile": "16px",
+                "gutter-canvas": "24px",
+                "stack-md": "16px",
+                "margin-desktop": "32px",
+                "stack-lg": "32px",
+                "unit": "4px"
+        },
+        "fontFamily": {
+                "note-serif": [
+                        "Vollkorn"
+                ],
+                "body-md": [
+                        "Inter"
+                ],
+                "headline-lg-mobile": [
+                        "Inter"
+                ],
+                "label-caps": [
+                        "JetBrains Mono"
+                ],
+                "headline-lg": [
+                        "Inter"
+                ],
+                "data-mono": [
+                        "JetBrains Mono"
+                ],
+                "case-title": [
+                        "Inter"
+                ]
+        },
+        "fontSize": {
+                "note-serif": [
+                        "18px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "body-md": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-lg-mobile": [
+                        "24px",
+                        {
+                                "lineHeight": "32px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "label-caps": [
+                        "12px",
+                        {
+                                "lineHeight": "16px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "headline-lg": [
+                        "32px",
+                        {
+                                "lineHeight": "40px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "data-mono": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "fontWeight": "500"
+                        }
+                ],
+                "case-title": [
+                        "48px",
+                        {
+                                "lineHeight": "56px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "800"
+                        }
+                ]
+        },
+        "keyframes": {
+            fadeInUp: {
+                '0%': { opacity: '0', transform: 'translateY(20px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' }
+            }
+        },
+        "animation": {
+            'fade-in-up': 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards'
+        }
+},
+    },
+  }
+</script>
+<style>
+        .glowing-primary {
+            box-shadow: 0 0 15px rgba(0, 218, 243, 0.2);
+        }
+        .glowing-primary-border {
+            box-shadow: inset 0 0 10px rgba(0, 218, 243, 0.1), 0 0 10px rgba(0, 218, 243, 0.2);
+        }
+        .glowing-error {
+            box-shadow: 0 0 15px rgba(178, 34, 34, 0.4);
+        }
+        .glass-panel {
+            background: rgba(28, 27, 27, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .grid-bg {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md text-body-md overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-gutter-canvas h-16 bg-terminal-bg/80 backdrop-blur-xl shadow-md shadow-charcoal-shadow border-b border-white/10 hidden md:flex">
+<div class="font-case-title text-headline-lg-mobile text-primary tracking-tighter">PROJECT CHRONOS</div>
+<nav class="flex items-center space-x-6">
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary-container transition-colors scale-95 duration-100" href="#">CASE #8821</a>
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary-container transition-colors scale-95 duration-100" href="#">STATUS: IN PROGRESS</a>
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary-container transition-colors scale-95 duration-100" href="#">ACTIVE LEADS: 14</a>
+</nav>
+<div class="flex items-center space-x-4">
+<button class="text-primary-fixed-dim hover:text-primary-container transition-colors scale-95 duration-100">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-primary-fixed-dim hover:text-primary-container transition-colors scale-95 duration-100">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] z-40 flex flex-col py-stack-md bg-surface-container-low/60 backdrop-blur-xl border-r border-white/10 shadow-2xl docked full-height left-0 w-64 hidden md:flex">
+<div class="px-6 mb-8">
+<div class="flex items-center space-x-4">
+<div class="w-12 h-12 rounded-full overflow-hidden border-2 border-outline-variant">
+<img alt="Lead Investigator Avatar" class="object-cover w-full h-full" data-alt="A portrait of a gritty, experienced lead investigator in a dimly lit, high-tech noir setting, bathed in cool cyan and deep charcoal tones, highly detailed." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGHIDfcd1eq1hypr2e6vcHG22QAJ9El_Yzs3MaPqyPpxGaJYWlhgR1Y0ffg7YPl7cT6-GwX19I8qGBB588qIMey0t0-0mdone19uUzdSb24EVLZlfBdKcaZm-wNpLmUO-FL9YVM_buUZtDjBWFQCOnTmx3T3fnWMlVNlJL4etQVWIlBmiHooRS4AngAF1cE64E64P6FNG3IpBmc-d5hkWSOGy38bfxx_XO2IMq1RQ0TfhM0HDe1MsN"/>
+</div>
+<div>
+<div class="font-headline-lg text-primary text-headline-lg-mobile">CASE FILE</div>
+<div class="text-on-surface-variant font-label-caps text-label-caps">V.24.4-FORENSICS</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-4 space-y-2">
+<a class="flex items-center px-4 py-3 rounded-DEFAULT text-on-surface-variant hover:bg-white/10 hover:text-on-surface transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined mr-4" data-icon="folder_open">folder_open</span>
+                EVIDENCE
+            </a>
+<a class="flex items-center px-4 py-3 rounded-DEFAULT text-on-surface-variant hover:bg-white/10 hover:text-on-surface transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined mr-4" data-icon="groups">groups</span>
+                WITNESSES
+            </a>
+<a class="flex items-center px-4 py-3 rounded-DEFAULT text-on-surface-variant hover:bg-white/10 hover:text-on-surface transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined mr-4" data-icon="verified_user">verified_user</span>
+                ALIBIS
+            </a>
+<a class="flex items-center px-4 py-3 rounded-DEFAULT bg-surface-container-high border border-outline-variant/30 text-primary shadow-sm transform -translate-x-1 transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined mr-4" data-icon="report_problem">report_problem</span>
+                VIOLATIONS
+            </a>
+<a class="flex items-center px-4 py-3 rounded-DEFAULT text-on-surface-variant hover:bg-white/10 hover:text-on-surface transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined mr-4" data-icon="inventory_2">inventory_2</span>
+                ARCHIVE
+            </a>
+</nav>
+</aside>
+<!-- BottomNavBar (Mobile) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 px-8 bg-surface-container/60 backdrop-blur-xl shadow-[0_-4px_20px_rgba(0,0,0,0.4)] border-t border-white/10 docked full-width bottom-0 rounded-t-xl md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="reorder">reorder</span>
+            TIMELINE
+        </a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="map">map</span>
+            MAP VIEW
+        </a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="insights">insights</span>
+            ANALYTICS
+        </a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="ios_share">ios_share</span>
+            EXPORT
+        </a>
+</nav>
+<!-- Main Content Canvas -->
+<main class="pt-16 md:pl-64 pb-20 md:pb-0 min-h-screen relative overflow-hidden bg-surface-dim grid-bg">
+<!-- Decorative Ambient Shadows -->
+<div class="absolute top-0 left-1/4 w-[50vw] h-[50vw] bg-primary/10 rounded-full blur-[150px] pointer-events-none"></div>
+<div class="p-margin-mobile md:p-margin-desktop max-w-[1600px] mx-auto">
+<!-- Header Section -->
+<div class="mb-stack-lg border-b border-outline-variant/30 pb-stack-md flex flex-col md:flex-row justify-between items-start md:items-end gap-stack-md opacity-0 animate-fade-in-up" style="animation-delay: 0.1s;">
+<div>
+<h1 class="font-case-title text-headline-lg-mobile md:text-headline-lg text-on-surface mb-2 tracking-tight">PRE-TRIAL ADMISSIBILITY AUDIT - CASE #8821</h1>
+<div class="flex items-center space-x-4 font-data-mono text-data-mono text-outline">
+<span>INITIATED: 2024-10-27T08:42:00Z</span>
+<span class="w-1 h-1 bg-outline rounded-full"></span>
+<span>AUDITOR: SYSTEM AUTO</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-stack-lg">
+<!-- Main Audit Area (Left/Center) -->
+<div class="lg:col-span-8 xl:col-span-9 space-y-stack-lg">
+<!-- Audit Status Panel -->
+<div class="glass-panel p-stack-lg rounded-DEFAULT flex items-center justify-between border border-primary/30 glowing-primary-border relative overflow-hidden opacity-0 animate-fade-in-up" style="animation-delay: 0.2s;">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary shadow-[0_0_10px_rgba(0,218,243,0.8)]"></div>
+<div class="flex items-center space-x-6">
+<span class="material-symbols-outlined text-[48px] text-primary drop-shadow-[0_0_8px_rgba(0,218,243,0.5)]" data-icon="check_circle">check_circle</span>
+<div>
+<h2 class="font-headline-lg text-headline-lg-mobile text-primary mb-1 tracking-wide">CERTIFICATE OF STATUTORY ADMISSIBILITY ISSUED</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">All collected evidence nodes have passed constitutional and statutory preliminary checks.</p>
+</div>
+</div>
+</div>
+<!-- Constitutional Compliance Badges -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-stack-md">
+<div class="glass-panel border border-outline-variant/50 p-stack-md rounded-DEFAULT flex items-center justify-between hover:bg-white/5 hover:border-primary/50 transition-all cursor-default opacity-0 animate-fade-in-up" style="animation-delay: 0.3s;">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-fixed-dim" data-icon="gavel">gavel</span>
+<div>
+<h3 class="font-label-caps text-label-caps text-on-surface">4TH AMENDMENT</h3>
+<p class="font-data-mono text-[10px] text-on-surface-variant">Warrant Audit &amp; Scope Match</p>
+</div>
+</div>
+<span class="bg-primary-container/10 border border-primary-container text-primary-container px-3 py-1 rounded-sm font-data-mono text-[10px] uppercase font-bold tracking-wider glowing-primary">Compliant</span>
+</div>
+<div class="glass-panel border border-outline-variant/50 p-stack-md rounded-DEFAULT flex items-center justify-between hover:bg-white/5 hover:border-primary/50 transition-all cursor-default opacity-0 animate-fade-in-up" style="animation-delay: 0.4s;">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-fixed-dim" data-icon="record_voice_over">record_voice_over</span>
+<div>
+<h3 class="font-label-caps text-label-caps text-on-surface">5TH AMENDMENT</h3>
+<p class="font-data-mono text-[10px] text-on-surface-variant">Miranda Check (Rec: 23:42:11)</p>
+</div>
+</div>
+<span class="bg-primary-container/10 border border-primary-container text-primary-container px-3 py-1 rounded-sm font-data-mono text-[10px] uppercase font-bold tracking-wider glowing-primary">Compliant</span>
+</div>
+</div>
+<!-- Command Center Visualizers Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-stack-md">
+<!-- Tactical Search Warrant Scope -->
+<div class="glass-panel border border-outline-variant/50 rounded-DEFAULT relative overflow-hidden flex flex-col h-80 opacity-0 animate-fade-in-up hover:border-primary/30 transition-colors" style="animation-delay: 0.5s;">
+<div class="border-b border-outline-variant/30 px-stack-md py-3 flex justify-between items-center bg-surface-container/30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]" data-icon="radar">radar</span>
+<h3 class="font-label-caps text-label-caps text-on-surface">TACTICAL WARRANT SCOPE</h3>
+</div>
+<span class="font-data-mono text-[10px] text-outline">DOCKET #24-CR-89A</span>
+</div>
+<div class="flex-1 p-stack-md flex flex-col justify-center items-center relative">
+<div class="w-32 h-32 rounded-full border-2 border-primary border-dashed flex items-center justify-center relative animate-[spin_10s_linear_infinite]">
+<div class="absolute inset-0 bg-primary/5 rounded-full"></div>
+</div>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="text-center">
+<span class="font-data-mono text-xl text-primary font-bold">100%</span>
+<p class="font-data-mono text-[10px] text-on-surface-variant mt-1">SCOPE MATCH</p>
+</div>
+</div>
+<p class="font-data-mono text-[11px] text-center text-on-surface-variant mt-6 max-w-[80%]">CCTV and cell ping evidence verified against defined geographical bounding box.</p>
+</div>
+</div>
+<!-- High-Fidelity Chain of Custody Tree -->
+<div class="glass-panel border border-outline-variant/50 rounded-DEFAULT relative overflow-hidden flex flex-col h-80 opacity-0 animate-fade-in-up hover:border-primary/30 transition-colors" style="animation-delay: 0.6s;">
+<div class="border-b border-outline-variant/30 px-stack-md py-3 flex justify-between items-center bg-surface-container/30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]" data-icon="account_tree">account_tree</span>
+<h3 class="font-label-caps text-label-caps text-on-surface">FRE 902 CUSTODY TREE</h3>
+</div>
+<span class="bg-primary-container/10 border border-primary-container text-primary-container px-2 py-0.5 rounded-sm font-data-mono text-[9px] uppercase tracking-wider">Verified</span>
+</div>
+<div class="flex-1 p-stack-md flex flex-col justify-center gap-2 relative">
+<div class="flex items-center gap-3 p-2 -mx-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer group">
+<div class="w-2 h-2 bg-primary rounded-full shadow-[0_0_8px_rgba(0,218,243,0.8)] group-hover:scale-125 transition-transform"></div>
+<div class="flex-1 border-b border-outline-variant/50 border-dashed relative group-hover:border-primary/50 transition-colors"></div>
+<div class="bg-surface-container/80 px-2 py-1 rounded border border-outline-variant/50 font-data-mono text-[10px] text-on-surface group-hover:border-primary/50 transition-colors">EVD-A: CCTV 4</div>
+</div>
+<div class="flex items-center gap-3 p-2 -mx-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer group">
+<div class="w-2 h-2 bg-primary rounded-full shadow-[0_0_8px_rgba(0,218,243,0.8)] group-hover:scale-125 transition-transform"></div>
+<div class="flex-1 border-b border-outline-variant/50 border-dashed relative group-hover:border-primary/50 transition-colors"></div>
+<div class="bg-surface-container/80 px-2 py-1 rounded border border-outline-variant/50 font-data-mono text-[10px] text-on-surface group-hover:border-primary/50 transition-colors">EVD-B: PING LOG</div>
+</div>
+<div class="flex items-center gap-3 p-2 -mx-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer group">
+<div class="w-2 h-2 bg-secondary-fixed-dim rounded-full shadow-[0_0_8px_rgba(255,185,80,0.8)] group-hover:scale-125 transition-transform"></div>
+<div class="flex-1 border-b border-outline-variant/50 border-dashed relative group-hover:border-secondary-fixed-dim/50 transition-colors"></div>
+<div class="bg-surface-container/80 px-2 py-1 rounded border border-secondary-fixed-dim/30 font-data-mono text-[10px] text-secondary-fixed-dim group-hover:border-secondary-fixed-dim/50 transition-colors">EVD-C: AUDIO REC</div>
+</div>
+<div class="mt-auto border-t border-outline-variant/30 pt-3">
+<div class="font-data-mono text-[10px] text-on-surface-variant flex justify-between">
+<span>MERKLE ROOT HASH:</span>
+<span class="text-primary truncate ml-2">0x8f2a9b3c4d5e...7f1a</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Privacy & PII Redaction Row -->
+<div class="glass-panel border border-outline-variant/50 rounded-DEFAULT p-stack-md flex justify-between items-center hover:border-secondary-fixed-dim/50 transition-colors opacity-0 animate-fade-in-up" style="animation-delay: 0.7s;">
+<div class="flex items-center gap-4">
+<div class="bg-secondary-fixed-dim/10 p-2 rounded-full border border-secondary-fixed-dim/30">
+<span class="material-symbols-outlined text-secondary-fixed-dim" data-icon="visibility_off">visibility_off</span>
+</div>
+<div>
+<h3 class="font-label-caps text-label-caps text-on-surface">PRIVACY &amp; PII REDACTION</h3>
+<p class="font-data-mono text-[11px] text-on-surface-variant mt-1">Bystander blur applied. 2 CCTV feeds awaiting manual mask verification. (MASK CONF: 94%)</p>
+</div>
+</div>
+<span class="bg-secondary-container/10 border border-secondary-container text-secondary-container px-3 py-1 rounded-sm font-data-mono text-[10px] uppercase font-bold tracking-wider">Partial Review</span>
+</div>
+</div>
+<!-- Copilot Drawer (Right) -->
+<div class="lg:col-span-4 xl:col-span-3 opacity-0 animate-fade-in-up" style="animation-delay: 0.8s;">
+<div class="glass-panel border border-outline-variant/30 h-full rounded-DEFAULT p-stack-md flex flex-col relative overflow-hidden bg-surface-container-lowest/60">
+<!-- Glowing Header Accent -->
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-fixed-dim to-transparent"></div>
+<div class="flex items-center mb-stack-md border-b border-white/10 pb-3">
+<span class="material-symbols-outlined text-primary-fixed-dim mr-2" data-icon="smart_toy">smart_toy</span>
+<h3 class="font-label-caps text-label-caps text-primary tracking-widest">LEGAL AI COPILOT</h3>
+</div>
+<div class="flex-1 space-y-4 overflow-y-auto pr-2 custom-scrollbar">
+<!-- Copilot Message -->
+<div class="bg-surface-container/40 p-4 rounded border border-outline-variant/30 relative hover:border-secondary-fixed-dim/50 transition-colors backdrop-blur-md">
+<div class="absolute left-0 top-0 bottom-0 w-0.5 bg-secondary-fixed-dim rounded-l"></div>
+<p class="font-data-mono text-[12px] text-on-surface-variant mb-3 flex items-center gap-2"><span class="w-1.5 h-1.5 bg-secondary-fixed-dim rounded-full animate-pulse"></span> Analyzing constitutional risks...</p>
+<p class="font-body-md text-[14px] leading-relaxed text-inverse-surface">
+                                    All direct evidence appears sound. However, I have flagged a potential <span class="text-secondary-fixed-dim font-bold">"Fruit of the Poisonous Tree"</span> risk concerning Lead #4 (Anonymous Tip). If the tip is deemed unconstitutional, subsequent CCTV pulls may be inadmissible. Recommend securing independent corroboration.
+                                </p>
+</div>
+</div>
+<!-- Attestation Action -->
+<div class="mt-stack-md pt-stack-md border-t border-white/10">
+<button class="w-full bg-primary/10 border border-primary text-primary hover:bg-primary hover:text-charcoal-shadow font-label-caps text-label-caps py-3 rounded-none transition-all flex items-center justify-center tracking-widest uppercase glowing-primary-border">
+<span class="material-symbols-outlined mr-2 text-[18px]" data-icon="draw">draw</span>
+                                PROSECUTOR ATTESTATION
+                            </button>
+<p class="font-data-mono text-[10px] text-center mt-3 text-outline tracking-wider">DIGITAL SIGNATURE REQUIRED</p>
+</div>
+</div>
+</div>
+<!-- Connection Line Decorative SVG -->
+<svg class="absolute top-1/2 left-0 w-full h-full pointer-events-none opacity-20 -z-10" preserveaspectratio="none">
+<path d="M 0 100 Q 300 150 600 50 T 1200 200 T 1600 50" fill="transparent" stroke="var(--color-primary-fixed-dim)" stroke-dasharray="5,5" stroke-width="1"></path>
+</svg>
+</div>
+</div></main>
+</body></html>
