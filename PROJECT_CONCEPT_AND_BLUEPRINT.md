@@ -413,12 +413,29 @@ To maintain real-time field responsiveness and low query latency across multi-mo
 
 | Subsystem | Potential Bottleneck | Unoptimized Latency | Optimized Real-Time Latency | Architectural Optimization Applied |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. Mobile PWA Image Hashing** | Main UI thread blocking on 50MB photos | 1,500ms – 3,500ms | **45ms – 120ms** | Dedicated Web Workers + WebCrypto Streams API. |
-| **2. Multi-Agent Reasoning Loop** | Sequential LLM calls (Pros $\rightarrow$ Def $\rightarrow$ Legal $\rightarrow$ Judge) | 18,000ms – 35,000ms | **3,500ms – 6,500ms** | Parallel Async Fan-Out (`asyncio.gather`) reducing latency by 65%. |
-| **3. Knowledge & Vector RAG** | On-the-fly embedding generation | 2,500ms – 6,000ms | **15ms – 40ms** | Asynchronous pre-indexing upon upload + HNSW vector indexing. |
-| **4. DSA Timeline Merger** | 500k+ multi-source timestamp sorting | 800ms – 2,500ms | **< 20ms** | Custom $K$-Way Min-Heap stream merger ($O(M \log K)$). |
-| **5. SMT Physics Solver (Z3)** | Exponential NP-hard non-linear branches | 500ms – 12,000ms | **< 100ms** | Bounded 250ms solver timeout with Haversine linear fallback. |
-| **6. Cryptographic Merkle-DAG** | Full tree reconstruction on leaf insert | 350ms – 1,200ms | **< 2ms** | Incremental single-branch path hashing ($O(\log N)$). |
+---
+
+## 17. Hallucination Prevention & Zero-Fabrication Shield
+
+In forensic intelligence and criminal prosecution, AI hallucination is fatal to courtroom admissibility. Project CHRONOS implements a **5-Layer Neuro-Symbolic Anti-Hallucination Shield**:
+
+```
++--------------------------------------------------------------------------------------------------+
+|                            CHRONOS 5-LAYER ZERO-FABRICATION SHIELD                               |
++--------------------------------------------------------------------------------------------------+
+| 1. DETERMINISTIC GRAPH GROUNDING : Facts originate from the DSA Graph, never from LLM memory.   |
+| 2. DETERMINISTIC SMT SOLVER (Z3) : Physics, distance, and speed calculations bypass LLM math.    |
+| 3. ADVERSARIAL CROSS-EXAMINATION : Defense Agent actively audits and challenges ungrounded leaps.|
+| 4. GRAPHRAG STRUCTURAL TRIPLES   : Explicit topological triples eliminate relational ambiguity.  |
+| 5. POST-GENERATION GUARDRAIL     : Hard Python interceptor validates SHA-256 hashes & offsets.  |
++--------------------------------------------------------------------------------------------------+
+```
+
+### The Citation Guardrail Enforcement Flow
+* **Mandatory Citation Format**: Every generated assertion must contain an immutable reference: `[REF: EV-ID, SHA256: HASH, OFFSET: LINE]`.
+* **Deterministic Interception**: Before any report is displayed or exported, a Python guardrail cross-checks the citation against the encrypted vault.
+* **Automatic Redaction**: Any claim lacking a verified cryptographic hash or valid line reference is automatically redacted and flagged with an evidentiary warning.
+
 
 
 
