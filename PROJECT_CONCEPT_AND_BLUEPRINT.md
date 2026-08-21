@@ -303,6 +303,10 @@ forensic-data-management/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py                     # FastAPI application entrypoint
+│   │   ├── orchestration/              # CHRONOS Master Workflow Orchestrator
+│   │   │   ├── master_orchestrator.py  # Temporal case execution state machine
+│   │   │   ├── task_router.py          # Dynamic agent & pipeline dispatcher
+│   │   │   └── event_bus.py            # Asynchronous pub/sub & WebSocket broadcaster
 │   │   ├── domain/                     # Pure OOP Models (Entities, Enums, Value Objects)
 │   │   │   ├── base_evidence.py        # Abstract Base Evidence class
 │   │   │   ├── physical_evidence.py    # Weapon, Biological, Document models
@@ -324,13 +328,18 @@ forensic-data-management/
 │   │   │       ├── legal_agent.py      # Legal, Constitutional & Statutory compliance auditor
 │   │   │       └── report_synthesizer.py# Court-admissible dossier generator
 │   │   └── api/                        # REST & WebSocket Controllers
-
 │   │       ├── cases_router.py
 │   │       ├── evidence_router.py
 │   │       ├── timeline_router.py
 │   │       └── ai_router.py
+│   ├── harness/                        # CHRONOS Forensic Simulation & Evaluation Harness
+│   │   ├── simulation_harness.py       # Automated benchmark runner
+│   │   ├── scenario_generator.py       # Synthetic crime scene dataset generator
+│   │   ├── metrics_evaluator.py        # Accuracy, FAR, Recall, & Grounding evaluator
+│   │   └── adversarial_redteam.py      # Clock drift, corrupted EXIF, & tainted warrant stress-tester
 │   └── tests/                          # Rigorous unit & integration tests
 └── frontend-pwa/                       # React/TypeScript Progressive Web App
+
     ├── public/
     │   └── manifest.json               # PWA configuration & service worker
     └── src/

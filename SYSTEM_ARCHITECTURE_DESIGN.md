@@ -44,7 +44,16 @@ flowchart TB
         Router --> AuthMid --> ValMid
     end
 
-    subgraph CoreEngine ["3. Core OOP Domain & Custom DSA Engine"]
+    subgraph MasterOrchestration ["3. CHRONOS Master Workflow & Agent Orchestrator"]
+        Orchestrator["Master Investigation Orchestrator\n(Temporal Workflow & Execution State Machine)"]
+        TaskRouter["Agent & Pipeline Dispatcher\n(Coordinates Ingestion, Graph, AI & Legal Loops)"]
+        EventBus["Asynchronous Event Bus & WebSockets\n(Pub/Sub for Real-Time Case Updates)"]
+        
+        Orchestrator <--> TaskRouter
+        Orchestrator <--> EventBus
+    end
+
+    subgraph CoreEngine ["4. Core OOP Domain & Custom DSA Engine"]
         Domain["OOP Domain Models\n(Physical & Digital Evidence, Cases)"]
         StateM["State Machine Pattern\n(Chain of Custody Transitions)"]
         
@@ -60,7 +69,7 @@ flowchart TB
         Domain <--> DSA_Block
     end
 
-    subgraph HighPrecisionAI ["4. High-Precision Neuro-Symbolic AI & GraphRAG Layer"]
+    subgraph HighPrecisionAI ["5. High-Precision Neuro-Symbolic AI & GraphRAG Layer"]
         subgraph DualRetrieval ["Dual Hybrid Knowledge Extraction"]
             V_RAG[("ChromaDB / Qdrant\nDense Vector Store")]
             G_RAG["GraphRAG Subgraph Injector\n(Topological Structural Triples)"]
@@ -79,7 +88,6 @@ flowchart TB
             Agent_Legal["Legal & Constitutional Compliance Agent\n(Warrant Scope, Search & Seizure, FRE 902/65B, Privacy)"]
             JudgeAgent["Chief Forensic Synthesizer Agent\n(Consensus & Adjudication)"]
         end
-
         
         CitationGuard["Post-Generation Citation Guardrail\n(SHA-256 Hash & Offset Interceptor)"]
 
@@ -88,18 +96,29 @@ flowchart TB
         AdversarialDebate --> CitationGuard
     end
 
-    subgraph Persistence ["5. Storage & Evidence Vault Layer"]
+    subgraph HarnessLayer ["6. CHRONOS Forensic Simulation & Evaluation Harness"]
+        Harness["Automated Evaluation & Benchmark Harness\n(Daubert Standard Empirical Validator)"]
+        ScenarioInjector["Synthetic Crime Scenario Generator\n(Robbery, Homicide, Insider Exfiltration)"]
+        MetricsEngine["Forensic Accuracy & Precision Evaluator\n(FAR, Recall, Grounding Score, Latency)"]
+        RedTeamEngine["Adversarial Stress-Testing Engine\n(Corrupted EXIF, Clock Skew, Tainted Warrants)"]
+        
+        Harness --> ScenarioInjector --> MetricsEngine
+        Harness --> RedTeamEngine --> MetricsEngine
+    end
+
+    subgraph Persistence ["7. Storage & Evidence Vault Layer"]
         DB[("PostgreSQL / SQLite\nCase & Metadata DB")]
         BlobStore[("Encrypted File Vault\n(Photos, Audio, Raw Logs)")]
         AuditLog[("Cryptographic Audit Chain\n(Signed Merkle Roots)")]
     end
 
     ClientLayer <== "HTTPS / WSS" ==> APILayer
-    ValMid --> CoreEngine
-    ValMid --> HighPrecisionAI
-    CoreEngine <--> HighPrecisionAI
-    CoreEngine <--> Persistence
-    HighPrecisionAI <--> Persistence
+    ValMid --> Orchestrator
+    Orchestrator <--> CoreEngine
+    Orchestrator <--> HighPrecisionAI
+    Orchestrator <--> Persistence
+    HarnessLayer <--> Orchestrator
+
 ```
 
 ---
@@ -136,7 +155,19 @@ Every component in the architecture has a mission-critical forensic role. The ta
 
 ```
 +--------------------------------------------------------------------------------------------------+
-|                        LAYER 3: CORE OOP DOMAIN & CUSTOM DSA ENGINE                              |
+|                   LAYER 3: CHRONOS MASTER WORKFLOW & AGENT ORCHESTRATOR                          |
++--------------------------------------------------------------------------------------------------+
+```
+
+| Node Name | Architectural Role | Why It Is Crucial (Necessity) | What Fails If Removed |
+| :--- | :--- | :--- | :--- |
+| **`Orchestrator` (Master State Controller)** | Central nervous system; manages the temporal case execution state machine. | Sequences multi-step workflows (Ingestion $\rightarrow$ Hashing $\rightarrow$ Graph Construction $\rightarrow$ Adversarial Multi-Agent Debate $\rightarrow$ Legal Audit $\rightarrow$ Dossier Synthesis). | Subsystems operate in chaotic silos; agents cannot coordinate dependencies or know when an alibi check is finished. |
+| **`TaskRouter` (Agent Dispatcher)** | Dynamic task routing and pipeline scheduler. | Dispatches evidence payloads to the exact specialized agent (e.g. sends ballistics reports to Correlation Agent and search warrants to Legal Compliance Agent). | Every agent would receive irrelevant raw data, causing extreme token bloat and processing bottlenecks. |
+| **`EventBus` (Asynchronous Pub/Sub)** | Real-time event streaming across workers. | Broadcasts live WebSocket alerts when a new contradiction is flagged, an evidence hash fails, or an alibi is broken. | Frontend UI remains static; investigators have to manually refresh to see live forensic discoveries. |
+
+```
++--------------------------------------------------------------------------------------------------+
+|                        LAYER 4: CORE OOP DOMAIN & CUSTOM DSA ENGINE                              |
 +--------------------------------------------------------------------------------------------------+
 ```
 
@@ -152,7 +183,7 @@ Every component in the architecture has a mission-critical forensic role. The ta
 
 ```
 +--------------------------------------------------------------------------------------------------+
-|               LAYER 4: HIGH-PRECISION NEURO-SYMBOLIC AI & GRAPHRAG LAYER                         |
+|               LAYER 5: HIGH-PRECISION NEURO-SYMBOLIC AI & GRAPHRAG LAYER                         |
 +--------------------------------------------------------------------------------------------------+
 ```
 
@@ -170,10 +201,22 @@ Every component in the architecture has a mission-critical forensic role. The ta
 | **`JudgeAgent` (Chief Synthesizer)** | Adjudicates consensus between prosecution, defense & legal counsel. | Evaluates the debate and only admits legally compliant, battle-tested conclusions into the dossier. | Reports contain unverified hypotheses, inadmissible evidence, and speculative conclusions. |
 | **`CitationGuard` (Citation Guardrail)** | Cryptographic hash & line offset validator. | Intercepts the generated report, verifies that every citation points to a real SHA-256 hash in the database, and redacts ungrounded claims. | AI hallucinations slip into courtroom documents, destroying the prosecution's credibility. |
 
+```
++--------------------------------------------------------------------------------------------------+
+|               LAYER 6: CHRONOS FORENSIC SIMULATION & EVALUATION HARNESS                          |
++--------------------------------------------------------------------------------------------------+
+```
+
+| Node Name | Architectural Role | Why It Is Crucial (Necessity) | What Fails If Removed |
+| :--- | :--- | :--- | :--- |
+| **`Harness` (Evaluation Suite)** | Automated empirical test harness satisfying the legal *Daubert Standard*. | Evaluates the entire forensic engine against standardized, reproducible ground-truth crime scenarios. | The platform cannot scientifically prove its accuracy in academic papers or legal certifications. |
+| **`ScenarioInjector` (Synthetic Crime Injector)** | Injects complex multi-modal test scenarios (Homicide, Robbery, Insider Exfiltration). | Provides reproducible benchmarking data with known ground-truth suspects, timestamps, and evidence bags. | Developers cannot test edge cases without real-world police crime data. |
+| **`MetricsEngine` (Precision & Accuracy Evaluator)** | Calculates quantitative forensic metrics (Precision, Recall, False Accusation Rate, Grounding Fidelity). | Provides rigorous empirical validation numbers needed for research publications (IEEE, ACM, DFRWS). | Claims of system accuracy remain subjective and unquantified. |
+| **`RedTeamEngine` (Adversarial Stress-Tester)** | Injects corrupted EXIF data, drifted timestamps, forged alibis, and prompt injection attacks. | Stresses the system against adversarial hacking attempts, clock drift, and corrupted evidence. | System fails silently when deployed in messy, hostile real-world crime environments. |
 
 ```
 +--------------------------------------------------------------------------------------------------+
-|                        LAYER 5: STORAGE & EVIDENCE VAULT LAYER                                   |
+|                        LAYER 7: STORAGE & EVIDENCE VAULT LAYER                                   |
 +--------------------------------------------------------------------------------------------------+
 ```
 
@@ -184,6 +227,7 @@ Every component in the architecture has a mission-critical forensic role. The ta
 | **`AuditLog` (Cryptographic Audit Chain)** | Immutable append-only log of signed Merkle roots. | Provides a legally admissible record of every action taken in the system since case creation. | Defense attorneys can argue evidence logs were tampered with or modified after the fact. |
 
 ---
+
 
 ## 3. OOP Domain Model: Class & Pattern Hierarchy (UML)
 
@@ -529,11 +573,15 @@ graph TD
 
 | Subsystem | Key Classes / Modules | Core Responsibility |
 | :--- | :--- | :--- |
+| **Master Orchestration** | `InvestigationOrchestrator`, `TaskRouter`, `EventBus` | Manages end-to-end case execution state machine, dispatches specialized agents, and streams WebSocket events. |
+
 | **Domain OOP** | `BaseEvidence`, `PhysicalEvidence`, `DigitalEvidence`, `Case`, `ChainOfCustody` | Encapsulates domain rules, state transitions, polymorphic behaviors, and data validation. |
 | **Custom DSA Engine** | `TemporalGraph`, `MinHeap`, `MerkleDAG`, `Trie`, `DisjointSetUnion` | High-efficiency event sorting, relationship graph traversals, IOC lookups, and tamper verification. |
 | **PWA Field Client** | `CameraScanner.tsx`, `OfflineSyncWorker.ts`, `EvidenceForm.tsx`, `GraphViz.tsx` | Mobile photo capture, GPS acquisition, offline IndexedDB storage, and interactive graph/timeline UI. |
 | **Multimodal RAG** | `MultimodalEmbedder`, `VectorStore`, `GraphRAGInjector`, `HierarchicalChunker` | Computes OpenCLIP/Gemini embeddings and injects topological graph triples with full-page context. |
 | **Precision AI Core** | `SMTSolver`, `TreeOfThoughtsEngine`, `AdversarialDebateController`, `CitationGuardrail` | Math constraint validation, hypothesis branching, adversarial cross-examination, and citation verification. |
 | **Legal & Jurisprudence AI** | `LegalComplianceAgent`, `StatutoryAdmissibilityEngine`, `PrivacyRedactor` | Audits search warrant scopes, constitutional rules (4th/5th Amend), FRE 902/65B admissibility, and GDPR/PII redactions. |
+| **Simulation & Evaluation Harness** | `ForensicHarness`, `ScenarioInjector`, `MetricsEngine`, `RedTeamStressTester` | Injects synthetic crime datasets, benchmarks accuracy against known ground truth, and evaluates adversarial robustness. |
 | **Cryptographic Vault** | `SHA256Engine`, `MerkleTree`, `HMACSigner` | Validates file integrity, signs custody transfers, and detects any data modification attempts. |
+
 
