@@ -13,11 +13,13 @@
 5. [Evidence Registration & Cryptographic Hashing Flow (Sequence Diagram)](#5-evidence-registration--cryptographic-hashing-flow-sequence-diagram)
 6. [High-Precision Neuro-Symbolic & GraphRAG Pipeline](#6-high-precision-neuro-symbolic--graphrag-pipeline)
 7. [Adversarial Multi-Agent Fact-Checking & Alibi Buster Sequence](#7-adversarial-multi-agent-fact-checking--alibi-buster-sequence)
-8. [PWA Offline-First & Field Mobile Architecture](#8-pwa-offline-first--field-mobile-architecture)
-9. [Cryptographic Merkle-DAG Chain of Custody Structure](#9-cryptographic-merkle-dag-chain-of-custody-structure)
-10. [Component & Layer Responsibility Matrix](#10-component--layer-responsibility-matrix)
+8. [Human-in-the-Loop (HITL) Sworn Oversight & Attestation Sequence](#8-human-in-the-loop-hitl-sworn-oversight--attestation-sequence)
+9. [PWA Offline-First & Field Mobile Architecture](#9-pwa-offline-first--field-mobile-architecture)
+10. [Cryptographic Merkle-DAG Chain of Custody Structure](#10-cryptographic-merkle-dag-chain-of-custody-structure)
+11. [Component & Layer Responsibility Matrix](#11-component--layer-responsibility-matrix)
 
 ---
+
 
 ## 1. High-Level Master System Architecture Diagram
 
@@ -96,7 +98,15 @@ flowchart TB
         AdversarialDebate --> CitationGuard
     end
 
-    subgraph HarnessLayer ["6. CHRONOS Forensic Simulation & Evaluation Harness"]
+    subgraph HITL_Layer ["6. Human-in-the-Loop (HITL) Sworn Oversight & Attestation Gate"]
+        HumanOfficer["Field Officer Review\n(Approves On-Scene Tags & GPS)"]
+        HumanDetective["Lead Detective Gate\n(Validates AI Contradiction & Authorizes Warrants)"]
+        HumanExaminer["Chief Medical / Forensic Examiner\n(Applies Cryptographic ECDSA Attestation Signature)"]
+        
+        HumanOfficer --> HumanDetective --> HumanExaminer
+    end
+
+    subgraph HarnessLayer ["7. CHRONOS Forensic Simulation & Evaluation Harness"]
         Harness["Automated Evaluation & Benchmark Harness\n(Daubert Standard Empirical Validator)"]
         ScenarioInjector["Synthetic Crime Scenario Generator\n(Robbery, Homicide, Insider Exfiltration)"]
         MetricsEngine["Forensic Accuracy & Precision Evaluator\n(FAR, Recall, Grounding Score, Latency)"]
@@ -106,7 +116,7 @@ flowchart TB
         Harness --> RedTeamEngine --> MetricsEngine
     end
 
-    subgraph Persistence ["7. Storage & Evidence Vault Layer"]
+    subgraph Persistence ["8. Storage & Evidence Vault Layer"]
         DB[("PostgreSQL / SQLite\nCase & Metadata DB")]
         BlobStore[("Encrypted File Vault\n(Photos, Audio, Raw Logs)")]
         AuditLog[("Cryptographic Audit Chain\n(Signed Merkle Roots)")]
@@ -116,8 +126,11 @@ flowchart TB
     ValMid --> Orchestrator
     Orchestrator <--> CoreEngine
     Orchestrator <--> HighPrecisionAI
+    HighPrecisionAI --> HITL_Layer
+    HITL_Layer --> Orchestrator
     Orchestrator <--> Persistence
     HarnessLayer <--> Orchestrator
+
 
 ```
 
@@ -499,7 +512,46 @@ sequenceDiagram
 
 ---
 
-## 8. PWA Offline-First & Field Mobile Architecture
+## 8. Human-in-the-Loop (HITL) Sworn Oversight & Attestation Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Officer as Field Officer / Detective
+    participant Copilot as CHRONOS AI Copilot & Orchestrator
+    participant LegalAgent as Legal & Compliance Agent
+    actor ChiefExaminer as Chief Medical / Forensic Examiner
+    participant Merkle as Merkle-DAG Ledger
+    participant Court as Courtroom & Prosecution Dossier
+
+    Note over Officer,Copilot: Phase A: On-Scene Ingestion Checkpoint
+    Officer->>Copilot: Upload On-Scene Evidence Photo + GPS
+    Copilot->>Copilot: Auto-Detect Object ("9mm Glock 19") & Extract Serial
+    Copilot-->>Officer: Display Proposed Tag for Human Review
+    Officer->>Copilot: ✅ CONFIRM TAG (Field Officer Sign-off)
+    Copilot->>Merkle: Append Sealed Evidence Leaf (Signed by Officer ID)
+
+    Note over Officer,Copilot: Phase B: Investigative Lead Approval Checkpoint
+    Copilot->>Copilot: Run Min-Heap Timeline + SMT Physics Solver + Graph Triples
+    Copilot->>Copilot: Detect Alibi Contradiction (Suspect Speed Impossible)
+    Copilot-->>Officer: Present Disproved Alibi as Actionable Hypothesis Lead
+    Officer->>Officer: Evaluate Lead & Request Search Warrant
+    Officer->>Copilot: ✅ APPROVE HYPOTHESIS FOR FORMAL PROSECUTION
+
+    Note over ChiefExaminer,Court: Phase C: Final Courtroom Attestation Checkpoint
+    Copilot->>LegalAgent: Perform 4th Amend & FRE 902/65B Legal Admissibility Audit
+    LegalAgent-->>Copilot: Admissibility Verified & PII Redacted
+    Copilot->>Copilot: Generate Draft Forensic Dossier with SHA-256 Citations
+    Copilot-->>ChiefExaminer: Present Full Dossier for Sworn Human Review
+    ChiefExaminer->>ChiefExaminer: Review Ballistics, Autopsy, & Custody Chain
+    ChiefExaminer->>Merkle: 🔏 APPLY SWORN DIGITAL SIGNATURE (ECDSA Key)
+    Merkle-->>Court: Deliver Legally Admissible, Expert-Attested Court Dossier
+```
+
+---
+
+## 9. PWA Offline-First & Field Mobile Architecture
+
 
 ```mermaid
 flowchart TB
@@ -533,7 +585,7 @@ flowchart TB
 
 ---
 
-## 9. Cryptographic Merkle-DAG Chain of Custody Structure
+## 10. Cryptographic Merkle-DAG Chain of Custody Structure
 
 ```mermaid
 graph TD
@@ -569,7 +621,8 @@ graph TD
 
 ---
 
-## 10. Component & Layer Responsibility Matrix
+## 11. Component & Layer Responsibility Matrix
+
 
 | Subsystem | Key Classes / Modules | Core Responsibility |
 | :--- | :--- | :--- |
