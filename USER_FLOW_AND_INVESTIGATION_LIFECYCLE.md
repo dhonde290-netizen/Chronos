@@ -1,29 +1,46 @@
 # Project CHRONOS: Comprehensive User Flow & Investigation Lifecycle
 > **CHRONOS**: **C**hronological **H**eterogeneous **R**econstruction, **O**bject-oriented **N**etwork **O**rchestration & **S**ynthesis System
-> *End-to-End User Experience, Role-Based Workflows, UI Interactions, and Operational Lifecycles*
+> *Field-First Multi-Modal Ingestion, PWA Data Management, and End-to-End Forensic Workflows*
 
 ---
 
 ## 📑 Table of Contents
-1. [User Personas & Role Matrix](#1-user-personas--role-matrix)
-2. [High-Level Master Investigation Lifecycle (Macro Journey)](#2-high-level-master-investigation-lifecycle-macro-journey)
-3. [User Flow 1: Case Creation & Team Briefing](#3-user-flow-1-case-creation--team-briefing)
-4. [User Flow 2: On-Scene Physical & Digital Evidence Ingestion (PWA Mobile Flow)](#4-user-flow-2-on-scene-physical--digital-evidence-ingestion-pwa-mobile-flow)
-5. [User Flow 3: Evidence Locker Intake & Dual-Custodian Chain of Custody](#5-user-flow-3-evidence-locker-intake--dual-custodian-chain-of-custody)
-6. [User Flow 4: Lab Forensic Analysis & Multi-Source Log Ingestion](#6-user-flow-4-lab-forensic-analysis--multi-source-log-ingestion)
-7. [User Flow 5: Chronological Timeline Reconstruction & Anomaly Detection](#7-user-flow-5-chronological-timeline-reconstruction--anomaly-detection)
-8. [User Flow 6: Visual Crime Graph Exploration & Multi-Hop Traversal](#8-user-flow-6-visual-crime-graph-exploration--multi-hop-traversal)
-9. [User Flow 7: AI Forensic Copilot & Alibi Buster Query Flow](#9-user-flow-7-ai-forensic-copilot--alibi-buster-query-flow)
-10. [User Flow 8: Legal & Constitutional Admissibility Audit](#10-user-flow-8-legal--constitutional-admissibility-audit)
-11. [User Flow 9: Sworn Attestation & Court Dossier Export](#11-user-flow-9-sworn-attestation--court-dossier-export)
-12. [User Flow 10: Automated Simulation & Benchmark Test Harness](#12-user-flow-10-automated-simulation--benchmark-test-harness)
-13. [UI Screen Progression & Navigation Wireflow](#13-ui-screen-progression--navigation-wireflow)
+1. [Core Design Philosophy: The On-Scene First Responder Hub](#1-core-design-philosophy-the-on-scene-first-responder-hub)
+2. [User Personas & Role Matrix](#2-user-personas--role-matrix)
+3. [Master Investigation Macro Journey (From Scene to Courtroom)](#3-master-investigation-macro-journey-from-scene-to-courtroom)
+4. [User Flow 1: Crime Scene Arrival & Case Initialization on PWA](#4-user-flow-1-crime-scene-arrival--case-initialization-on-pwa)
+5. [User Flow 2: Multi-Modal Evidence Collection on Field PWA (Photos, Videos, Statements, Barcodes)](#5-user-flow-2-multi-modal-evidence-collection-on-field-pwa-photos-videos-statements-barcodes)
+6. [User Flow 3: How the PWA Organizes, Encrypts, & Manages Ingested Field Data](#6-user-flow-3-how-the-pwa-organizes-encrypts--manages-ingested-field-data)
+7. [User Flow 4: Evidence Locker Intake & Dual-Custodian Chain of Custody](#7-user-flow-4-evidence-locker-intake--dual-custodian-chain-of-custody)
+8. [User Flow 5: Forensic Lab Analysis & Bulk Digital Telemetry Ingestion](#8-user-flow-5-forensic-lab-analysis--bulk-digital-telemetry-ingestion)
+9. [User Flow 6: Automated Timeline Synthesis & Graph Reconstruction](#9-user-flow-6-automated-timeline-synthesis--graph-reconstruction)
+10. [User Flow 7: AI Copilot & Alibi Buster Query Flow](#10-user-flow-7-ai-copilot--alibi-buster-query-flow)
+11. [User Flow 8: Legal & Constitutional Admissibility Audit](#11-user-flow-8-legal--constitutional-admissibility-audit)
+12. [User Flow 9: Sworn Attestation & Court Dossier Export](#12-user-flow-9-sworn-attestation--court-dossier-export)
+13. [User Flow 10: Automated Simulation & Benchmark Test Harness](#13-user-flow-10-automated-simulation--benchmark-test-harness)
+14. [UI Screen Progression & Navigation Wireflow](#14-ui-screen-progression--navigation-wireflow)
 
 ---
 
-## 1. User Personas & Role Matrix
+## 1. Core Design Philosophy: The On-Scene First Responder Hub
 
-Project CHRONOS is engineered around **4 distinct sworn forensic roles**, each with strictly governed privileges and dedicated UI workflows:
+In Project CHRONOS, the investigation starts **physically on the scene** with the **On-Field Officer or First Responder**. 
+
+Crime scenes are chaotic, unpredictable, and information-dense. The first responder is tasked with collecting **all heterogeneous forms of evidence** simultaneously:
+* 📸 **Macro & Contextual Photos**: Weapons, shell casings, blood spatter patterns, forced doors, footprints, tire tracks.
+* 🎥 **Videos**: 360-degree crime scene walkthroughs, bodycam footage, suspect approach/escape routes.
+* 🎙️ **Recorded Statements & Transcripts**:
+  * **Eyewitness Statements**: Bystanders, nearby shopkeepers, neighborhood residents.
+  * **Culprit / Suspect Preliminary Statements**: On-scene confessions, excuses, or initial alibis.
+  * **Victim / Informant Statements**: Descriptions of attackers, stolen items, sequence of events.
+* 🏷️ **Physical Evidence Bags**: Barcode scanning, bag sealing, and storage locker assignment.
+* 📍 **Environmental Telemetry**: Automatic GPS coordinates, timestamp, and weather conditions.
+
+**The PWA acts as the Intelligent Frontline Hub**: It buffers all this data offline with zero data loss, calculates cryptographic SHA-256 bitstream hashes on the spot, and synchronizes with the central engine to trigger automated timeline sorting, graph construction, and alibi contradiction detection.
+
+---
+
+## 2. User Personas & Role Matrix
 
 ```
 +--------------------------------------------------------------------------------------------------+
@@ -33,111 +50,170 @@ Project CHRONOS is engineered around **4 distinct sworn forensic roles**, each w
 
 | Persona Role | Primary Device | Primary Objectives | Key Capabilities & Permissions |
 | :--- | :--- | :--- | :--- |
-| **1. Field Officer / First Responder** | Smartphone / Tablet (PWA) | Secure the physical crime scene, capture weapon/biological photos, scan evidence bags, record GPS. | • Live camera evidence photo capture<br>• Offline IndexedDB local buffer<br>• Barcode & QR tag registration |
-| **2. Forensic Lab Specialist / Medical Examiner** | Lab Desktop / Tablet | Perform ballistics, DNA matching, toxicological screening, autopsy time-of-death (TOD) estimation. | • Chain of custody intake & transfer<br>• Upload structured lab reports<br>• Update item physical state (`LAB_ANALYSIS`) |
-| **3. Lead Detective / Criminal Investigator** | Workstation / Laptop | Correlate multi-source clues, explore the crime graph, test alibis, cross-examine hypotheses via AI. | • Full case orchestration & timeline review<br>• Graph traversal & entity clustering<br>• Query AI Copilot & approve leads (HITL) |
+| **1. Field Officer / First Responder** | Smartphone / Tablet (PWA) | Secure the physical crime scene, capture weapon/biological photos, record 360 videos, interview witnesses/culprits, scan evidence bags. | • Live camera photo & video capture<br>• Audio voice memo / statement recorder<br>• Offline IndexedDB local buffer<br>• Barcode & QR tag registration |
+| **2. Forensic Lab Specialist / Medical Examiner** | Lab Workstation / Desktop | Perform ballistics rifling analysis, toxicology, DNA profiling, autopsy time-of-death (TOD) estimation. | • Chain of custody intake & transfer<br>• Upload structured lab reports<br>• Update item state (`LAB_ANALYSIS`) |
+| **3. Lead Detective / Criminal Investigator** | Workstation / Laptop | Correlate multi-source clues, explore the crime graph, test alibis, cross-examine hypotheses via AI Copilot. | • Full case orchestration & timeline review<br>• Graph traversal & entity clustering<br>• Query AI Copilot & approve leads (HITL) |
 | **4. Legal Prosecutor / Chief Examiner** | Desktop / Courtroom Tablet | Verify constitutional compliance (warrants, FRE 902), inspect Merkle hash proofs, sign court dossier. | • 4th/5th Amendment warrant audits<br>• Privacy & PII redaction checks<br>• Apply sworn cryptographic ECDSA signature |
 
 ---
 
-## 2. High-Level Master Investigation Lifecycle (Macro Journey)
+## 3. Master Investigation Macro Journey (From Scene to Courtroom)
 
 ```mermaid
 flowchart TD
-    subgraph Phase1 ["PHASE 1: ON-SCENE RESPONSE"]
-        Step1["1. Case Initialized\n(Lead Detective)"] --> Step2["2. Physical Evidence Photographed & Bagged\n(Field Officer on PWA)"]
-        Step2 --> Step3["3. Instant SHA-256 Hashing & GPS Tagging\n(Client-Side WebCrypto)"]
+    subgraph SceneResponse ["PHASE 1: ON-SCENE MULTI-MODAL FIELD CAPTURE"]
+        S1["1. First Responder Arrives at Crime Scene\n(Opens CHRONOS PWA on Mobile/Tablet)"]
+        S2["2. Multi-Modal Capture:\n• Photos (Weapons, Blood, Locks)\n• 360 Scene Videos\n• Audio/Text Statements (Witnesses, Culprits, Victims)\n• Scans Barcodes on Evidence Bags"]
+        S3["3. Instant Client-Side SHA-256 Hashing & GPS Tagging\n(WebCrypto Background Worker)"]
+        S1 --> S2 --> S3
     end
 
-    subgraph Phase2 ["PHASE 2: LAB INTAKE & BULK INGESTION"]
-        Step3 --> Step4["4. Evidence Locker Dual-Custodian Handshake\n(State: STORED_IN_VAULT)"]
-        Step4 --> Step5["5. Lab Reports & Digital Phone/CCTV Logs Ingested\n(State: UNDER_LAB_ANALYSIS)"]
+    subgraph PWAManagement ["PHASE 2: PWA INGESTION & DATA MANAGEMENT"]
+        S4["4. PWA Local Ingestion & Storage:\n• IndexedDB Encrypted Offline Storage\n• Auto-categorizes items (Physical, Video, Statement)\n• Syncs to Server when 4G/5G/WiFi available"]
+        S5["5. Merkle-DAG appends Leaf Node & Seals Initial Chain of Custody"]
+        S3 --> S4 --> S5
     end
 
-    subgraph Phase3 ["PHASE 3: CORE DSA & TIMELINE ENGINE"]
-        Step5 --> Step6["6. Min-Heap Multi-Stream Timeline Synthesis\n(Slices events into sorted chronology)"]
-        Step6 --> Step7["7. Hetero-Temporal Graph Construction\n(Links Suspects -> Weapons -> Locations)"]
+    subgraph CentralProcessing ["PHASE 3: AUTOMATED CORE ENGINES"]
+        S6["6. Multi-Modal Ingestion Pipeline:\n• Whisper AI Transcribes Statements\n• OpenCLIP Embeds Media\n• Min-Heap sorts all timestamps into unified timeline\n• Hetero-Temporal Graph links Suspects, Weapons, & Places"]
+        S5 --> S6
     end
 
-    subgraph Phase4 ["PHASE 4: NEURO-SYMBOLIC AI & ALIBI BREAKING"]
-        Step7 --> Step8["8. AI Copilot Adversarial Debate & SMT Solver\n(Pros vs. Def vs. Legal cross-examination)"]
-        Step8 --> Step9["9. Alibi Contradiction Flagged & Lead Approved\n(HITL Detective Checkpoint)"]
+    subgraph AIAnalysis ["PHASE 4: NEURO-SYMBOLIC AI & ALIBI BUSTING"]
+        S7["7. AI Copilot Adversarial Debate & SMT Physics Solver:\n• Compares Culprit Statement vs. Scene CCTV & Phone Pings\n• Calculates Travel Speed Feasibility\n• Disproves False Alibis"]
+        S8["8. Lead Detective Reviews Finding & Approves Lead (HITL)"]
+        S6 --> S7 --> S8
     end
 
-    subgraph Phase5 ["PHASE 5: COURT ATTESTATION & TRIAL"]
-        Step9 --> Step10["10. Legal Admissibility & Privacy Audit\n(FRE 902 / 4th Amend Warrant verification)"]
-        Step10 --> Step11["11. Sworn ECDSA Digital Signature Applied\n(Chief Medical Examiner / Prosecutor)"]
-        Step11 --> Step12["12. Courtroom PDF/A Dossier Exported"]
+    subgraph CourtroomAttestation ["PHASE 5: SWORN ATTESTATION & TRIAL"]
+        S9["9. Legal & Constitutional Audit (FRE 902 / 4th Amend)"]
+        S10["10. Dual ECDSA Cryptographic Signatures (Detective & Medical Examiner)"]
+        S11["11. Courtroom-Admissible PDF/A Forensic Dossier Exported"]
+        S8 --> S9 --> S10 --> S11
     end
 ```
 
 ---
 
-## 3. User Flow 1: Case Creation & Team Briefing
+## 4. User Flow 1: Crime Scene Arrival & Case Initialization on PWA
 
-* **Primary Actor**: Lead Detective / Precinct Supervisor
-* **Device**: Desktop / Laptop Dashboard
+* **Primary Actor**: Field Officer / First Responder
+* **Device**: Mobile Smartphone or Tablet (PWA)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Detective as Lead Detective
-    participant UI as CHRONOS Case Dashboard
-    participant API as FastAPI Cases Router
-    participant Domain as Case Aggregate (OOP)
+    actor Officer as First Responder (Field Officer)
+    participant PWA as CHRONOS Field PWA
+    participant IDB as Local IndexedDB (Dexie.js)
+    participant API as FastAPI Backend Gateway
     participant Merkle as Merkle-DAG Ledger
 
-    Detective->>UI: Click "Initialize New Investigation"
-    UI->>Detective: Render Case Initialization Modal
-    Detective->>UI: Enter Case Title ("Armed Robbery - Downtown Jewelry Store"), Incident Type ("Armed Robbery / Homicide"), Crime Window Estimate, and Assign Detective Badges
-    UI->>API: POST /api/v1/cases (CasePayload)
-    API->>Domain: CaseFactory.create_case(payload)
-    Domain->>Domain: Generate Case UUID & Initial Status (ACTIVE)
-    Domain->>Merkle: Append Genesis Case Node (CaseID + CreatorBadge + Timestamp)
-    Merkle-->>Domain: Signed Genesis Hash
-    Domain-->>API: CaseCreatedResponse
-    API-->>UI: 201 Created (Redirect to Case Workspace)
-    UI-->>Detective: Display Interactive Case Room & Broadcast WebSocket Alert to Assigned Officers
+    Officer->>PWA: Open PWA & Authenticate (Biometric / PIN)
+    alt New Scene Incident
+        Officer->>PWA: Tap "Quick Scene Intake"
+        PWA->>PWA: Automatically acquire Hardware GPS (Lat/Long) & Current Timestamp
+        Officer->>PWA: Enter Incident Title ("Downtown Jewelry Store Robbery/Homicide") & Sector
+        PWA->>IDB: Save Local Genesis Case Record
+        alt Online (4G/5G)
+            PWA->>API: POST /api/v1/cases/initialize
+            API->>Merkle: Append Genesis Block
+            Merkle-->>API: Signed Genesis Hash
+            API-->>PWA: 201 Created (Case #CR-2026-881)
+        else Offline (Dead Zone / Basement)
+            PWA-->>Officer: Case #CR-2026-881 Initialized (Offline Mode Active)
+        end
+    else Joining Existing Dispatched Case
+        Officer->>PWA: Select Dispatched Case from Today's Queue
+    end
+    PWA-->>Officer: Ready for Multi-Modal Evidence Ingestion
 ```
 
 ---
 
-## 4. User Flow 2: On-Scene Physical & Digital Evidence Ingestion (PWA Mobile Flow)
+## 5. User Flow 2: Multi-Modal Evidence Collection on Field PWA (Photos, Videos, Statements, Barcodes)
 
-* **Primary Actor**: Field Forensic Officer
-* **Device**: Mobile Phone / Field Tablet (Progressive Web App)
+This is the **primary frontline data capture flow**. The officer gathers four types of evidence at the scene:
 
 ```mermaid
 flowchart TD
-    Start(["Officer arrives at physical crime scene"]) --> OpenPWA["1. Open CHRONOS PWA on Mobile"]
-    OpenPWA --> CheckNet{"Is Network Available?"}
-    
-    CheckNet -->|"NO (Basement / Dead Zone)"| OfflineMode["Activate Offline Mode\n(Local IndexedDB Buffer)"]
-    CheckNet -->|"YES (4G / 5G / WiFi)"| OnlineMode["Direct Cloud Ingestion Mode"]
+    OfficerSelect(["First Responder selects Evidence Type to Capture"]) --> EvidenceType{"Choose Media Type"}
 
-    OfflineMode --> SnapPhoto["2. Tap Camera Button & Snap Evidence Photo\n(Weapon / Shell Casing / Footprint)"]
-    OnlineMode --> SnapPhoto
+    %% 1. PHOTO FLOW
+    EvidenceType -->|"1. Physical Photo"| PhotoFlow["📸 Photo Mode (HTML5 Camera API)\n• Takes high-res macro photos of weapons, shell casings, blood\n• Background Worker computes SHA-256\n• On-device AI suggests: '9mm Semi-Automatic Pistol'"]
+    
+    %% 2. VIDEO FLOW
+    EvidenceType -->|"2. Scene Video"| VideoFlow["🎥 Video Mode (MediaStream Recorder)\n• Records 360° crime scene walkthrough\n• Records entry points & broken glass\n• Computes video bitstream SHA-256"]
 
-    SnapPhoto --> LocalHash["3. WebCrypto Background Worker Computes SHA-256 Bitstream Hash\n& Reads Hardware Geolocation (Lat/Long)"]
-    LocalHash --> AIDetect["4. On-Device AI Auto-Suggests Category:\n'9mm Shell Casing - Fired'"]
+    %% 3. STATEMENT FLOW
+    EvidenceType -->|"3. Statement / Voice Memo"| StatementFlow["🎙️ Audio/Statement Mode (Web Audio API)\n• Select Speaker: [Witness | Culprit/Suspect | Victim]\n• Records live audio interview\n• Transcribes audio on-device or via Whisper\n• Tags Miranda Warning timestamp if suspect"]
+
+    %% 4. BARCODE FLOW
+    EvidenceType -->|"4. Physical Bag Seal"| BarcodeFlow["🏷️ Barcode Mode (BarcodeDetector API)\n• Scans QR / 1D barcode on tamper-proof evidence bag\n• Links physical bag ID (e.g. 'BAG-9041') to captured photo"]
+
+    PhotoFlow --> ReviewItem["Officer Reviews Metadata & GPS (HITL Checkpoint A)"]
+    VideoFlow --> ReviewItem
+    StatementFlow --> ReviewItem
+    BarcodeFlow --> ReviewItem
+
+    ReviewItem --> LocalStore["PWA Encrypts & Stores in Local IndexedDB Queue"]
+    LocalStore --> AutoSyncCheck{"Is Network Connected?"}
     
-    AIDetect --> HITL_A{"HITL Checkpoint A:\nOfficer reviews photo & tag\nDoes tag match reality?"}
-    
-    HITL_A -->|"Officer Edits Tag"| UpdateTag["Update Description & Category"]
-    HITL_A -->|"Officer Confirms"| ScanBag["5. Camera Scans Barcode on Physical Evidence Bag\n(e.g., 'BAG-2026-9041')"]
-    
-    UpdateTag --> ScanBag
-    ScanBag --> SealItem["6. Item Sealed in Tamper-Proof Bag\nEntry saved to IndexedDB"]
-    
-    SealItem --> SyncTrigger{"Device Back Online?"}
-    SyncTrigger -->|"YES"| AutoSync["7. Background Sync uploads Payload & Hash to Central Server"]
-    AutoSync --> MerkleAppend["8. Merkle-DAG appends Leaf Node & returns Signed Custody Receipt"]
-    MerkleAppend --> Success["Screen shows Green Verified Checkmark\nReady for next evidence item"]
+    AutoSyncCheck -->|"YES"| ServerUpload["Background Sync uploads Payload to Server"]
+    AutoSyncCheck -->|"NO"| WaitSync["Keep in IndexedDB until signal returns"]
 ```
 
 ---
 
-## 5. User Flow 3: Evidence Locker Intake & Dual-Custodian Chain of Custody
+## 6. User Flow 3: How the PWA Organizes, Encrypts, & Manages Ingested Field Data
+
+Once data is captured, the PWA manages the information through a multi-tier pipeline:
+
+```
++--------------------------------------------------------------------------------------------------+
+|                            HOW CHRONOS PWA MANAGES ON-SCENE DATA                                 |
++--------------------------------------------------------------------------------------------------+
+```
+
+```mermaid
+flowchart LR
+    subgraph PWA_Client ["PWA Client-Side Management (Mobile)"]
+        RawData["Raw Field Capture\n(Photos, 360 Videos, Audio Statements)"] --> HashEngine["1. WebCrypto Engine\nComputes SHA-256 Bitstream Hash"]
+        HashEngine --> LocalEncrypt["2. Local AES-GCM Encryption\n(Zero plaintext stored on phone)"]
+        LocalEncrypt --> IDB_Store[("3. IndexedDB Vault (Dexie.js)\nOffline Case Queue")]
+    end
+
+    subgraph SyncEngine ["Network Synchronization & Transmission"]
+        IDB_Store --> NetDetect{"Network Active?"}
+        NetDetect -->|"Yes"| StreamSync["4. Chunked TLS 1.3 Upload\nwith Client SHA-256 Header"]
+    end
+
+    subgraph Backend_Routing ["Central Backend Data Routing & Synthesis"]
+        StreamSync --> ServerVerify["5. FastAPI Re-verifies SHA-256 Hash"]
+        
+        ServerVerify --> MediaRouter{"Evidence Dispatcher"}
+        
+        MediaRouter -->|"Photos / Videos"| MediaVault["• AES-256 Blob Storage\n• OpenCLIP Feature Embeddings"]
+        MediaRouter -->|"Audio / Statements"| AudioVault["• Whisper AI Speech-to-Text\n• Entity & Timestamp Extractor\n• Vector RAG Indexing"]
+        MediaRouter -->|"Physical Items"| GraphRouter["• Hetero-Temporal Graph Node\n• Min-Heap Timeline Queue"]
+
+        MediaVault --> MerkleLeaf["6. Merkle-DAG appends Leaf Block & Seals Root"]
+        AudioVault --> MerkleLeaf
+        GraphRouter --> MerkleLeaf
+    end
+```
+
+### Key Data Management Capabilities of the PWA:
+1. **Zero Data Loss (Offline-First)**: If an officer operates in a basement or underground parking lot with zero cell service, all 4K videos, photos, and audio statements are securely queued in `IndexedDB`.
+2. **Hardware Tamper Proofing**: The SHA-256 hash is computed on the raw sensor stream before transmission, ensuring photos cannot be altered or swapped later.
+3. **Multi-Modal Parsing**:
+   * **Statements** are automatically converted into text and parsed for **Names, Times, Locations, and Alibis**.
+   * **Photos** are automatically tagged with bounding boxes for weapons, serial numbers, and physical dimensions.
+   * **Videos** are indexed by timestamped scene changes.
+
+---
+
+## 7. User Flow 4: Evidence Locker Intake & Dual-Custodian Chain of Custody
 
 * **Primary Actors**: Releasing Field Officer & Receiving Vault Custodian
 * **Device**: Evidence Room Terminal (Barcode Scanner + Tablet)
@@ -174,7 +250,7 @@ sequenceDiagram
 
 ---
 
-## 6. User Flow 4: Lab Forensic Analysis & Multi-Source Log Ingestion
+## 8. User Flow 5: Forensic Lab Analysis & Bulk Digital Telemetry Ingestion
 
 * **Primary Actor**: Forensic Lab Specialist (Ballistics / DNA / Digital)
 * **Device**: Laboratory Workstation
@@ -202,64 +278,38 @@ flowchart TD
 
 ---
 
-## 7. User Flow 5: Chronological Timeline Reconstruction & Anomaly Detection
+## 9. User Flow 6: Automated Timeline Synthesis & Graph Reconstruction
 
 * **Primary Actor**: Lead Detective
-* **Device**: Interactive Desktop Workspace
+* **Device**: Desktop Investigation Dashboard
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Detective as Lead Detective
-    participant UI as Interactive Timeline View
+    participant UI as Interactive Timeline & Graph View
     participant TimelineAPI as Timeline Controller
     participant MinHeap as Min-Heap Timeline Synthesizer (DSA)
-    participant AnomalyEngine as Clock Skew & Drift Anomaly Detector
+    participant HTG as Hetero-Temporal Graph Engine (DSA)
 
-    Detective->>UI: Navigate to "Case Timeline" Tab
-    Detective->>UI: Select Time Window [00:00 AM - 04:00 AM] & Filter by (CCTV, Cell Pings, Sensors, Autopsy)
-    UI->>TimelineAPI: GET /api/v1/timeline?case_id=CASE-99&start=...&end=...
-    TimelineAPI->>MinHeap: merge_event_streams(sources=[cctv, call_logs, alarm_logs, autopsy])
-    MinHeap->>MinHeap: Execute O(M log K) Heap Extraction
-    MinHeap-->>TimelineAPI: Chronologically Ordered Unified Event Stream
+    Detective->>UI: Open "Case Timeline & Graph"
+    UI->>TimelineAPI: Fetch Case Events & Entity Relationships
+    TimelineAPI->>MinHeap: Merge Field Statements + Photos + CCTV + Cell Pings
+    MinHeap-->>TimelineAPI: Return O(M log K) Chronologically Sorted Timeline
     
-    TimelineAPI->>AnomalyEngine: scan_temporal_anomalies(event_stream)
-    AnomalyEngine->>AnomalyEngine: Detect 14-minute clock drift on Alley CCTV Camera #3
-    AnomalyEngine-->>TimelineAPI: Stream with Highlighted Anomaly Flags
+    TimelineAPI->>HTG: Build Graph (Suspects -> Statements -> Weapons -> Locations)
+    HTG-->>TimelineAPI: Return Adjacency Graph Triples
     
-    TimelineAPI-->>UI: Return Structured Timeline JSON
-    UI-->>Detective: Render Interactive Zoomable Swimlane Timeline with Color-Coded Event Types & Anomaly Banners
+    TimelineAPI-->>UI: Deliver Unified Multi-Modal Timeline & Interactive Graph Canvas
+    UI-->>Detective: Render Swimlane Timeline & Interactive Network Graph
 ```
 
 ---
 
-## 8. User Flow 6: Visual Crime Graph Exploration & Multi-Hop Traversal
+## 10. User Flow 7: AI Copilot & Alibi Buster Query Flow
 
 * **Primary Actor**: Lead Detective
-* **Device**: Case Investigation Workspace (Vis.js / Cytoscape Graph Canvas)
-
-```mermaid
-flowchart TD
-    OpenGraph["Detective opens Interactive Graph Canvas"] --> RenderGraph["1. Engine renders Hetero-Temporal Graph (HT-FG)\n(Nodes: Suspects, Weapons, Cars, Phones, Scene)"]
-    
-    RenderGraph --> ActionSelect{"Detective Action"}
-    
-    ActionSelect -->|"Select Node"| InspectNode["2. Click 'Suspect Mark Davis'\nSidebar displays phone, vehicles, alibi statements"]
-    ActionSelect -->|"Find Connection"| MultiHopQuery["3. Click 'Find Shortest Path between Mark & Murder Weapon'"]
-    ActionSelect -->|"Cluster Aliases"| RunDSU["4. Trigger DSU Entity Resolution\n(Merges 'Ghost' alias + Phone + Plate into 1 Cluster)"]
-
-    MultiHopQuery --> GraphAlgo["4. Backend runs BFS / Dijkstra Path Traversal on DAG"]
-    GraphAlgo --> HighlightPath["5. UI highlights the exact causal pathway:\n[Mark] -> owns -> [Black Sedan] -> seen_at [01:10] -> [Scene] -> contains -> [9mm Casing]"]
-    
-    HighlightPath --> AddExhibit["6. Detective clicks 'Pin Path to Case Theory'"]
-```
-
----
-
-## 9. User Flow 7: AI Forensic Copilot & Alibi Buster Query Flow
-
-* **Primary Actor**: Lead Detective
-* **Device**: AI Copilot Chat Panel
+* **Device**: AI Copilot Chat Drawer
 
 ```mermaid
 sequenceDiagram
@@ -272,29 +322,29 @@ sequenceDiagram
     participant MultiAgent as Adversarial Multi-Agent Loop
     participant Guardrail as Citation Guardrail Interceptor
 
-    Detective->>CopilotUI: Types: "Verify if Suspect Mark Davis has a valid alibi for the murder between 01:15 and 01:45 AM"
+    Detective->>CopilotUI: "Suspect Mark claims in his on-scene statement that he was at the West Diner during the shooting (01:15 - 01:45 AM). Is his alibi valid?"
     CopilotUI->>Orch: POST /api/v1/ai/investigate-alibi
     
-    Orch->>DualRAG: Retrieve Suspect Statements, Autopsy TOD, and Graph Triples
-    DualRAG-->>Orch: Suspect claim: "At Diner 20 mi away", TOD: [01:15, 01:45], Phone Ping: 01:22 AM near scene
+    Orch->>DualRAG: Retrieve Mark's Statement, Autopsy TOD, and Alley CCTV #2
+    DualRAG-->>Orch: Suspect statement: "At West Diner", CCTV: Car seen leaving scene at 01:25 AM, Distance: 20 miles
     
-    Orch->>SMT: Calculate travel speed: Distance=20 mi, Delta_T=5 min (Ping at 01:22 to Diner at 01:27)
-    SMT-->>Orch: ❌ Speed required = 240 mph (PHYSICALLY IMPOSSIBLE)
+    Orch->>SMT: Calculate travel speed: Distance=20 mi, Delta_T=5 min (01:25 AM to 01:30 AM)
+    SMT-->>Orch: ❌ Required Speed = 240 mph (PHYSICALLY IMPOSSIBLE)
     
     Orch->>MultiAgent: Dispatch Parallel Adversarial Debate (Prosecution vs. Defense vs. Legal)
-    MultiAgent-->>Orch: Defense concedes impossibility; Legal confirms cell ping search warrant is valid
+    MultiAgent-->>Orch: Defense concedes alibi is impossible; Legal verifies CCTV camera warrant is valid
     
     Orch->>Guardrail: Pass Drafted Report for Verification
-    Guardrail->>Guardrail: Verify SHA-256 Hashes for Autopsy p.3 & Cell Tower Log #881
+    Guardrail->>Guardrail: Verify SHA-256 Hashes for Statement Audio Transcript & CCTV Frame
     Guardrail-->>Orch: 100% Grounded & Verified
     
-    Orch-->>CopilotUI: Return Formatted Verdict with Exact Citations & Speed Breakdown
-    CopilotUI-->>Detective: 🚨 Display "ALIBI DISPROVED (99.2% Confidence)" + Button: [Approve Lead for Prosecution]
+    Orch-->>CopilotUI: Return Formatted Verdict with Speed Math & Evidence Citations
+    CopilotUI-->>Detective: 🚨 Display "ALIBI DISPROVED (99.2% Certainty)" + [Approve Lead for Prosecution]
 ```
 
 ---
 
-## 10. User Flow 8: Legal & Constitutional Admissibility Audit
+## 11. User Flow 8: Legal & Constitutional Admissibility Audit
 
 * **Primary Actor**: Legal Compliance Officer / Prosecutor
 * **Device**: Legal Audit Dashboard
@@ -307,8 +357,8 @@ flowchart TD
     
     AuditChecks --> WarrantAudit["2. 4th Amendment Search Warrant Scope Check:\nDid cell tower dump exceed judicial warrant boundaries?"]
     AuditChecks --> CustodyAudit["3. FRE 902 / Sec 65B Chain of Custody Audit:\nAre all cryptographic Merkle hashes unbroken?"]
-    AuditChecks --> MirandaAudit["4. 5th Amendment Miranda Rights Check:\nWas suspect statement voluntary and recorded?"]
-    AuditChecks --> PrivacyAudit["5. PII & Bystander Redaction:\nDetects innocent bystanders in bulk logs"]
+    AuditChecks --> MirandaAudit["4. 5th Amendment Miranda Rights Check:\nWas culprit's on-scene recorded statement voluntary?"]
+    AuditChecks --> PrivacyAudit["5. PII & Bystander Redaction:\nDetects innocent bystanders in video & photos"]
 
     WarrantAudit --> MergeResults["6. Merge Audit Findings"]
     CustodyAudit --> MergeResults
@@ -323,7 +373,7 @@ flowchart TD
 
 ---
 
-## 11. User Flow 9: Sworn Attestation & Court Dossier Export
+## 12. User Flow 9: Sworn Attestation & Court Dossier Export
 
 * **Primary Actors**: Lead Detective & Chief Medical Examiner
 * **Device**: Secure Desk Workstation
@@ -360,7 +410,7 @@ sequenceDiagram
 
 ---
 
-## 12. User Flow 10: Automated Simulation & Benchmark Test Harness
+## 13. User Flow 10: Automated Simulation & Benchmark Test Harness
 
 * **Primary Actor**: Forensic QA Engineer / Academic Researcher
 * **Device**: Terminal / Automated CI/CD Pipeline
@@ -380,7 +430,7 @@ flowchart LR
 
 ---
 
-## 13. UI Screen Progression & Navigation Wireflow
+## 14. UI Screen Progression & Navigation Wireflow
 
 ```
 +--------------------------------------------------------------------------------------------------+
@@ -390,15 +440,16 @@ flowchart LR
   [LOGIN / BIOMETRIC AUTH]
              │
              ▼
-  [PRECINCT DASHBOARD] ───► [INITIALIZE NEW CASE]
+  [PRECINCT DASHBOARD] ───► [INITIALIZE NEW SCENE]
              │
              ├────────────────────────────────────────┬────────────────────────────────────────┐
              ▼                                        ▼                                        ▼
    [PWA MOBILE FIELD VIEW]                 [CASE INVESTIGATION ROOM]               [EVIDENCE VAULT TERMINAL]
-   • Camera Live View                      • Swimlane Chrono Timeline              • Barcode Scanner View
-   • GPS Coordinate Tag                    • Interactive Graph Canvas              • Dual-Custodian Intake
-   • Auto-Tag Confirm (HITL)               • AI Copilot Chat Drawer                • Storage Locker Grid
-   • Offline Queue Status                  • Multi-Agent Debate Inspector          • Chain of Custody History
+   • 📸 Photo Macro Capture                • Swimlane Chrono Timeline              • Barcode Scanner View
+   • 🎥 360 Scene Walkthrough Video        • Interactive Graph Canvas              • Dual-Custodian Intake
+   • 🎙️ Witness/Culprit Voice Memos        • AI Copilot Chat Drawer                • Storage Locker Grid
+   • 🏷️ Barcode Evidence Bag Scanner       • Multi-Agent Debate Inspector          • Chain of Custody History
+   • 📍 GPS & Offline Queue Status         • Disproved Alibi Alerts                • Merkle Proof Inspector
              │                                        │                                        │
              └────────────────────────────────────────┼────────────────────────────────────────┘
                                                       │
@@ -417,10 +468,10 @@ flowchart LR
 
 ---
 
-## 14. Summary of Key Human-in-the-Loop (HITL) Checkpoints
+## 15. Summary of Key Human-in-the-Loop (HITL) Checkpoints
 
 | Checkpoint | UI Screen | Sworn User Action | Legal / Evidentiary Effect |
 | :--- | :--- | :--- | :--- |
-| **Checkpoint A: Field Tagging** | PWA Camera Screen | Officer confirms auto-detected weapon/item label. | Prevents misclassification before cryptographic hashing. |
+| **Checkpoint A: Field Tagging** | PWA Camera / Audio Screen | Officer confirms auto-detected weapon/item label & statement speaker. | Prevents misclassification before cryptographic hashing. |
 | **Checkpoint B: Lead Approval** | AI Copilot Drawer | Lead Detective reviews disproved alibi & approves formal pursuit. | Guarantees human intent before legal search warrants are filed. |
 | **Checkpoint C: Sworn Attestation** | Dossier Builder | Detective & Medical Examiner apply ECDSA digital signatures. | Satisfies 6th Amendment Confrontation Clause & Daubert Standard. |
