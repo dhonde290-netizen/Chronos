@@ -43,9 +43,11 @@ Built from the ground up on strong **Object-Oriented Programming (OOP)** design 
 
 ## 📂 Documentation & Blueprints
 
-Detailed architectural specifications and research designs can be found in:
+Detailed architectural specifications, research designs, and user flows can be found in:
 * 📄 **[PROJECT_CONCEPT_AND_BLUEPRINT.md](PROJECT_CONCEPT_AND_BLUEPRINT.md)**: Master concept, beginner's glossary, comparative analysis, tech stack, and roadmap.
 * 📐 **[SYSTEM_ARCHITECTURE_DESIGN.md](SYSTEM_ARCHITECTURE_DESIGN.md)**: Complete diagrammatic design, UML class diagrams, sequence flows, and node necessity breakdown.
+* 🔄 **[USER_FLOW_AND_INVESTIGATION_LIFECYCLE.md](USER_FLOW_AND_INVESTIGATION_LIFECYCLE.md)**: Comprehensive user flows, sequence diagrams, persona matrix, and screen wireflows.
+
 
 ---
 
