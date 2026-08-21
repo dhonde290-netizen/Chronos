@@ -389,12 +389,27 @@ Because forensic investigations handle highly sensitive criminal dossiers, victi
 +--------------------------------------------------------------------------------------------------+
 ```
 
-### Key Security Safeguards
-1. **Envelope Encryption for Evidence Vault**: Every file is encrypted with a unique per-asset Data Encryption Key (DEK). All DEKs are wrapped with a Master Key Encryption Key (KEK) managed in an isolated Key Management Service (KMS).
-2. **Zero-Knowledge Field Storage**: Offline field evidence stored in mobile `IndexedDB` is encrypted using the Web Crypto API. Upon successful background synchronization, local unencrypted files are securely purged from the mobile device.
-3. **Privacy-Preserving AI & PII Redaction**: Before logs or documents are processed by the RAG pipeline, an automated NER redactor strips out innocent bystander names, personal phone numbers, and SSNs. AI endpoints operate under strict **Zero Data Retention (ZDR)** agreements.
-4. **Non-Repudiation Merkle Ledger**: Database records are bound to an append-only Merkle-DAG. Any unauthorized alteration of a database row or timestamp breaks the root cryptographic signature.
-5. **Zero-Trust Role-Based Access Control (RBAC)**: Enforces least-privilege access across Field Officers, Lab Technicians, Lead Detectives, and Prosecutors. System administrators have zero access to decrypted case content.
+---
+
+## 15. Human-in-the-Loop (HITL) Oversight & Legal Attestation Protocol
+
+In compliance with the **EU AI Act (High-Risk AI Governance)**, **NIST AI Risk Management Framework**, and the **Sixth Amendment Confrontation Clause**, Project CHRONOS is engineered as an **Autonomous Decision-Support Copilot (Level-4 Forensic Autonomy)**:
+
+```
++--------------------------------------------------------------------------------------------------+
+|                            CHRONOS HUMAN-IN-THE-LOOP (HITL) WORKFLOW                             |
++--------------------------------------------------------------------------------------------------+
+| 1. AUTONOMOUS AI ENGINE (95% WORKLOAD) : Graph correlation, timeline synthesis, alibi solving,   |
+|                                          adversarial debate, and automated dossier drafting.     |
+| 2. HUMAN EXPERT OVERSIGHT (5% WORKLOAD): Sworn officer validation, lead approval, and legal sign-off.|
++--------------------------------------------------------------------------------------------------+
+```
+
+### The 3 Mandatory Legal Checkpoints
+1. **On-Scene Ingestion Checkpoint (Field Officer)**: Field officers review and approve auto-detected evidence categories and barcode serials before hashing.
+2. **Investigative Lead Checkpoint (Lead Detective)**: The AI's mathematical alibi contradiction is presented as an actionable lead; the human investigator signs off before pursuing warrants.
+3. **Courtroom Attestation Checkpoint (Prosecutor / Medical Examiner)**: Sworn officers review the generated forensic dossier and apply asymmetric cryptographic signatures (ECDSA), taking formal legal accountability on the witness stand.
+
 
 
 
