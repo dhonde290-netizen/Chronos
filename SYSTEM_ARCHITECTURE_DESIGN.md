@@ -31,16 +31,25 @@
 flowchart TB
     subgraph ClientLayer ["1. Presentation & Field PWA Layer (React 19 + TypeScript + Vite)"]
         UI["Field PWA Interface\n(Mobile / Tablet / Desktop)"]
-        Cam["HTML5 Camera API\n(Evidence Photos & Barcodes)"]
-        GPS["Geolocation API\n(Crime Scene Lat/Long)"]
-        OffSync["Service Worker & Workbox\n(Offline Sync & Background Queue)"]
-        IDB[("IndexedDB (Dexie.js)\nOffline Local Storage")]
+        Cam["HTML5 Camera API\n(Macro Photos & 360 Videos)"]
+        AudioRec["Web Audio API\n(Witness & Culprit Voice Statements)"]
+        BioTag["Barcode / QR Detector API\n(Physical Bags & DNA Tube Tags)"]
+        GPS["Geolocation API\n(Crime Scene Lat/Long Coordinates)"]
+        ClientCrypto["WebCrypto API\n(Client-Side SHA-256 Bitstream Hasher)"]
+        OffSync["Service Worker & Workbox\n(Background Sync & Queue)"]
+        IDB[("IndexedDB (Dexie.js)\nAES-GCM Encrypted Offline Storage")]
         
         UI <--> Cam
+        UI <--> AudioRec
+        UI <--> BioTag
         UI <--> GPS
+        Cam --> ClientCrypto
+        AudioRec --> ClientCrypto
+        ClientCrypto --> OffSync
         UI <--> OffSync
         OffSync <--> IDB
     end
+
 
     subgraph APILayer ["2. Gateway & API Controllers (Python FastAPI)"]
         Router["FastAPI Async Gateway\n(REST & WebSockets)"]
@@ -165,10 +174,14 @@ Every component in the architecture has a mission-critical forensic role. The ta
 | Node Name | Architectural Role | Why It Is Crucial (Necessity) | What Fails If Removed |
 | :--- | :--- | :--- | :--- |
 | **`UI` (Field PWA Interface)** | Unified mobile and desktop web interface. | Provides field detectives on smartphones and forensic lab technicians on desktop computers with a single, responsive app. | Field officers cannot access the system at physical crime scenes. |
-| **`Cam` (HTML5 Camera API)** | Direct on-scene evidence photo capture and barcode scanning. | Forces live hardware photo capture of physical evidence (weapons, blood spatter, locks) and scans physical evidence bag barcodes. | Pre-edited or fake gallery photos could be uploaded; manual barcode typing causes human errors. |
+| **`Cam` (HTML5 Camera API)** | Live macro photo & 360 walkthrough video capture. | Captures authentic, unedited hardware photos and video walkthroughs of physical crime scenes. | Pre-edited or fake gallery photos could be uploaded; crime scene geometry cannot be documented. |
+| **`AudioRec` (Web Audio API)** | Live on-scene voice statement recording. | Records high-fidelity audio statements from eyewitnesses, suspects, and victims directly on scene. | Crucial preliminary witness recollections and on-scene confessions are forgotten or lost. |
+| **`BioTag` (Barcode / QR Detector API)** | Scans evidence bags & sterile DNA tube barcodes. | Binds physical evidence bags and DNA tubes to digital records instantaneously via hardware camera. | Misplaced physical tubes or mislabeled evidence bags lead to fatal evidence mix-ups in court. |
 | **`GPS` (Geolocation API)** | Real-time crime scene coordinate capture. | Binds latitude and longitude to physical evidence bags at the exact moment of collection. | Evidence location cannot be proved in court; spatial alibi verification becomes impossible. |
+| **`ClientCrypto` (WebCrypto API)** | Client-side SHA-256 bitstream hasher. | Generates immutable SHA-256 cryptographic fingerprints on mobile devices before network transmission. | Data altered in transit between phone and server goes undetected. |
 | **`OffSync` (Service Worker)** | Background synchronization & network resilience. | Enables the app to work seamlessly in rural zones, basements, or crime scenes with zero cellular reception. | Officers lose all unsynced data if mobile signal drops. |
-| **`IDB` (IndexedDB / Dexie.js)** | Encrypted local browser database. | Temporarily buffers captured evidence photos, custody signatures, and notes until an internet connection is established. | Mobile browser crash causes complete loss of freshly collected crime scene data. |
+| **`IDB` (IndexedDB / Dexie.js)** | AES-GCM encrypted local browser database. | Temporarily buffers captured evidence photos, videos, custody signatures, and notes until connection is restored. | Mobile browser crash causes complete loss of freshly collected crime scene data. |
+
 
 ```
 +--------------------------------------------------------------------------------------------------+
