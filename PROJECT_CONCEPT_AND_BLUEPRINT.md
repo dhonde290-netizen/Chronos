@@ -362,8 +362,31 @@ To elevate the system from basic heuristic analysis to **courtroom-grade forensi
 | **3. Adversarial Multi-Agent Debate** | Dual-agent dialectic: Prosecution Agent vs. Defense / Skeptic Agent with Judge synthesis. | Eliminates investigator confirmation bias and tests alternative hypotheses. |
 | **4. Tree-of-Thoughts (ToT) Pruning** | Explores branching crime theories and deterministically prunes contradictory paths. | Prevents compounding errors along a single linear reasoning chain. |
 | **5. Post-Generation Citation Guardrail** | Interceptor inspects all citations, checking SHA-256 hashes and line offsets before release. | Enforces 100% evidentiary grounding; zero ungrounded assertions allowed. |
-| **6. Hierarchical Parent-Child Indexing** | Indexes small sentence-level tokens for search, but retrieves full page parent contexts. | Balances fine-grained token match with high-level contextual understanding. |
-| **7. Evidentiary Reliability Weighting** | Calibrates edges by source reliability (DNA = 0.99, CCTV = 0.85, Eyewitness = 0.50). | Delivers mathematically sound probability scores rather than vague guesses. |
+---
+
+## 14. Comprehensive Data Protection & Security Architecture
+
+Because forensic investigations handle highly sensitive criminal dossiers, victim autopsy reports, biological profiles, and digital device extractions, the system enforces **Defense-in-Depth** complying with **ISO/IEC 27037**, **NIST SP 800-86**, and **CJIS Security Policy**:
+
+```
++--------------------------------------------------------------------------------------------------+
+|                            CHRONOS 5-TIER DATA PROTECTION MATRIX                                 |
++--------------------------------------------------------------------------------------------------+
+| 1. DATA AT REST (Vault & DB)     : AES-256-GCM Envelope Encryption with Master KMS Key Isolation |
+| 2. DATA IN TRANSIT (API & PWA)   : TLS 1.3 + Certificate Pinning + Pre-Upload SHA-256 Bitstream  |
+| 3. DATA ON MOBILE FIELD DEVICES  : W3C WebCrypto API + Biometric Lock + Auto-Purge upon Sync     |
+| 4. DATA IN USE & AI PROCESSING   : Automated PII & Bystander Redaction + Zero-Data-Retention (ZDR)|
+| 5. DATA IN CUSTODY (Integrity)   : Cryptographic Merkle-DAG + ECDSA Asymmetric Digital Signatures|
++--------------------------------------------------------------------------------------------------+
+```
+
+### Key Security Safeguards
+1. **Envelope Encryption for Evidence Vault**: Every file is encrypted with a unique per-asset Data Encryption Key (DEK). All DEKs are wrapped with a Master Key Encryption Key (KEK) managed in an isolated Key Management Service (KMS).
+2. **Zero-Knowledge Field Storage**: Offline field evidence stored in mobile `IndexedDB` is encrypted using the Web Crypto API. Upon successful background synchronization, local unencrypted files are securely purged from the mobile device.
+3. **Privacy-Preserving AI & PII Redaction**: Before logs or documents are processed by the RAG pipeline, an automated NER redactor strips out innocent bystander names, personal phone numbers, and SSNs. AI endpoints operate under strict **Zero Data Retention (ZDR)** agreements.
+4. **Non-Repudiation Merkle Ledger**: Database records are bound to an append-only Merkle-DAG. Any unauthorized alteration of a database row or timestamp breaks the root cryptographic signature.
+5. **Zero-Trust Role-Based Access Control (RBAC)**: Enforces least-privilege access across Field Officers, Lab Technicians, Lead Detectives, and Prosecutors. System administrators have zero access to decrypted case content.
+
 
 
 
