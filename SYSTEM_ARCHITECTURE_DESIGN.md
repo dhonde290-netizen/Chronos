@@ -1,0 +1,539 @@
+# Project CHRONOS: System Architecture & Diagrammatic Design Blueprint
+> **CHRONOS**: **C**hronological **H**eterogeneous **R**econstruction, **O**bject-oriented **N**etwork **O**rchestration & **S**ynthesis System
+> *Comprehensive Visual, Structural, and Component-Level Specifications for Physical & Digital Forensics*
+
+
+---
+
+## 📑 Table of Contents
+1. [High-Level Master System Architecture Diagram](#1-high-level-master-system-architecture-diagram)
+2. [Node Importance & Architectural Necessity Breakdown](#2-node-importance--architectural-necessity-breakdown)
+3. [OOP Domain Model: Class & Pattern Hierarchy (UML)](#3-oop-domain-model-class--pattern-hierarchy-uml)
+4. [Core Data Structures & Algorithms (DSA) Architecture](#4-core-data-structures--algorithms-dsa-architecture)
+5. [Evidence Registration & Cryptographic Hashing Flow (Sequence Diagram)](#5-evidence-registration--cryptographic-hashing-flow-sequence-diagram)
+6. [High-Precision Neuro-Symbolic & GraphRAG Pipeline](#6-high-precision-neuro-symbolic--graphrag-pipeline)
+7. [Adversarial Multi-Agent Fact-Checking & Alibi Buster Sequence](#7-adversarial-multi-agent-fact-checking--alibi-buster-sequence)
+8. [PWA Offline-First & Field Mobile Architecture](#8-pwa-offline-first--field-mobile-architecture)
+9. [Cryptographic Merkle-DAG Chain of Custody Structure](#9-cryptographic-merkle-dag-chain-of-custody-structure)
+10. [Component & Layer Responsibility Matrix](#10-component--layer-responsibility-matrix)
+
+---
+
+## 1. High-Level Master System Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph ClientLayer ["1. Presentation & Field PWA Layer (React 19 + TypeScript + Vite)"]
+        UI["Field PWA Interface\n(Mobile / Tablet / Desktop)"]
+        Cam["HTML5 Camera API\n(Evidence Photos & Barcodes)"]
+        GPS["Geolocation API\n(Crime Scene Lat/Long)"]
+        OffSync["Service Worker & Workbox\n(Offline Sync & Background Queue)"]
+        IDB[("IndexedDB (Dexie.js)\nOffline Local Storage")]
+        
+        UI <--> Cam
+        UI <--> GPS
+        UI <--> OffSync
+        OffSync <--> IDB
+    end
+
+    subgraph APILayer ["2. Gateway & API Controllers (Python FastAPI)"]
+        Router["FastAPI Async Gateway\n(REST & WebSockets)"]
+        AuthMid["JWT & Role-Based Access Control\n(Investigator / Lab Tech / Admin)"]
+        ValMid["Pydantic v2 Serialization\n& Request Validation"]
+        
+        Router --> AuthMid --> ValMid
+    end
+
+    subgraph CoreEngine ["3. Core OOP Domain & Custom DSA Engine"]
+        Domain["OOP Domain Models\n(Physical & Digital Evidence, Cases)"]
+        StateM["State Machine Pattern\n(Chain of Custody Transitions)"]
+        
+        subgraph DSA_Block ["Custom DSA Algorithms (From Scratch)"]
+            HTG["Hetero-Temporal Graph (HT-FG)\n(Adjacency Lists & BFS/Dijkstra)"]
+            MHeap["Min-Heap Priority Queue\n(Multi-Stream Timeline Merger)"]
+            MDAG["Merkle-DAG Ledger\n(Tamper-Proof Audit Tree)"]
+            TrieM["Trie Prefix Tree\n(Serial & IOC Matcher)"]
+            DSU_M["Disjoint Set Union (DSU)\n(Identity & Alias Clusterer)"]
+        end
+        
+        Domain <--> StateM
+        Domain <--> DSA_Block
+    end
+
+    subgraph HighPrecisionAI ["4. High-Precision Neuro-Symbolic AI & GraphRAG Layer"]
+        subgraph DualRetrieval ["Dual Hybrid Knowledge Extraction"]
+            V_RAG[("ChromaDB / Qdrant\nDense Vector Store")]
+            G_RAG["GraphRAG Subgraph Injector\n(Topological Structural Triples)"]
+            HierChunk["Parent-Child Hierarchical Chunking\n(High-Recall Indexer)"]
+        end
+
+        subgraph PrecisionEngines ["Deterministic Verification Engines"]
+            SMT_Solver["Deterministic SMT Physics Solver\n(Z3 / Haversine Distance/Speed Engine)"]
+            ToT_Engine["Tree-of-Thoughts (ToT) Engine\n(Hypothesis Branching & Pruning)"]
+            Rel_Weight["Evidentiary Reliability Calibrator\n(DNA: 0.99, CCTV: 0.85, Witness: 0.50)"]
+        end
+
+        subgraph AdversarialDebate ["Adversarial Multi-Agent Debate & Legal Review Loop"]
+            Agent_Pros["Prosecution Agent\n(Builds Accusation Hypotheses)"]
+            Agent_Def["Defense / Skeptic Agent\n(Hunts for Inconsistencies & Alibis)"]
+            Agent_Legal["Legal & Constitutional Compliance Agent\n(Warrant Scope, Search & Seizure, FRE 902/65B, Privacy)"]
+            JudgeAgent["Chief Forensic Synthesizer Agent\n(Consensus & Adjudication)"]
+        end
+
+        
+        CitationGuard["Post-Generation Citation Guardrail\n(SHA-256 Hash & Offset Interceptor)"]
+
+        DualRetrieval --> AdversarialDebate
+        PrecisionEngines --> AdversarialDebate
+        AdversarialDebate --> CitationGuard
+    end
+
+    subgraph Persistence ["5. Storage & Evidence Vault Layer"]
+        DB[("PostgreSQL / SQLite\nCase & Metadata DB")]
+        BlobStore[("Encrypted File Vault\n(Photos, Audio, Raw Logs)")]
+        AuditLog[("Cryptographic Audit Chain\n(Signed Merkle Roots)")]
+    end
+
+    ClientLayer <== "HTTPS / WSS" ==> APILayer
+    ValMid --> CoreEngine
+    ValMid --> HighPrecisionAI
+    CoreEngine <--> HighPrecisionAI
+    CoreEngine <--> Persistence
+    HighPrecisionAI <--> Persistence
+```
+
+---
+
+## 2. Node Importance & Architectural Necessity Breakdown
+
+Every component in the architecture has a mission-critical forensic role. The table below details **why each node exists, what it does, and what fails if it is removed**:
+
+```
++--------------------------------------------------------------------------------------------------+
+|                            LAYER 1: PRESENTATION & FIELD PWA LAYER                               |
++--------------------------------------------------------------------------------------------------+
+```
+
+| Node Name | Architectural Role | Why It Is Crucial (Necessity) | What Fails If Removed |
+| :--- | :--- | :--- | :--- |
+| **`UI` (Field PWA Interface)** | Unified mobile and desktop web interface. | Provides field detectives on smartphones and forensic lab technicians on desktop computers with a single, responsive app. | Field officers cannot access the system at physical crime scenes. |
+| **`Cam` (HTML5 Camera API)** | Direct on-scene evidence photo capture and barcode scanning. | Forces live hardware photo capture of physical evidence (weapons, blood spatter, locks) and scans physical evidence bag barcodes. | Pre-edited or fake gallery photos could be uploaded; manual barcode typing causes human errors. |
+| **`GPS` (Geolocation API)** | Real-time crime scene coordinate capture. | Binds latitude and longitude to physical evidence bags at the exact moment of collection. | Evidence location cannot be proved in court; spatial alibi verification becomes impossible. |
+| **`OffSync` (Service Worker)** | Background synchronization & network resilience. | Enables the app to work seamlessly in rural zones, basements, or crime scenes with zero cellular reception. | Officers lose all unsynced data if mobile signal drops. |
+| **`IDB` (IndexedDB / Dexie.js)** | Encrypted local browser database. | Temporarily buffers captured evidence photos, custody signatures, and notes until an internet connection is established. | Mobile browser crash causes complete loss of freshly collected crime scene data. |
+
+```
++--------------------------------------------------------------------------------------------------+
+|                             LAYER 2: GATEWAY & API CONTROLLERS                                   |
++--------------------------------------------------------------------------------------------------+
+```
+
+| Node Name | Architectural Role | Why It Is Crucial (Necessity) | What Fails If Removed |
+| :--- | :--- | :--- | :--- |
+| **`Router` (FastAPI Gateway)** | Asynchronous REST & WebSocket gateway. | Manages high-throughput evidence submissions and broadcasts live updates when evidence states change. | System cannot handle concurrent evidence streaming from multiple field units. |
+| **`AuthMid` (JWT & RBAC Middleware)** | Cryptographic authentication & role-based access. | Enforces strict legal boundaries: only Lead Investigators can modify case files; lab techs can only submit analysis reports. | Unauthorized officers could view sealed cases or alter evidence records, violating chain of custody laws. |
+| **`ValMid` (Pydantic v2 Serialization)** | Strict schema validation & type enforcement. | Guarantees incoming payloads adhere to strict immutable schemas before hitting domain logic. | Malformed JSON or corrupted payloads crash backend services and corrupt data integrity. |
+
+```
++--------------------------------------------------------------------------------------------------+
+|                        LAYER 3: CORE OOP DOMAIN & CUSTOM DSA ENGINE                              |
++--------------------------------------------------------------------------------------------------+
+```
+
+| Node Name | Architectural Role | Why It Is Crucial (Necessity) | What Fails If Removed |
+| :--- | :--- | :--- | :--- |
+| **`Domain` (OOP Models)** | Encapsulates domain logic (`BaseEvidence`, `PhysicalEvidence`, `DigitalEvidence`, `Case`). | Organizes complex real-world forensic concepts into clean, extensible, type-safe class hierarchies. | Spaghetti code; impossible to distinguish physical properties (dimensions/lockers) from digital ones (pcap/macb). |
+| **`StateM` (State Pattern Machine)** | Enforces the legal Chain of Custody lifecycle. | Ensures evidence transitions strictly in legal order (`COLLECTED` $\rightarrow$ `VAULT` $\rightarrow$ `LAB` $\rightarrow$ `COURT`). | Evidence could skip intake and be illegally presented in court without vault verification. |
+| **`HTG` (Hetero-Temporal Graph)** | Directed Acyclic Graph (DAG) for crime entities. | Connects physical items (`Weapon`), digital clues (`Phone Call`), actors (`Suspect`), and places (`Scene`) in a multi-hop web. | System cannot solve multi-hop crimes (e.g. connecting a suspect to a weapon via an intermediate vehicle). |
+| **`MHeap` (Min-Heap Priority Queue)** | $O(\log N)$ chronological event merger. | Merges thousands of events from CCTV, autopsies, smart locks, and phone logs into a clean, unified chronological storyline. | Timeline reconstruction takes hours of manual sorting; events from different devices appear out of order. |
+| **`MDAG` (Merkle-DAG Ledger)** | Cryptographic tamper-evident audit tree. | Hashes every custody transfer and file modification into an immutable directed tree. | Corrupt insiders could alter evidence timestamps or swap files without leaving a trace. |
+| **`TrieM` (Trie Prefix Matcher)** | Rapid $O(K)$ serial number & IOC lookup. | Matches 100,000+ stolen gun serials, VINs, and malware IP addresses in sub-millisecond time. | Linear search across massive IOC databases slows the system down to a crawl. |
+| **`DSU_M` (Disjoint Set Union)** | Identity resolution & alias clustering. | Merges multiple phone numbers, car plates, and aliases belonging to the same unknown suspect into one profile. | Disconnected clues left by the same criminal remain unlinked. |
+
+```
++--------------------------------------------------------------------------------------------------+
+|               LAYER 4: HIGH-PRECISION NEURO-SYMBOLIC AI & GRAPHRAG LAYER                         |
++--------------------------------------------------------------------------------------------------+
+```
+
+| Node Name | Architectural Role | Why It Is Crucial (Necessity) | What Fails If Removed |
+| :--- | :--- | :--- | :--- |
+| **`V_RAG` (Dense Vector Store)** | Semantic text & image retrieval. | Enables natural language searching across autopsy PDFs, ballistics reports, and witness transcripts. | Search fails whenever exact keywords differ (e.g., searching "handgun" misses "revolver"). |
+| **`G_RAG` (GraphRAG Subgraph Injector)** | Injects topological graph triples into LLM prompts. | Provides the AI with explicit, multi-hop relationship facts (`[Mark] -> (owns) -> [Car] -> (seen_at) -> [01:10]`). | The LLM hallucinates non-existent relationships or misses multi-hop clues. |
+| **`HierChunk` (Parent-Child Chunker)** | Small child token search with full parent context. | Finds tiny details (e.g., a specific bullet serial number) while providing the entire page context to the AI. | Short chunks lack context; large chunks dilute small, crucial forensic numbers. |
+| **`SMT_Solver` (Z3 Physics Solver)** | Deterministic speed/distance/time verification. | Mathematically calculates whether a suspect could physically travel from Point A to Point B during the crime window. | The LLM produces flawed arithmetic, validating false alibis or making wrong accusations. |
+| **`ToT_Engine` (Tree-of-Thoughts)** | Branching crime hypothesis explorer. | Evaluates multiple crime theories in parallel (Robbery vs Murder vs Staged Scene) and prunes invalid ones. | Single-track AI gets trapped in the first assumption it makes (tunnel vision). |
+| **`Rel_Weight` (Reliability Calibrator)** | Source reliability weighting ($0.0 - 1.0$). | Mathematically weights DNA (0.99) higher than vague eyewitness memory (0.50). | Weak rumors are treated with equal weight to incontrovertible scientific lab proof. |
+| **`Agent_Pros` (Prosecution Agent)** | Builds investigative prosecution hypotheses. | Proactively hunts for incriminating linkages, weapon ownership, and digital footprints. | Investigation lacks direction and fails to assemble a cohesive theory of the crime. |
+| **`Agent_Def` (Defense/Skeptic Agent)** | Searches for reasonable doubt and alternative theories. | Actively searches for alibis, broken custody links, or alternative suspects to test the prosecution's case. | System develops severe confirmation bias, framing innocent suspects. |
+| **`Agent_Legal` (Legal & Constitutional Compliance Agent)** | Audits search warrants, Miranda rights, FRE 902/65B admissibility & privacy laws. | Identifies "Fruit of the Poisonous Tree" illegal searches, verifies chain-of-custody statutory compliance, redacts non-involved bystander PII, and maps facts to penal codes. | Illegally seized evidence or flawed custody leads to entire cases being thrown out in court. |
+| **`JudgeAgent` (Chief Synthesizer)** | Adjudicates consensus between prosecution, defense & legal counsel. | Evaluates the debate and only admits legally compliant, battle-tested conclusions into the dossier. | Reports contain unverified hypotheses, inadmissible evidence, and speculative conclusions. |
+| **`CitationGuard` (Citation Guardrail)** | Cryptographic hash & line offset validator. | Intercepts the generated report, verifies that every citation points to a real SHA-256 hash in the database, and redacts ungrounded claims. | AI hallucinations slip into courtroom documents, destroying the prosecution's credibility. |
+
+
+```
++--------------------------------------------------------------------------------------------------+
+|                        LAYER 5: STORAGE & EVIDENCE VAULT LAYER                                   |
++--------------------------------------------------------------------------------------------------+
+```
+
+| Node Name | Architectural Role | Why It Is Crucial (Necessity) | What Fails If Removed |
+| :--- | :--- | :--- | :--- |
+| **`DB` (Case & Metadata DB)** | Relational store for cases, users, and logs. | Provides structured, indexed queries for case metadata, user roles, and team assignments. | System cannot manage user accounts, permissions, or case organization. |
+| **`BlobStore` (Encrypted Asset Vault)** | Secure storage for photos, videos, and raw logs. | Stores multi-gigabyte crime scene photos, CCTV videos, and phone extractions with AES-256 encryption. | High-resolution forensic media cannot be stored or retrieved. |
+| **`AuditLog` (Cryptographic Audit Chain)** | Immutable append-only log of signed Merkle roots. | Provides a legally admissible record of every action taken in the system since case creation. | Defense attorneys can argue evidence logs were tampered with or modified after the fact. |
+
+---
+
+## 3. OOP Domain Model: Class & Pattern Hierarchy (UML)
+
+```mermaid
+classDiagram
+    %% Abstract Base Class
+    class BaseEvidence {
+        <<abstract>>
+        +String evidence_id
+        +String case_id
+        +String title
+        +String description
+        +DateTime timestamp_found
+        +GeoLocation location_gps
+        +String collector_id
+        +String sha256_hash
+        +EvidenceState current_state
+        +Float reliability_coefficient
+        +compute_hash()* String
+        +verify_integrity() Boolean
+        +transition_state(EvidenceState next_state)
+    }
+
+    %% Physical Evidence Branch
+    class PhysicalEvidence {
+        +String barcode_tag_id
+        +String storage_locker_num
+        +Dimensions physical_dimensions
+        +String photo_attachment_uri
+        +LabAnalysisStatus lab_status
+        +inspect_condition()
+    }
+
+    class WeaponEvidence {
+        +String weapon_type
+        +String caliber_or_blade_length
+        +String serial_number
+        +Boolean is_firing_pin_matched
+    }
+
+    class BiologicalEvidence {
+        +String sample_type
+        +String victim_or_suspect_donor
+        +String dna_profile_hash
+        +Float temperature_storage_celsius
+    }
+
+    class DocumentEvidence {
+        +String document_type
+        +Boolean is_handwritten
+        +String extracted_text_ocr
+    }
+
+    %% Digital Evidence Branch
+    class DigitalEvidence {
+        +String source_device_type
+        +String file_format
+        +Integer byte_size
+        +MACBTimestamps macb_metadata
+        +String raw_file_path
+        +extract_telemetry()
+    }
+
+    class LogEvidence {
+        +String log_facility
+        +Integer line_count
+        +List~LogEntry~ parsed_entries
+    }
+
+    class CCTVVideoEvidence {
+        +String camera_id
+        +Duration video_duration
+        +List~BoundingBox~ detected_actors
+    }
+
+    class CallRecordEvidence {
+        +String caller_msisdn
+        +String receiver_msisdn
+        +String cell_tower_id
+        +Duration call_duration
+    }
+
+    %% Case & Chain of Custody
+    class Case {
+        +String case_id
+        +String case_title
+        +CaseStatus status
+        +DateTime created_at
+        +List~BaseEvidence~ evidence_items
+        +List~Investigator~ assigned_team
+        +add_evidence(BaseEvidence item)
+        +generate_dossier()
+    }
+
+    class ChainOfCustody {
+        +String custody_id
+        +String evidence_id
+        +List~CustodyTransferRecord~ history
+        +String current_custodian_id
+        +String merkle_root_signature
+        +transfer_custody(from_id, to_id, reason)
+        +audit_chain_integrity() Boolean
+    }
+
+    %% Relationships & Inheritance
+    BaseEvidence <|-- PhysicalEvidence
+    BaseEvidence <|-- DigitalEvidence
+    PhysicalEvidence <|-- WeaponEvidence
+    PhysicalEvidence <|-- BiologicalEvidence
+    PhysicalEvidence <|-- DocumentEvidence
+    DigitalEvidence <|-- LogEvidence
+    DigitalEvidence <|-- CCTVVideoEvidence
+    DigitalEvidence <|-- CallRecordEvidence
+
+    Case "1" o-- "0..*" BaseEvidence : manages
+    BaseEvidence "1" *-- "1" ChainOfCustody : tracks
+```
+
+---
+
+## 4. Core Data Structures & Algorithms (DSA) Architecture
+
+```mermaid
+graph LR
+    subgraph DSA1 ["1. Temporal Priority Queue (Min-Heap)"]
+        direction TB
+        H1["Event 1: 01:10 (CCTV Car)"] --> H2["Event 2: 01:20 (Alarm Tripped)"]
+        H2 --> H3["Event 3: 01:22 (Gunshot Audio)"]
+        H3 --> H4["Event 4: 01:25 (Phone Cell Ping)"]
+        style H1 fill:#e1f5fe,stroke:#03a9f4
+    end
+
+    subgraph DSA2 ["2. Hetero-Temporal Graph (HT-FG)"]
+        direction TB
+        Node_Suspect["Node: Suspect Mark"] -- "owns (w=1.0)" --> Node_Car["Node: Black Sedan"]
+        Node_Car -- "seen_at [01:10] (w=0.85)" --> Node_Scene["Node: Jewelry Store"]
+        Node_Scene -- "contains (w=1.0)" --> Node_Gun["Node: 9mm Casing"]
+        Node_Gun -- "ballistics_match (w=0.99)" --> Node_Suspect
+        style Node_Suspect fill:#fff3e0,stroke:#ff9800
+        style Node_Gun fill:#ffebee,stroke:#f44336
+    end
+
+    subgraph DSA3 ["3. Trie Prefix Tree (IOC Matcher)"]
+        direction TB
+        Root["(Root)"] --> T_B["'B'"] --> T_BA["'BA'"] --> T_BAG["'BAG-991' (Weapon Tag)"]
+        Root --> T_S["'S'"] --> T_SE["'SE'"] --> T_SER["'SER-88419' (Stolen Gun)"]
+        style T_BAG fill:#e8f5e9,stroke:#4caf50
+        style T_SER fill:#e8f5e9,stroke:#4caf50
+    end
+
+    subgraph DSA4 ["4. Disjoint Set Union (DSU)"]
+        direction TB
+        P1["Phone: +1-555-0199"] --- RootCluster["Cluster ID: Suspect_Alpha"]
+        P2["Car Plate: 7XYZ89"] --- RootCluster
+        P3["Alias: 'Ghost'"] --- RootCluster
+        style RootCluster fill:#ede7f6,stroke:#673ab7
+    end
+```
+
+---
+
+## 5. Evidence Registration & Cryptographic Hashing Flow (Sequence Diagram)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor FieldOfficer as Field Investigator (PWA)
+    participant PWA as PWA Frontend (Client)
+    participant API as FastAPI Backend Gateway
+    participant Domain as OOP Evidence Factory
+    participant Merkle as Merkle-DAG Engine
+    participant Vault as Encrypted Evidence Vault
+
+    FieldOfficer->>PWA: Capture Evidence Photo + Scan Barcode
+    PWA->>PWA: Get GPS Coordinates (HTML5 Geo API)
+    PWA->>PWA: Compute Client-Side SHA-256 Bitstream Hash
+    
+    alt Device is Offline
+        PWA->>PWA: Store in IndexedDB (Pending Sync Queue)
+    else Device is Online
+        PWA->>API: POST /api/v1/evidence (Image, Metadata, ClientHash, GPS)
+        API->>Domain: EvidenceFactory.create_evidence(payload)
+        Domain->>Domain: Validate Pydantic Schema & Recompute SHA-256
+        
+        alt Hash Mismatch (Tampering Alert)
+            Domain-->>API: 400 Bad Request (Integrity Verification Failed)
+            API-->>PWA: Alert: Evidence Image Tampered in Transit!
+        else Hash Verified
+            Domain->>Merkle: Append Leaf Node (EvidenceHash + Timestamp + GPS + Custodian)
+            Merkle->>Merkle: Recompute Root Merkle Hash & Sign
+            Domain->>Vault: Store Encrypted Asset & Metadata
+            Domain-->>API: 201 Created (EvidenceRegistered + MerkleReceipt)
+            API-->>PWA: Show Success + Generated Chain-of-Custody Barcode
+        end
+    end
+```
+
+---
+
+## 6. High-Precision Neuro-Symbolic & GraphRAG Pipeline
+
+```mermaid
+flowchart TD
+    UserQuery["Investigator Query:\n'Does Suspect Mark have a valid alibi for the murder between 01:15 and 01:45?'"]
+    
+    subgraph Orchestrator ["Agent Orchestration Layer"]
+        AO["Lead Agent Supervisor\n(LangGraph State Controller)"]
+    end
+    
+    subgraph DualKnowledge ["Dual Hybrid Knowledge Extraction"]
+        V_RAG[("ChromaDB Vector Store\n(Autopsy & Witness Texts)")]
+        G_RAG["GraphRAG Subgraph Injector\n(Deterministic Entity Triples)"]
+        HierChunk["Parent-Child Chunker\n(Full-Page Context Injector)"]
+    end
+
+    subgraph SymbolicVerification ["Symbolic Mathematical & Temporal Constraints"]
+        SMT_Engine["Z3 Physics Solver\n(Distance: 20 mi, Max Speed: 65 mph, Min Time: 18.5 min)"]
+        MinHeapTimeline["Min-Heap Timeline Merger\n(01:22 AM Cell Ping, 01:25 AM CCTV)"]
+    subgraph AdversarialDebateEngine ["Adversarial Fact-Checking & Legal Audit Loop"]
+        ProsAgent["Prosecution Agent:\n- Claims Mark was at crime scene\n- Cites 9mm Casing + 01:22 Cell Ping"]
+        DefAgent["Defense Agent:\n- Argues Mark was at Diner 20 mi away\n- Claims phone was left behind"]
+        LegalAgent["Legal & Constitutional Agent:\n- Audits 4th Amendment Search Warrant\n- Verifies FRE 902/65B Chain of Custody\n- Checks Miranda & Privacy Redactions"]
+        ConsensusCheck{"Adversarial & Legal Check:\nDoes the theory survive defense doubt\nAND meet all constitutional rules?"}
+    end
+
+    subgraph OutputGuard ["Grounded Output Verification"]
+        CitationVerifier["Citation Guardrail Interceptor\n(Validates SHA-256 & Offsets)"]
+        CourtDossier["Court-Admissible AI Intelligence Dossier"]
+    end
+
+    UserQuery --> AO
+    AO --> V_RAG --> HierChunk --> ProsAgent & DefAgent & LegalAgent
+    AO --> G_RAG --> ProsAgent & DefAgent & LegalAgent
+    AO --> SMT_Engine & MinHeapTimeline --> ConsensusCheck
+    ProsAgent & DefAgent & LegalAgent --> ConsensusCheck
+    ConsensusCheck -->|"Approved & Constitutionally Compliant"| CitationVerifier
+    CitationVerifier --> CourtDossier
+```
+
+---
+
+## 7. Adversarial Multi-Agent Fact-Checking & Alibi Buster Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Detective as Lead Detective
+    participant Pros as Prosecution Agent
+    participant Def as Defense / Skeptic Agent
+    participant SMT as Z3 Physics Solver
+    participant Legal as Legal & Constitutional Agent
+    participant Judge as Judge Synthesizer Agent
+
+    Detective->>Pros: Evaluate Case Theory against 'Suspect Mark Davis'
+    Pros->>Pros: Formulate Accusation (Mark placed at scene during TOD)
+    
+    Judge->>Def: Cross-Examine Accusation (Hunt for doubts/alibis)
+    Def->>SMT: Calculate Feasibility (Diner is 20 mi away; 5 min interval)
+    SMT-->>Def: ❌ FEASIBILITY: 0.0% (Requires 240 mph speed)
+    Def-->>Judge: Alibi Broken: Travel physically impossible
+    
+    Judge->>Legal: Audit Evidentiary Admissibility & Constitutional Legality
+    Legal->>Legal: Check Search Warrant Scope for Cell Tower Data (Carpenter Rule / 4th Amend)
+    Legal->>Legal: Verify Chain of Custody Hash Proofs (FRE 902 / Sec 65B)
+    Legal-->>Judge: ✅ LEGAL AUDIT PASSED: Warrant is valid, custody unbroken, bystander PII redacted
+    
+    Judge-->>Detective: 🚨 UNIFIED VERDICT: Alibi disproved with 99.2% certainty & full constitutional admissibility.
+```
+
+---
+
+## 8. PWA Offline-First & Field Mobile Architecture
+
+```mermaid
+flowchart TB
+    subgraph Device ["Mobile / Tablet Device (Field Officer)"]
+        UI_Screen["PWA React Screen"]
+        ServiceWorker["Service Worker (Workbox Engine)"]
+        SyncManager["Background Sync API"]
+        LocalIDB[("IndexedDB (Dexie.js)\n- Offline Cases\n- Unsent Photos\n- Pending Custody Tags")]
+    end
+
+    subgraph NetworkCondition ["Network State Detection"]
+        Detector{"Is Device Online?"}
+    end
+
+    subgraph CloudServer ["Central Forensic Server (FastAPI)"]
+        BackendSync["/api/v1/sync/batch-upload"]
+        ServerDB[("Central Database & Vault")]
+    end
+
+    UI_Screen -->|"1. User inputs evidence / photo"| ServiceWorker
+    ServiceWorker --> Detector
+    
+    Detector -->|"NO (Offline in basement)"| LocalIDB
+    LocalIDB -->|"Stored safely locally"| UI_Screen
+    
+    Detector -->|"YES (Connected to 4G/5G/WiFi)"| BackendSync
+    LocalIDB -->|"Trigger Sync Queue"| SyncManager
+    SyncManager --> BackendSync
+    BackendSync --> ServerDB
+```
+
+---
+
+## 9. Cryptographic Merkle-DAG Chain of Custody Structure
+
+```mermaid
+graph TD
+    subgraph MerkleRootNode ["Root Hash (Current Court-Admissible State)"]
+        RootHash["Merkle Root Hash: \n<code>SHA256(H_AB + H_CD)</code>\nSigned by Chief Medical Examiner"]
+    end
+
+    subgraph IntermediateNodes ["Intermediate Cryptographic Nodes"]
+        H_AB["Branch AB Hash:\n<code>SHA256(Node_A + Node_B)</code>"]
+        H_CD["Branch CD Hash:\n<code>SHA256(Node_C + Node_D)</code>"]
+    end
+
+    subgraph LeafNodes ["Leaf Evidence Custody Blocks"]
+        Node_A["Block A (Scene Collection):\n- Item: 9mm Shell Casing\n- Officer: Badge #402\n- Photo Hash: <code>a1b2...</code>\n- GPS: 37.7749, -122.4194\n- State: SCENE_COLLECTED"]
+        Node_B["Block B (Vault Intake):\n- Vault Custodian: Sgt. Miller\n- Locker: #409\n- Time: 03:30 AM\n- State: STORED_IN_VAULT"]
+        Node_C["Block C (Lab Transfer):\n- Transferred to: Ballistics Lab\n- Tech: Dr. Aris\n- State: UNDER_LAB_ANALYSIS"]
+        Node_D["Block D (Court Exhibit):\n- Checked out for: District Court\n- State: PRESENTED_IN_COURT"]
+    end
+
+    RootHash --> H_AB
+    RootHash --> H_CD
+    H_AB --> Node_A
+    H_AB --> Node_B
+    H_CD --> Node_C
+    H_CD --> Node_D
+
+    style RootHash fill:#f3e5f5,stroke:#8e24aa,stroke-width:2px
+    style Node_A fill:#e8f5e9,stroke:#4caf50
+    style Node_B fill:#e8f5e9,stroke:#4caf50
+    style Node_C fill:#e8f5e9,stroke:#4caf50
+    style Node_D fill:#e8f5e9,stroke:#4caf50
+```
+
+---
+
+## 10. Component & Layer Responsibility Matrix
+
+| Subsystem | Key Classes / Modules | Core Responsibility |
+| :--- | :--- | :--- |
+| **Domain OOP** | `BaseEvidence`, `PhysicalEvidence`, `DigitalEvidence`, `Case`, `ChainOfCustody` | Encapsulates domain rules, state transitions, polymorphic behaviors, and data validation. |
+| **Custom DSA Engine** | `TemporalGraph`, `MinHeap`, `MerkleDAG`, `Trie`, `DisjointSetUnion` | High-efficiency event sorting, relationship graph traversals, IOC lookups, and tamper verification. |
+| **PWA Field Client** | `CameraScanner.tsx`, `OfflineSyncWorker.ts`, `EvidenceForm.tsx`, `GraphViz.tsx` | Mobile photo capture, GPS acquisition, offline IndexedDB storage, and interactive graph/timeline UI. |
+| **Multimodal RAG** | `MultimodalEmbedder`, `VectorStore`, `GraphRAGInjector`, `HierarchicalChunker` | Computes OpenCLIP/Gemini embeddings and injects topological graph triples with full-page context. |
+| **Precision AI Core** | `SMTSolver`, `TreeOfThoughtsEngine`, `AdversarialDebateController`, `CitationGuardrail` | Math constraint validation, hypothesis branching, adversarial cross-examination, and citation verification. |
+| **Legal & Jurisprudence AI** | `LegalComplianceAgent`, `StatutoryAdmissibilityEngine`, `PrivacyRedactor` | Audits search warrant scopes, constitutional rules (4th/5th Amend), FRE 902/65B admissibility, and GDPR/PII redactions. |
+| **Cryptographic Vault** | `SHA256Engine`, `MerkleTree`, `HMACSigner` | Validates file integrity, signs custody transfers, and detects any data modification attempts. |
+
