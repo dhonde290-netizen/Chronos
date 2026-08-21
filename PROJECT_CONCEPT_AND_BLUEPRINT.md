@@ -321,6 +321,7 @@ forensic-data-management/
 │   │   │   └── dsu.py                  # Disjoint Set Union for suspect clustering
 │   │   ├── ai/                         # Multimodal RAG & Multi-Agent Subsystem
 │   │   │   ├── multimodal_embedder.py  # Image & text embedding pipeline
+│   │   │   ├── video_forensic_engine.py# Keyframe sampling, YOLO object detection & temporal video RAG
 │   │   │   ├── vector_store.py         # ChromaDB / Hybrid retriever
 │   │   │   └── agents/                 # Specialized investigation agents
 │   │   │       ├── alibi_verifier.py   # Neuro-symbolic contradiction detector
@@ -330,6 +331,7 @@ forensic-data-management/
 │   │   └── api/                        # REST & WebSocket Controllers
 │   │       ├── cases_router.py
 │   │       ├── evidence_router.py
+│   │       ├── video_router.py         # Natural language CCTV video search & timestamp seeker
 │   │       ├── timeline_router.py
 │   │       └── ai_router.py
 │   ├── harness/                        # CHRONOS Forensic Simulation & Evaluation Harness
@@ -343,8 +345,8 @@ forensic-data-management/
     ├── public/
     │   └── manifest.json               # PWA configuration & service worker
     └── src/
-        ├── components/                 # Camera, Evidence Scanner, Graph View, Timeline
-        ├── pages/                      # Crime Scene Field View, Lab Desk, Dossier
+        ├── components/                 # Camera, Audio Recorder, Video Player, Graph View, Timeline
+        ├── pages/                      # Crime Scene Field View, Lab Desk, Video Forensics, Dossier
         └── services/                   # Offline IndexedDB sync & REST client
 ```
 
@@ -371,7 +373,12 @@ To elevate the system from basic heuristic analysis to **courtroom-grade forensi
 | **3. Adversarial Multi-Agent Debate** | Dual-agent dialectic: Prosecution Agent vs. Defense / Skeptic Agent with Judge synthesis. | Eliminates investigator confirmation bias and tests alternative hypotheses. |
 | **4. Tree-of-Thoughts (ToT) Pruning** | Explores branching crime theories and deterministically prunes contradictory paths. | Prevents compounding errors along a single linear reasoning chain. |
 | **5. Post-Generation Citation Guardrail** | Interceptor inspects all citations, checking SHA-256 hashes and line offsets before release. | Enforces 100% evidentiary grounding; zero ungrounded assertions allowed. |
+| **6. Vision-Language Temporal Video Grounding** | Keyframe sampling + OpenCLIP / YOLOv11 detector maps natural language queries (*"red car"*) to exact video timestamps. | Enables sub-second visual search across hours of multi-camera CCTV footage without manual scrubbing. |
+| **7. Evidentiary Reliability Weighting** | Calibrated Bayesian confidence weighting (DNA: 0.99, Ballistics: 0.95, CCTV: 0.85, Eyewitness: 0.50). | Prevents weak rumors or hearsay from outweighing hard empirical lab proof. |
+
+
 ---
+
 
 ## 14. Comprehensive Data Protection & Security Architecture
 

@@ -13,12 +13,14 @@
 5. [Evidence Registration & Cryptographic Hashing Flow (Sequence Diagram)](#5-evidence-registration--cryptographic-hashing-flow-sequence-diagram)
 6. [High-Precision Neuro-Symbolic & GraphRAG Pipeline](#6-high-precision-neuro-symbolic--graphrag-pipeline)
 7. [Adversarial Multi-Agent Fact-Checking & Alibi Buster Sequence](#7-adversarial-multi-agent-fact-checking--alibi-buster-sequence)
-8. [Human-in-the-Loop (HITL) Sworn Oversight & Attestation Sequence](#8-human-in-the-loop-hitl-sworn-oversight--attestation-sequence)
-9. [PWA Offline-First & Field Mobile Architecture](#9-pwa-offline-first--field-mobile-architecture)
-10. [Cryptographic Merkle-DAG Chain of Custody Structure](#10-cryptographic-merkle-dag-chain-of-custody-structure)
-11. [Component & Layer Responsibility Matrix](#11-component--layer-responsibility-matrix)
+8. [Vision-Language Temporal Video Grounding & CCTV Object Search Sequence](#8-vision-language-temporal-video-grounding--cctv-object-search-sequence)
+9. [Human-in-the-Loop (HITL) Sworn Oversight & Attestation Sequence](#9-human-in-the-loop-hitl-sworn-oversight--attestation-sequence)
+10. [PWA Offline-First & Field Mobile Architecture](#10-pwa-offline-first--field-mobile-architecture)
+11. [Cryptographic Merkle-DAG Chain of Custody Structure](#11-cryptographic-merkle-dag-chain-of-custody-structure)
+12. [Component & Layer Responsibility Matrix](#12-component--layer-responsibility-matrix)
 
 ---
+
 
 
 ## 1. High-Level Master System Architecture Diagram
@@ -71,7 +73,14 @@ flowchart TB
         Domain <--> DSA_Block
     end
 
-    subgraph HighPrecisionAI ["5. High-Precision Neuro-Symbolic AI & GraphRAG Layer"]
+    subgraph HighPrecisionAI ["5. High-Precision Neuro-Symbolic AI, Video Forensics & GraphRAG Layer"]
+        subgraph VideoForensics ["Vision-Language Temporal Video Grounding"]
+            VideoCV["Forensic Video Engine\n(Keyframe Sampler + YOLOv11 Object Grounder)"]
+            VideoVector[("Time-Indexed Frame Vector Store\n(OpenCLIP / ViT Embeddings)")]
+            
+            VideoCV <--> VideoVector
+        end
+
         subgraph DualRetrieval ["Dual Hybrid Knowledge Extraction"]
             V_RAG[("ChromaDB / Qdrant\nDense Vector Store")]
             G_RAG["GraphRAG Subgraph Injector\n(Topological Structural Triples)"]
@@ -93,10 +102,12 @@ flowchart TB
         
         CitationGuard["Post-Generation Citation Guardrail\n(SHA-256 Hash & Offset Interceptor)"]
 
+        VideoForensics --> AdversarialDebate
         DualRetrieval --> AdversarialDebate
         PrecisionEngines --> AdversarialDebate
         AdversarialDebate --> CitationGuard
     end
+
 
     subgraph HITL_Layer ["6. Human-in-the-Loop (HITL) Sworn Oversight & Attestation Gate"]
         HumanOfficer["Field Officer Review\n(Approves On-Scene Tags & GPS)"]
@@ -202,7 +213,10 @@ Every component in the architecture has a mission-critical forensic role. The ta
 
 | Node Name | Architectural Role | Why It Is Crucial (Necessity) | What Fails If Removed |
 | :--- | :--- | :--- | :--- |
+| **`VideoCV` (Forensic Video Engine)** | Keyframe extractor & YOLOv11/OpenCLIP object detector. | Analyzes multi-hour CCTV footage, detecting vehicles, colors, weapons, and persons, returning exact timestamp intervals. | Detectives must manually scrub through hundreds of hours of video footage to find a suspect vehicle. |
+| **`VideoVector` (Time-Indexed Frame Vector Store)** | Temporal vector index for visual frame embeddings. | Enables natural language visual queries (*"Show me the red car in the CCTV footage"*), jumping instantly to matching frame timestamps. | Visual evidence cannot be searched via natural language; disconnected from AI reasoning. |
 | **`V_RAG` (Dense Vector Store)** | Semantic text & image retrieval. | Enables natural language searching across autopsy PDFs, ballistics reports, and witness transcripts. | Search fails whenever exact keywords differ (e.g., searching "handgun" misses "revolver"). |
+
 | **`G_RAG` (GraphRAG Subgraph Injector)** | Injects topological graph triples into LLM prompts. | Provides the AI with explicit, multi-hop relationship facts (`[Mark] -> (owns) -> [Car] -> (seen_at) -> [01:10]`). | The LLM hallucinates non-existent relationships or misses multi-hop clues. |
 | **`HierChunk` (Parent-Child Chunker)** | Small child token search with full parent context. | Finds tiny details (e.g., a specific bullet serial number) while providing the entire page context to the AI. | Short chunks lack context; large chunks dilute small, crucial forensic numbers. |
 | **`SMT_Solver` (Z3 Physics Solver)** | Deterministic speed/distance/time verification. | Mathematically calculates whether a suspect could physically travel from Point A to Point B during the crime window. | The LLM produces flawed arithmetic, validating false alibis or making wrong accusations. |
@@ -286,6 +300,8 @@ classDiagram
         +String victim_or_suspect_donor
         +String dna_profile_hash
         +Float temperature_storage_celsius
+        +String codis_match_id
+        +verify_cold_chain() Boolean
     }
 
     class DocumentEvidence {
@@ -313,8 +329,14 @@ classDiagram
     class CCTVVideoEvidence {
         +String camera_id
         +Duration video_duration
-        +List~BoundingBox~ detected_actors
+        +Integer frame_count
+        +Float fps
+        +List~TimeIndexedFrame~ keyframes
+        +List~DetectedObject~ detected_objects
+        +search_objects_nl(String query) List~TimestampInterval~
+        +extract_frame_thumbnail(Float timestamp) String
     }
+
 
     class CallRecordEvidence {
         +String caller_msisdn
@@ -512,7 +534,44 @@ sequenceDiagram
 
 ---
 
-## 8. Human-in-the-Loop (HITL) Sworn Oversight & Attestation Sequence
+## 8. Vision-Language Temporal Video Grounding & CCTV Object Search Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Detective as Lead Detective / Video Analyst
+    participant UI as Video Forensics Workspace
+    participant VideoAPI as Video Query Gateway
+    participant VideoEngine as Temporal Video Forensic Engine
+    participant FrameStore as Time-Indexed Vector Store
+    participant MinHeap as Min-Heap Timeline Synthesizer
+    participant Graph as Hetero-Temporal Graph
+
+    Detective->>UI: Natural Language Query: "Show me all occurrences of the red car in the CCTV footage"
+    UI->>VideoAPI: POST /api/v1/video/search (query="red car", case_id="CR-2026-881")
+    VideoAPI->>VideoEngine: Dispatch Video Grounding Job
+    
+    VideoEngine->>VideoEngine: Compute OpenCLIP Text Embedding for "red car"
+    VideoEngine->>FrameStore: Query Keyframe Embeddings & YOLO Object Bounding Boxes (class='car', color='red')
+    FrameStore-->>VideoEngine: Matches Found:
+    Note over VideoEngine,FrameStore: • Alley Cam #2: [01:10:14 - 01:10:32] (Confidence: 0.94)<br/>• Main St Cam #5: [01:24:45 - 01:25:10] (Confidence: 0.91)
+    
+    VideoEngine->>MinHeap: Inject Verified Sightings into Timeline:
+    Note over VideoEngine,MinHeap: 01:10:14 - Red Car arrives at Alley<br/>01:24:45 - Red Car flees Main St
+    
+    VideoEngine->>Graph: Create Temporal Graph Relationship Edges:
+    Note over VideoEngine,Graph: [Red Car Plate 7XYZ89] --(seen_at [01:10:14])--> [Alley Cam #2]<br/>[Red Car Plate 7XYZ89] --(seen_at [01:24:45])--> [Main St Cam #5]
+    
+    VideoEngine-->>VideoAPI: Return Matching Timestamps, Cropped Bounding Boxes, & Clip Segments
+    VideoAPI-->>UI: 200 OK (VideoSightingPayload)
+    UI-->>Detective: Render Interactive Video Player with Seekable Timestamp Markers & Bounding Box Overlays
+    Detective->>UI: Click on 01:24:45 marker -> Video seeks directly to fleeing suspect car
+```
+
+---
+
+## 9. Human-in-the-Loop (HITL) Sworn Oversight & Attestation Sequence
+
 
 ```mermaid
 sequenceDiagram
@@ -550,8 +609,7 @@ sequenceDiagram
 
 ---
 
-## 9. PWA Offline-First & Field Mobile Architecture
-
+## 10. PWA Offline-First & Field Mobile Architecture
 
 ```mermaid
 flowchart TB
@@ -585,7 +643,7 @@ flowchart TB
 
 ---
 
-## 10. Cryptographic Merkle-DAG Chain of Custody Structure
+## 11. Cryptographic Merkle-DAG Chain of Custody Structure
 
 ```mermaid
 graph TD
@@ -621,20 +679,20 @@ graph TD
 
 ---
 
-## 11. Component & Layer Responsibility Matrix
-
+## 12. Component & Layer Responsibility Matrix
 
 | Subsystem | Key Classes / Modules | Core Responsibility |
 | :--- | :--- | :--- |
 | **Master Orchestration** | `InvestigationOrchestrator`, `TaskRouter`, `EventBus` | Manages end-to-end case execution state machine, dispatches specialized agents, and streams WebSocket events. |
-
-| **Domain OOP** | `BaseEvidence`, `PhysicalEvidence`, `DigitalEvidence`, `Case`, `ChainOfCustody` | Encapsulates domain rules, state transitions, polymorphic behaviors, and data validation. |
+| **Domain OOP** | `BaseEvidence`, `PhysicalEvidence`, `BiologicalEvidence`, `DigitalEvidence`, `Case`, `ChainOfCustody` | Encapsulates domain rules, state transitions, polymorphic behaviors, and data validation. |
 | **Custom DSA Engine** | `TemporalGraph`, `MinHeap`, `MerkleDAG`, `Trie`, `DisjointSetUnion` | High-efficiency event sorting, relationship graph traversals, IOC lookups, and tamper verification. |
-| **PWA Field Client** | `CameraScanner.tsx`, `OfflineSyncWorker.ts`, `EvidenceForm.tsx`, `GraphViz.tsx` | Mobile photo capture, GPS acquisition, offline IndexedDB storage, and interactive graph/timeline UI. |
+| **Video Forensics Engine** | `VideoForensicEngine`, `KeyframeExtractor`, `YOLOObjectDetector`, `TemporalVideoRAG` | Performs computer vision frame sampling, object/vehicle detection, and natural language video timestamp retrieval. |
+| **PWA Field Client** | `CameraScanner.tsx`, `AudioRecorder.tsx`, `OfflineSyncWorker.ts`, `EvidenceForm.tsx`, `GraphViz.tsx` | Mobile photo/video capture, voice statement recording, GPS acquisition, offline IndexedDB storage, and graph UI. |
 | **Multimodal RAG** | `MultimodalEmbedder`, `VectorStore`, `GraphRAGInjector`, `HierarchicalChunker` | Computes OpenCLIP/Gemini embeddings and injects topological graph triples with full-page context. |
 | **Precision AI Core** | `SMTSolver`, `TreeOfThoughtsEngine`, `AdversarialDebateController`, `CitationGuardrail` | Math constraint validation, hypothesis branching, adversarial cross-examination, and citation verification. |
 | **Legal & Jurisprudence AI** | `LegalComplianceAgent`, `StatutoryAdmissibilityEngine`, `PrivacyRedactor` | Audits search warrant scopes, constitutional rules (4th/5th Amend), FRE 902/65B admissibility, and GDPR/PII redactions. |
 | **Simulation & Evaluation Harness** | `ForensicHarness`, `ScenarioInjector`, `MetricsEngine`, `RedTeamStressTester` | Injects synthetic crime datasets, benchmarks accuracy against known ground truth, and evaluates adversarial robustness. |
 | **Cryptographic Vault** | `SHA256Engine`, `MerkleTree`, `HMACSigner` | Validates file integrity, signs custody transfers, and detects any data modification attempts. |
+
 
 
