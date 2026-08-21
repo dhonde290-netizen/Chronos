@@ -55,8 +55,10 @@ flowchart TB
         Router["FastAPI Async Gateway\n(REST & WebSockets)"]
         AuthMid["JWT & Role-Based Access Control\n(Investigator / Lab Tech / Admin)"]
         ValMid["Pydantic v2 Serialization\n& Request Validation"]
+        WorkerPool["Async Background Worker Pool\n(Decoupled Keyframe & Pose Extraction)"]
         
         Router --> AuthMid --> ValMid
+        ValMid --> WorkerPool
     end
 
     subgraph MasterOrchestration ["3. CHRONOS Master Workflow & Agent Orchestrator"]
@@ -66,10 +68,11 @@ flowchart TB
         
         Orchestrator <--> TaskRouter
         Orchestrator <--> EventBus
+        WorkerPool <--> Orchestrator
     end
 
     subgraph CoreEngine ["4. Core OOP Domain & Custom DSA Engine"]
-        Domain["OOP Domain Models\n(Physical & Digital Evidence, Cases)"]
+        Domain["OOP Domain Models\n(Physical, Biological & Digital Evidence, Cases)"]
         StateM["State Machine Pattern\n(Chain of Custody Transitions)"]
         
         subgraph DSA_Block ["Custom DSA Algorithms (From Scratch)"]
@@ -100,10 +103,13 @@ flowchart TB
             HierChunk["Parent-Child Hierarchical Chunking\n(High-Recall Indexer)"]
         end
 
-        subgraph PrecisionEngines ["Deterministic Verification Engines"]
+        subgraph PrecisionEngines ["Deterministic Verification & Causal Engines"]
             SMT_Solver["Deterministic SMT Physics Solver\n(Z3 / Haversine Distance/Speed Engine)"]
+            CausalSequencer["Causal Action Sequencer\n(Crime Trajectory Synthesizer & Gap Interpolator)"]
             ToT_Engine["Tree-of-Thoughts (ToT) Engine\n(Hypothesis Branching & Pruning)"]
             Rel_Weight["Evidentiary Reliability Calibrator\n(DNA: 0.99, CCTV: 0.85, Witness: 0.50)"]
+            
+            SMT_Solver --> CausalSequencer
         end
 
         subgraph AdversarialDebate ["Adversarial Multi-Agent Debate & Legal Review Loop"]
@@ -120,8 +126,6 @@ flowchart TB
         PrecisionEngines --> AdversarialDebate
         AdversarialDebate --> CitationGuard
     end
-
-
 
     subgraph HITL_Layer ["6. Human-in-the-Loop (HITL) Sworn Oversight & Attestation Gate"]
         HumanOfficer["Field Officer Review\n(Approves On-Scene Tags & GPS)"]
@@ -141,9 +145,10 @@ flowchart TB
         Harness --> RedTeamEngine --> MetricsEngine
     end
 
-    subgraph Persistence ["8. Storage & Evidence Vault Layer"]
-        DB[("PostgreSQL / SQLite\nCase & Metadata DB")]
+    subgraph Persistence ["8. Tiered Storage & Evidence Vault Layer"]
+        HotDB[("Hot NVMe Database & Cache\n(Sub-Second Active Case Queries)")]
         BlobStore[("Encrypted File Vault\n(Photos, Audio, Raw Logs)")]
+        ColdWORM[("Cold WORM Vault (Object Lock)\n(25-Year Tamper-Proof Evidence Retention)")]
         AuditLog[("Cryptographic Audit Chain\n(Signed Merkle Roots)")]
     end
 
@@ -155,6 +160,7 @@ flowchart TB
     HITL_Layer --> Orchestrator
     Orchestrator <--> Persistence
     HarnessLayer <--> Orchestrator
+
 
 
 ```
@@ -194,6 +200,8 @@ Every component in the architecture has a mission-critical forensic role. The ta
 | **`Router` (FastAPI Gateway)** | Asynchronous REST & WebSocket gateway. | Manages high-throughput evidence submissions and broadcasts live updates when evidence states change. | System cannot handle concurrent evidence streaming from multiple field units. |
 | **`AuthMid` (JWT & RBAC Middleware)** | Cryptographic authentication & role-based access. | Enforces strict legal boundaries: only Lead Investigators can modify case files; lab techs can only submit analysis reports. | Unauthorized officers could view sealed cases or alter evidence records, violating chain of custody laws. |
 | **`ValMid` (Pydantic v2 Serialization)** | Strict schema validation & type enforcement. | Guarantees incoming payloads adhere to strict immutable schemas before hitting domain logic. | Malformed JSON or corrupted payloads crash backend services and corrupt data integrity. |
+| **`WorkerPool` (Async Worker Pool)** | Background worker queue for heavy CV & AI compute. | Offloads 4K video frame sampling, 3D pose extraction, and embedding generation from the HTTP loop. | Synchronous heavy processing blocks the REST API, freezing the application for all field officers. |
+
 
 ```
 +--------------------------------------------------------------------------------------------------+
@@ -240,7 +248,9 @@ Every component in the architecture has a mission-critical forensic role. The ta
 | **`G_RAG` (GraphRAG Subgraph Injector)** | Injects topological graph triples into LLM prompts. | Provides the AI with explicit, multi-hop relationship facts (`[Mark] -> (owns) -> [Car] -> (seen_at) -> [01:10]`). | The LLM hallucinates non-existent relationships or misses multi-hop clues. |
 | **`HierChunk` (Parent-Child Chunker)** | Small child token search with full parent context. | Finds tiny details (e.g., a specific bullet serial number) while providing the entire page context to the AI. | Short chunks lack context; large chunks dilute small, crucial forensic numbers. |
 | **`SMT_Solver` (Z3 Physics Solver)** | Deterministic speed/distance/time verification. | Mathematically calculates whether a suspect could physically travel from Point A to Point B during the crime window. | The LLM produces flawed arithmetic, validating false alibis or making wrong accusations. |
+| **`CausalSequencer` (Crime Trajectory Synthesizer)** | Predicts step-by-step sequence of criminal actions and fills camera blind spots. | Synthesizes a coherent, causal movie-script timeline (`[Arrive] -> [Break-in] -> [Shoot] -> [Loot] -> [Escape]`) and calculates physics bounds across unfilmed minutes. | Investigators see disconnected timestamps without understanding the true causal progression of the crime. |
 | **`ToT_Engine` (Tree-of-Thoughts)** | Branching crime hypothesis explorer. | Evaluates multiple crime theories in parallel (Robbery vs Murder vs Staged Scene) and prunes invalid ones. | Single-track AI gets trapped in the first assumption it makes (tunnel vision). |
+
 | **`Rel_Weight` (Reliability Calibrator)** | Source reliability weighting ($0.0 - 1.0$). | Mathematically weights DNA (0.99) higher than vague eyewitness memory (0.50). | Weak rumors are treated with equal weight to incontrovertible scientific lab proof. |
 | **`Agent_Pros` (Prosecution Agent)** | Builds investigative prosecution hypotheses. | Proactively hunts for incriminating linkages, weapon ownership, and digital footprints. | Investigation lacks direction and fails to assemble a cohesive theory of the crime. |
 | **`Agent_Def` (Defense/Skeptic Agent)** | Searches for reasonable doubt and alternative theories. | Actively searches for alibis, broken custody links, or alternative suspects to test the prosecution's case. | System develops severe confirmation bias, framing innocent suspects. |
@@ -673,10 +683,12 @@ sequenceDiagram
 ```mermaid
 flowchart TB
     subgraph Device ["Mobile / Tablet Device (Field Officer)"]
-        UI_Screen["PWA React Screen"]
+        UI_Screen["PWA React Screen\n(60 FPS Main UI Thread)"]
+        WebWorker["Dedicated Web Worker\n(SHA-256 Hasher & PII Blur Engine)"]
         ServiceWorker["Service Worker (Workbox Engine)"]
-        SyncManager["Background Sync API"]
-        LocalIDB[("IndexedDB (Dexie.js)\n- Offline Cases\n- Unsent Photos\n- Pending Custody Tags")]
+        SyncManager["Background Sync & Retry Manager\n(Exponential Backoff: 2s -> 4s -> 8s)"]
+        LocalIDB[("IndexedDB (Dexie.js)\n- Pending Uploads\n- Encrypted Cases\n- Unsent Photos")]
+        DLQ[("Dead-Letter Queue (DLQ)\n(Failed Items with Officer Alert)")]
     end
 
     subgraph NetworkCondition ["Network State Detection"]
@@ -684,21 +696,27 @@ flowchart TB
     end
 
     subgraph CloudServer ["Central Forensic Server (FastAPI)"]
-        BackendSync["/api/v1/sync/batch-upload"]
+        BackendSync["/api/v1/sync/batch-upload\n(Chunked & Resumable 2MB Slices)"]
         ServerDB[("Central Database & Vault")]
     end
 
-    UI_Screen -->|"1. User inputs evidence / photo"| ServiceWorker
+    UI_Screen -->|"1. Live Photo / Voice Capture"| WebWorker
+    WebWorker -->|"2. Fast Non-Blocking Hashing"| UI_Screen
+    UI_Screen -->|"3. Enqueue Evidence Item"| ServiceWorker
     ServiceWorker --> Detector
     
     Detector -->|"NO (Offline in basement)"| LocalIDB
     LocalIDB -->|"Stored safely locally"| UI_Screen
     
-    Detector -->|"YES (Connected to 4G/5G/WiFi)"| BackendSync
-    LocalIDB -->|"Trigger Sync Queue"| SyncManager
-    SyncManager --> BackendSync
+    Detector -->|"YES (Connected to 4G/5G/WiFi)"| SyncManager
+    LocalIDB -->|"Fetch Sync Queue"| SyncManager
+    SyncManager -->|"4. Stream Chunks"| BackendSync
     BackendSync --> ServerDB
+    
+    SyncManager -->|"Repeated Failure (> 5 retries)"| DLQ
+    DLQ -->|"Alert Field Officer"| UI_Screen
 ```
+
 
 ---
 
