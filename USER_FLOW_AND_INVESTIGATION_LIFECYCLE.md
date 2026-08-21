@@ -15,13 +15,16 @@
 8. [User Flow 5: Forensic Lab Analysis & Bulk Digital Telemetry Ingestion](#8-user-flow-5-forensic-lab-analysis--bulk-digital-telemetry-ingestion)
 9. [User Flow 6: Automated Timeline Synthesis & Graph Reconstruction](#9-user-flow-6-automated-timeline-synthesis--graph-reconstruction)
 10. [User Flow 7: Forensic Video Analysis & Natural Language CCTV Object Search (e.g. "Find the Red Car")](#10-user-flow-7-forensic-video-analysis--natural-language-cctv-object-search-eg-find-the-red-car)
-11. [User Flow 8: AI Copilot & Alibi Buster Query Flow](#11-user-flow-8-ai-copilot--alibi-buster-query-flow)
-12. [User Flow 9: Legal & Constitutional Admissibility Audit](#12-user-flow-9-legal--constitutional-admissibility-audit)
-13. [User Flow 10: Sworn Attestation & Court Dossier Export](#13-user-flow-10-sworn-attestation--court-dossier-export)
-14. [User Flow 11: Automated Simulation & Benchmark Test Harness](#14-user-flow-11-automated-simulation--benchmark-test-harness)
-15. [UI Screen Progression & Navigation Wireflow](#15-ui-screen-progression--navigation-wireflow)
+11. [User Flow 8: Biometric Gait Analysis & Masked Suspect Re-Identification](#11-user-flow-8-biometric-gait-analysis--masked-suspect-re-identification)
+12. [User Flow 9: AI Copilot & Alibi Buster Query Flow](#12-user-flow-9-ai-copilot--alibi-buster-query-flow)
+13. [User Flow 10: Legal & Constitutional Admissibility Audit](#13-user-flow-10-legal--constitutional-admissibility-audit)
+14. [User Flow 11: Sworn Attestation & Court Dossier Export](#14-user-flow-11-sworn-attestation--court-dossier-export)
+15. [User Flow 12: Automated Simulation & Benchmark Test Harness](#15-user-flow-12-automated-simulation--benchmark-test-harness)
+16. [UI Screen Progression & Navigation Wireflow](#16-ui-screen-progression--navigation-wireflow)
+17. [Summary of Key Human-in-the-Loop (HITL) Checkpoints](#17-summary-of-key-human-in-the-loop-hitl-checkpoints)
 
 ---
+
 
 ## 1. Core Design Philosophy: The On-Scene First Responder Hub
 
@@ -340,7 +343,46 @@ sequenceDiagram
 
 ---
 
-## 11. User Flow 8: AI Copilot & Alibi Buster Query Flow
+## 11. User Flow 8: Biometric Gait Analysis & Masked Suspect Re-Identification
+
+* **Primary Actor**: Lead Detective / Video Biometrics Analyst
+* **Device**: Video Forensics & Biometrics Workspace
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Detective as Lead Detective
+    participant UI as Biometric Forensics Panel
+    participant GaitEngine as Biometric Gait Analysis Engine
+    participant PoseExtractor as 3D Pose Estimator (YOLO-Pose/MediaPipe)
+    participant VectorStore as Gait & Video Vector Index
+    participant MinHeap as Min-Heap Timeline Synthesizer
+    participant Graph as Hetero-Temporal Graph
+
+    Detective->>UI: Selects CCTV Video of Masked Burglar & Clicks "Match Gait against Suspect Mark Davis"
+    UI->>GaitEngine: POST /api/v1/biometrics/gait-match (video_id="CAM-02", suspect_id="SUSP-001")
+    
+    GaitEngine->>PoseExtractor: Extract 33 Skeletal Keypoints across 120 Video Frames
+    PoseExtractor-->>GaitEngine: Return Joint Angles, Stride Length (1.42m), Cadence (112 spm), & Torso Lean (8.5 deg)
+    
+    GaitEngine->>GaitEngine: Compute Spatiotemporal Gait Energy Image (GEI) & GaitSet Deep Embedding
+    GaitEngine->>VectorStore: Compare Masked Intruder Gait Vector vs. Suspect Mark's Known Daytime Walk Vector
+    VectorStore-->>GaitEngine: 🎯 BIOMETRIC MATCH DETECTED (Cosine Similarity: 0.924, Conf: 92.4%)
+    
+    GaitEngine->>MinHeap: Inject Biometric Identity Sighting Event:
+    Note over GaitEngine,MinHeap: 01:22:10 AM - Masked Intruder identified as Suspect Mark (92.4% Gait Match)
+    
+    GaitEngine->>Graph: Create Probabilistic Entity Link in Graph:
+    Note over GaitEngine,Graph: [Masked Intruder #1] --(biometric_gait_match, w=0.92)--> [Suspect Mark Davis]
+    
+    GaitEngine-->>UI: Return Kinematic Curves, Stride Metrics, Matching Overlay Video, & Confidence Score
+    UI-->>Detective: Render Side-by-Side 3D Skeleton Wireframe Overlay & Biometric Match Probability (92.4%)
+```
+
+---
+
+## 12. User Flow 9: AI Copilot & Alibi Buster Query Flow
+
 
 * **Primary Actor**: Lead Detective
 * **Device**: AI Copilot Chat Drawer
@@ -380,7 +422,7 @@ sequenceDiagram
 
 ---
 
-## 12. User Flow 9: Legal & Constitutional Admissibility Audit
+## 13. User Flow 10: Legal & Constitutional Admissibility Audit
 
 * **Primary Actor**: Legal Compliance Officer / Prosecutor
 * **Device**: Legal Audit Dashboard
@@ -409,7 +451,7 @@ flowchart TD
 
 ---
 
-## 13. User Flow 10: Sworn Attestation & Court Dossier Export
+## 14. User Flow 11: Sworn Attestation & Court Dossier Export
 
 * **Primary Actors**: Lead Detective & Chief Medical Examiner
 * **Device**: Secure Desk Workstation
@@ -446,7 +488,7 @@ sequenceDiagram
 
 ---
 
-## 14. User Flow 11: Automated Simulation & Benchmark Test Harness
+## 15. User Flow 12: Automated Simulation & Benchmark Test Harness
 
 * **Primary Actor**: Forensic QA Engineer / Academic Researcher
 * **Device**: Terminal / Automated CI/CD Pipeline
@@ -466,7 +508,7 @@ flowchart LR
 
 ---
 
-## 15. UI Screen Progression & Navigation Wireflow
+## 16. UI Screen Progression & Navigation Wireflow
 
 ```
 +--------------------------------------------------------------------------------------------------+
@@ -484,9 +526,9 @@ flowchart LR
    • 📸 Photo Macro Capture                • Swimlane Chrono Timeline              • Barcode Scanner View
    • 🎥 360 Walkthrough & CCTV Upload      • Interactive Graph Canvas              • Dual-Custodian Intake
    • 🧬 DNA / Bio Swab Scanner             • 🎬 Video Object Search ("Red Car")    • Storage Locker & Freezers
-   • 🎙️ Witness/Culprit Voice Memos        • AI Copilot Chat Drawer                • Chain of Custody History
-   • 🏷️ Barcode Evidence Bag Scanner       • Multi-Agent Debate Inspector          • Merkle Proof Inspector
-   • 📍 GPS & Offline Queue Status         • Disproved Alibi Alerts                • Cold-Chain Temp Logs
+   • 🎙️ Witness/Culprit Voice Memos        • 🚶‍♂️ Biometric Gait Matcher             • Chain of Custody History
+   • 🏷️ Barcode Evidence Bag Scanner       • AI Copilot Chat Drawer                • Merkle Proof Inspector
+   • 📍 GPS & Offline Queue Status         • Multi-Agent Debate Inspector          • Cold-Chain Temp Logs
              │                                        │                                        │
              └────────────────────────────────────────┼────────────────────────────────────────┘
                                                       │
@@ -505,10 +547,11 @@ flowchart LR
 
 ---
 
-## 16. Summary of Key Human-in-the-Loop (HITL) Checkpoints
+## 17. Summary of Key Human-in-the-Loop (HITL) Checkpoints
 
 | Checkpoint | UI Screen | Sworn User Action | Legal / Evidentiary Effect |
 | :--- | :--- | :--- | :--- |
 | **Checkpoint A: Field Tagging** | PWA Camera / Audio / Bio Screen | Officer confirms auto-detected weapon/DNA label & statement speaker. | Prevents misclassification before cryptographic hashing. |
 | **Checkpoint B: Video & Lead Approval** | Video Forensics / AI Copilot | Lead Detective confirms AI-detected video timestamps & disproved alibi. | Guarantees human review before legal search warrants are filed. |
 | **Checkpoint C: Sworn Attestation** | Dossier Builder | Detective & Medical Examiner apply ECDSA digital signatures. | Satisfies 6th Amendment Confrontation Clause & Daubert Standard. |
+
