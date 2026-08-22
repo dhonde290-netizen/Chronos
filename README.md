@@ -47,6 +47,8 @@ Detailed architectural specifications, research designs, and user flows can be f
 * 📄 **[PROJECT_CONCEPT_AND_BLUEPRINT.md](PROJECT_CONCEPT_AND_BLUEPRINT.md)**: Master concept, beginner's glossary, comparative analysis, tech stack, and roadmap.
 * 📐 **[SYSTEM_ARCHITECTURE_DESIGN.md](SYSTEM_ARCHITECTURE_DESIGN.md)**: Complete diagrammatic design, UML class diagrams, sequence flows, and node necessity breakdown.
 * 🔄 **[USER_FLOW_AND_INVESTIGATION_LIFECYCLE.md](USER_FLOW_AND_INVESTIGATION_LIFECYCLE.md)**: Comprehensive user flows, sequence diagrams, persona matrix, and screen wireflows.
+* 🚀 **[BACKEND_IMPLEMENTATION_PLAN.md](BACKEND_IMPLEMENTATION_PLAN.md)**: End-to-end backend roadmap, module structure, algorithmic specifications, and Phase 1–8 milestones.
+
 
 
 ---
