@@ -128,6 +128,18 @@ class MinHeap(Generic[T]):
 
         return min_item
 
+    def replace(self, item: T) -> T:
+        """
+        Fast pop root and push new item in a single sift-down pass. O(log N)
+        """
+        if self.is_empty():
+            self.push(item)
+            return item
+        min_item = self._heap[0]
+        self._heap[0] = item
+        self._sift_down(0)
+        return min_item
+
     def _sift_up(self, index: int) -> None:
         parent_idx = (index - 1) // 2
         while index > 0 and self._heap[index] < self._heap[parent_idx]:
@@ -170,7 +182,6 @@ class MinHeap(Generic[T]):
         where M is the total number of events and K is the number of streams.
         """
         result: list[TimelineEvent] = []
-        # Heap entries: (current_event, stream_idx, element_idx_in_stream)
         heap: MinHeap[tuple[TimelineEvent, int, int]] = MinHeap()
 
         # Initialize heap with the 0-th element of each non-empty stream
@@ -179,16 +190,17 @@ class MinHeap(Generic[T]):
                 heap.push((stream[0], stream_idx, 0))
 
         while not heap.is_empty():
-            entry = heap.pop()
-            if entry is None:
+            top = heap.peek()
+            if top is None:
                 break
-            event, stream_idx, elem_idx = entry
+            event, stream_idx, elem_idx = top
             result.append(event)
 
-            # If the stream has more elements, push the next one
             next_elem_idx = elem_idx + 1
             if next_elem_idx < len(streams[stream_idx]):
                 next_event = streams[stream_idx][next_elem_idx]
-                heap.push((next_event, stream_idx, next_elem_idx))
+                heap.replace((next_event, stream_idx, next_elem_idx))
+            else:
+                heap.pop()
 
         return result
