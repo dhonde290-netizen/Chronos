@@ -22,6 +22,7 @@
 12. [Cryptographic Merkle-DAG Chain of Custody Structure](#12-cryptographic-merkle-dag-chain-of-custody-structure)
 13. [Component & Layer Responsibility Matrix](#13-component--layer-responsibility-matrix)
 14. [Database Persistence Layer Architecture](#14-database-persistence-layer-architecture)
+15. [Vision Engine Architecture — YOLO11n ONNX + MediaPipe Pose](#15-vision-engine-architecture--yolo11n-onnx--mediapipe-pose)
 
 ---
 
@@ -921,3 +922,117 @@ Switch by setting `DATABASE_URL` in the `.env` file. No code changes required.
 | [`backend/app/db/repositories/case_repository.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/db/repositories/case_repository.py) | `CaseRepository` — async CRUD, `seal_for_court`, `exists` |
 | [`backend/app/db/repositories/evidence_repository.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/db/repositories/evidence_repository.py) | `EvidenceRepository` — evidence CRUD, custody transfer log, timeline events |
 | [`backend/tests/test_db/test_repositories.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/tests/test_db/test_repositories.py) | 6 in-memory SQLite repository tests |
+
+---
+
+## 15. Vision Engine Architecture — YOLO11n ONNX + MediaPipe Pose
+
+> **Improvement #2** — Commit `95fd197` — 75/75 tests passing
+
+### 15.1 Vision Pipeline Flow
+
+```mermaid
+sequenceDiagram
+    participant API as FastAPI Route
+    participant WP  as AsyncWorkerPool
+    participant FE  as VideoFrameExtractor
+    participant ML  as model_loader
+    participant DET as ForensicObjectDetector
+    participant GE  as BiometricGaitEngine
+    participant WS  as WebSocket /ws/live-events
+
+    API->>WP: submit(vision_task, priority=HIGH) → 202 Accepted
+    WP->>ML: get_onnx_session(yolo11n.onnx)
+    ML-->>WP: InferenceSession (cached)
+    WP->>FE: extract_keyframes(video_path, n=10)
+    Note over FE: cv2.VideoCapture → uniform decimation<br/>JPEG encode each frame (85% quality)
+    FE-->>WP: List[VideoKeyframe(bytes, hash, ts)]
+    loop Each frame
+        WP->>DET: detect_from_frame(frame_bgr, session)
+        Note over DET: resize→640² · ONNX forward pass<br/>filter forensic classes · NMS(IoU=0.45)<br/>HSV color grounding per bbox
+        DET-->>WP: List[DetectedObject]
+        WP->>GE: extract_landmarks_from_frame(frame_bgr)
+        Note over GE: MediaPipe Pose (model_complexity=1)<br/>33 world landmarks (x,y,z)
+        GE-->>WP: SkeletalKeypoints3D | None
+        WP->>WS: push(detection_event + landmarks)
+    end
+    WP->>GE: extract_kinematic_profile(pose_sequence)
+    GE-->>WP: GaitKinematicProfile(128-D embedding)
+    WP->>WS: push(gait_profile_complete)
+```
+
+### 15.2 YOLO11n ONNX Preprocessing
+
+| Step | Detail |
+| :--- | :--- |
+| Input size | 640 × 640 px (letterbox resize) |
+| Normalisation | `/255.0` → `float32` |
+| Tensor layout | `NCHW` (1, 3, 640, 640) |
+| Output shape | (1, 84, 8400) → transposed to (8400, 84) |
+| Columns 0–3 | cx, cy, w, h (pixel coords in 640 space) |
+| Columns 4–83 | Class confidence scores (80 COCO classes) |
+| NMS IoU threshold | 0.45 |
+| Confidence threshold | `settings.MIN_VIDEO_DETECTION_CONFIDENCE` (default 0.65) |
+
+### 15.3 Forensic Class Filter
+
+Only 10 of 80 COCO classes are relevant for forensic analysis:
+
+| Class ID | COCO Label | Forensic Relevance |
+| :---: | :--- | :--- |
+| 0 | person | Primary suspect/victim identification |
+| 1 | bicycle | Vehicle tracking |
+| 2 | car | Vehicle tracking |
+| 3 | motorcycle | Vehicle tracking |
+| 5 | bus | Vehicle tracking |
+| 7 | truck | Vehicle tracking |
+| 24 | backpack | Property evidence |
+| 26 | handbag | Property evidence |
+| 28 | suitcase | Property evidence |
+| 43 | knife | Weapon evidence |
+
+### 15.4 MediaPipe Pose Configuration
+
+| Parameter | Value | Rationale |
+| :--- | :--- | :--- |
+| `static_image_mode` | `True` | Per-frame analysis (not video stream) |
+| `model_complexity` | `1` | Balanced accuracy/speed (0=lite, 2=heavy) |
+| `min_detection_confidence` | `0.5` | Standard forensic threshold |
+| `min_tracking_confidence` | `0.5` | Per-frame, tracking unused in static mode |
+| Output | `pose_world_landmarks` | Metric world coords (metres), camera-independent |
+| Landmark count | 33 keypoints | Full body skeleton |
+| Coordinate space | (x, y, z) normalised world | z = relative depth |
+
+### 15.5 Model Loader Behaviour
+
+```mermaid
+flowchart LR
+    A[Server Startup] --> B{yolo11n.onnx<br/>exists?}
+    B -- Yes --> C[Skip download<br/>log INFO]
+    B -- No --> D[urllib.request.urlretrieve<br/>Ultralytics GitHub ~6MB]
+    D --> E{Download OK?}
+    E -- Yes --> F[Cache InferenceSession<br/>GPU → CPU fallback]
+    E -- No --> G[Log WARNING<br/>detector uses mock mode]
+    C --> F
+    F --> H[ONNX session ready<br/>process-level singleton]
+```
+
+### 15.6 Fallback Strategy
+
+| Condition | Fallback | Impact |
+| :--- | :--- | :--- |
+| No video file / bad path | Synthetic keyframes | All existing tests pass |
+| `onnx_session=None` | Empty detections list | `filter_detections()` + NL query still work |
+| MediaPipe not installed | `None` landmarks | Gait analysis skipped gracefully |
+| Inference exception | Empty list / None | Logged at WARNING level, no crash |
+
+### 15.7 Implemented Files
+
+| File | Role |
+| :--- | :--- |
+| [`backend/app/vision/model_loader.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/vision/model_loader.py) | `ensure_yolo_model()`, `get_onnx_session()` (singleton), `reset_session_cache()` |
+| [`backend/app/vision/frame_extractor.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/vision/frame_extractor.py) | `extract_keyframes()` (real cv2), `generate_uniform_keyframes()` (synthetic fallback) |
+| [`backend/app/vision/detector.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/vision/detector.py) | `detect_from_frame()` (YOLO11n ONNX), `filter_detections()`, `match_natural_language_query()` |
+| [`backend/app/vision/gait_engine.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/vision/gait_engine.py) | `extract_landmarks_from_frame()` (MediaPipe), full kinematic analysis unchanged |
+| [`backend/models/yolo11n.onnx`](file:///d:/ASEP/Forensic%20Data%20Management/backend/models/) | Auto-downloaded at startup (gitignored) |
+| [`backend/tests/test_vision/test_vision_integration.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/tests/test_vision/test_vision_integration.py) | 8 new integration tests |
