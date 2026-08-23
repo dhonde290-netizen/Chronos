@@ -1,6 +1,8 @@
 # Project CHRONOS: System Architecture & Diagrammatic Design Blueprint
 > **CHRONOS**: **C**hronological **H**eterogeneous **R**econstruction, **O**bject-oriented **N**etwork **O**rchestration & **S**ynthesis System
 > *Comprehensive Visual, Structural, and Component-Level Specifications for Physical & Digital Forensics*
+>
+> 📊 **Accuracy & Metrics Ledger**: See [`ACCURACY_AND_METRICS_REPORT.md`](ACCURACY_AND_METRICS_REPORT.md) for per-subcomponent test coverage, Daubert benchmark scores, red-team results, and regression baselines.
 
 
 ---

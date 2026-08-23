@@ -1,6 +1,8 @@
 # Project CHRONOS: Autonomous Physical & Digital Forensic Intelligence Platform
 > **CHRONOS**: **C**hronological **H**eterogeneous **R**econstruction, **O**bject-oriented **N**etwork **O**rchestration & **S**ynthesis System
 > *A Progressive Web Application (PWA) powered by Object-Oriented Design (OOP), Core Data Structures & Algorithms (DSA), Multimodal RAG, and Neuro-Symbolic Multi-Agent AI*
+>
+> 📊 **Accuracy & Metrics Ledger**: See [`ACCURACY_AND_METRICS_REPORT.md`](ACCURACY_AND_METRICS_REPORT.md) for per-subcomponent test coverage, Daubert benchmark scores, red-team results, and regression baselines.
 
 
 ---
