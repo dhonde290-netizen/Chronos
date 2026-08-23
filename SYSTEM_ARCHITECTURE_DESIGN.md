@@ -19,6 +19,7 @@
 11. [PWA Offline-First & Field Mobile Architecture](#11-pwa-offline-first--field-mobile-architecture)
 12. [Cryptographic Merkle-DAG Chain of Custody Structure](#12-cryptographic-merkle-dag-chain-of-custody-structure)
 13. [Component & Layer Responsibility Matrix](#13-component--layer-responsibility-matrix)
+14. [Database Persistence Layer Architecture](#14-database-persistence-layer-architecture)
 
 ---
 
@@ -146,10 +147,15 @@ flowchart TB
     end
 
     subgraph Persistence ["8. Tiered Storage & Evidence Vault Layer"]
-        HotDB[("Hot NVMe Database & Cache\n(Sub-Second Active Case Queries)")]
-        BlobStore[("Encrypted File Vault\n(Photos, Audio, Raw Logs)")]
+        SQLiteDB[("SQLite / PostgreSQL\n(SQLAlchemy Async ORM)\nCases, Evidence, Custody Logs,\nTimeline Events")]
+        BlobStore[("Encrypted File Vault\n(AES-256-GCM WORM)\nPhotos, Audio, Raw Logs")]
         ColdWORM[("Cold WORM Vault (Object Lock)\n(25-Year Tamper-Proof Evidence Retention)")]
         AuditLog[("Cryptographic Audit Chain\n(Signed Merkle Roots)")]
+        CaseRepo["CaseRepository\n(Async CRUD + seal_for_court)"]
+        EvidRepo["EvidenceRepository\n(Async CRUD + custody log + timeline)"]
+
+        SQLiteDB --- CaseRepo
+        SQLiteDB --- EvidRepo
     end
 
     ClientLayer <== "HTTPS / WSS" ==> APILayer
@@ -279,8 +285,9 @@ Every component in the architecture has a mission-critical forensic role. The ta
 
 | Node Name | Architectural Role | Why It Is Crucial (Necessity) | What Fails If Removed |
 | :--- | :--- | :--- | :--- |
-| **`DB` (Case & Metadata DB)** | Relational store for cases, users, and logs. | Provides structured, indexed queries for case metadata, user roles, and team assignments. | System cannot manage user accounts, permissions, or case organization. |
-| **`BlobStore` (Encrypted Asset Vault)** | Secure storage for photos, videos, and raw logs. | Stores multi-gigabyte crime scene photos, CCTV videos, and phone extractions with AES-256 encryption. | High-resolution forensic media cannot be stored or retrieved. |
+| **`SQLiteDB / PostgreSQL` (Async ORM)** | Durable relational store for `CaseORM`, `EvidenceORM`, `CustodyTransferORM`, `TimelineEventORM`. | Survives server restarts; all cases, evidence, custody chains, and timeline events are persisted and restored via `rebuild_from_db()` on every startup. Without this, all forensic state is lost whenever the FastAPI process is stopped. | Every restart wipes all registered cases, ingested evidence, and sealed Merkle roots — a catastrophic data loss in a live investigation. |
+| **`CaseRepository` / `EvidenceRepository`** | Async CRUD layer between orchestrator and database. | Provides type-safe, session-scoped async queries (`get_by_case_number`, `seal_for_court`, `list_timeline_by_case`) without exposing raw SQL to route handlers. | Routes access the DB directly with raw queries, bypassing transaction safety and making DB logic untestable in isolation. |
+| **`BlobStore` (Encrypted Asset Vault)** | Secure AES-256-GCM WORM storage for binary evidence files. | Stores multi-gigabyte crime scene photos, CCTV videos, and phone extractions with WORM immutability protection. | High-resolution forensic media cannot be stored or retrieved. |
 | **`AuditLog` (Cryptographic Audit Chain)** | Immutable append-only log of signed Merkle roots. | Provides a legally admissible record of every action taken in the system since case creation. | Defense attorneys can argue evidence logs were tampered with or modified after the fact. |
 
 ---
@@ -760,18 +767,155 @@ graph TD
 
 | Subsystem | Key Classes / Modules | Core Responsibility |
 | :--- | :--- | :--- |
-| **Master Orchestration** | `InvestigationOrchestrator`, `TaskRouter`, `EventBus` | Manages end-to-end case execution state machine, dispatches specialized agents, and streams WebSocket events. |
-| **Domain OOP** | `BaseEvidence`, `PhysicalEvidence`, `BiologicalEvidence`, `DigitalEvidence`, `Case`, `ChainOfCustody` | Encapsulates domain rules, state transitions, polymorphic behaviors, and data validation. |
-| **Custom DSA Engine** | `TemporalGraph`, `MinHeap`, `MerkleDAG`, `Trie`, `DisjointSetUnion` | High-efficiency event sorting, relationship graph traversals, IOC lookups, and tamper verification. |
-| **Video Forensics Engine** | `VideoForensicEngine`, `KeyframeExtractor`, `YOLOObjectDetector`, `TemporalVideoRAG` | Performs computer vision frame sampling, object/vehicle detection, and natural language video timestamp retrieval. |
-| **Biometric Gait Engine** | `GaitAnalysisEngine`, `PoseEstimator3D`, `KinematicCurveExtractor`, `GaitMatcher` | Extracts 3D skeletal gait kinematics to re-identify masked/hooded suspects across multi-camera CCTV feeds. |
-| **PWA Field Client** | `CameraScanner.tsx`, `AudioRecorder.tsx`, `OfflineSyncWorker.ts`, `EvidenceForm.tsx`, `GraphViz.tsx` | Mobile photo/video capture, voice statement recording, GPS acquisition, offline IndexedDB storage, and graph UI. |
-| **Multimodal RAG** | `MultimodalEmbedder`, `VectorStore`, `GraphRAGInjector`, `HierarchicalChunker` | Computes OpenCLIP/Gemini embeddings and injects topological graph triples with full-page context. |
-| **Precision AI Core** | `SMTSolver`, `TreeOfThoughtsEngine`, `AdversarialDebateController`, `CitationGuardrail` | Math constraint validation, hypothesis branching, adversarial cross-examination, and citation verification. |
-| **Legal & Jurisprudence AI** | `LegalComplianceAgent`, `StatutoryAdmissibilityEngine`, `PrivacyRedactor` | Audits search warrant scopes, constitutional rules (4th/5th Amend), FRE 902/65B admissibility, and GDPR/PII redactions. |
-| **Simulation & Evaluation Harness** | `ForensicHarness`, `ScenarioInjector`, `MetricsEngine`, `RedTeamStressTester` | Injects synthetic crime datasets, benchmarks accuracy against known ground truth, and evaluates adversarial robustness. |
-| **Cryptographic Vault** | `SHA256Engine`, `MerkleTree`, `HMACSigner` | Validates file integrity, signs custody transfers, and detects any data modification attempts. |
+| **Master Orchestration** | `MasterOrchestrator`, `AsyncEventBus`, `AsyncWorkerPool` | Manages end-to-end case execution state machine, dispatches specialized agents, and streams WebSocket events. Write-through persists evidence and timeline events to DB on every ingestion. |
+| **Domain OOP** | `BaseEvidence`, `PhysicalEvidence`, `BiologicalEvidence`, `DigitalEvidence`, `Case`, `ChainOfCustody` | Encapsulates domain rules, state transitions (5-stage State Pattern), polymorphic behaviors, and data validation. |
+| **Custom DSA Engine** | `HeteroTemporalGraph`, `MinHeap`, `MerkleDAG`, `Trie`, `DisjointSetUnion` | High-efficiency event sorting ($O(\log N)$), relationship graph traversals (BFS/K-hop), $O(\alpha N)$ alias clustering, and tamper verification ($O(\log N)$ Merkle proofs). |
+| **Cryptographic Security** | `BitstreamHasher`, `EncryptedVault`, `ECDSASigner`, `AuthManager` | 64KB-chunked streaming SHA-256/SHA-3, AES-256-GCM WORM vault, NIST P-256 ECDSA signing, JWT RBAC with 4 sworn roles. |
+| **Database Persistence** | `CaseORM`, `EvidenceORM`, `CustodyTransferORM`, `TimelineEventORM`, `CaseRepository`, `EvidenceRepository` | Durable async SQLAlchemy persistence (SQLite dev / PostgreSQL prod). `rebuild_from_db()` restores full DSA in-memory state on server restart. All routes inject `AsyncSession` via `get_db_session()`. |
+| **Vision & Biometrics** | `VideoFrameExtractor`, `ForensicObjectDetector`, `BiometricGaitEngine` | Uniform keyframe decimation, bounding-box color grounding, 33-landmark 3D skeletal gait with 128-D spatiotemporal embedding and cosine+decay metric. |
+| **Reasoning & AI** | `SMTPhysicsSolver`, `CausalActionSequencer`, `GraphRAGPromptBuilder` | Z3 SMT Haversine alibi verification, movie-script crime trajectory synthesis, K-hop GraphRAG 100%-grounded context prompt builder. |
+| **Reporting** | `ForensicDossierGenerator` | ISO 19005-1 ReportLab PDF with Merkle inclusion tables, sworn attestation blocks, and evidence exhibits. |
+| **REST / WebSocket API** | `auth_routes`, `case_routes`, `evidence_routes`, `report_routes`, `ws_routes` | FastAPI async routes with RBAC guards (`require_roles`), DB session injection, and WebSocket live-event streaming. |
+| **Forensic Harness** | `ScenarioGenerator`, `DaubertBenchmarkRunner`, `RedTeamStressTester` | Synthetic armed robbery + homicide scenario generation, Daubert-standard empirical benchmarking (citation/SMT/Merkle/custody precision), 5-vector red-team attack simulation. |
 
+---
 
+## 14. Database Persistence Layer Architecture
 
+Added in **Improvement #1** (commit `1b4a4ca`). Replaces all in-memory `dict`/`list` state with a durable async SQLAlchemy ORM layer.
 
+### 14.1 ORM Schema
+
+```mermaid
+erDiagram
+    CASES {
+        string id PK
+        string case_number UK
+        string title
+        string incident_type
+        string status
+        string lead_investigator_id
+        json   incident_location
+        float  incident_datetime
+        string merkle_root_hash
+        string court_attestation_signature
+        bool   is_court_sealed
+        datetime created_at
+        datetime updated_at
+    }
+
+    EVIDENCE {
+        string id PK
+        string evidence_tag
+        string case_id FK
+        string evidence_type
+        string description
+        string collected_by
+        datetime collected_at
+        float  gps_latitude
+        float  gps_longitude
+        string sha256_hash
+        string sha3_256_hash
+        string vault_path
+        string custody_state
+        bool   tamper_seal_broken
+        json   extra_metadata
+    }
+
+    CUSTODY_TRANSFERS {
+        string id PK
+        string evidence_id FK
+        string case_id FK
+        string from_state
+        string to_state
+        string transferred_by
+        datetime transferred_at
+        string destination
+        string ecdsa_signature
+    }
+
+    TIMELINE_EVENTS {
+        string id PK
+        string case_id FK
+        string event_id
+        float  timestamp_epoch
+        string event_type
+        string title
+        string description
+        string sha256_hash
+        json   location
+        float  confidence
+    }
+
+    CASES ||--o{ EVIDENCE : "contains"
+    CASES ||--o{ CUSTODY_TRANSFERS : "has"
+    CASES ||--o{ TIMELINE_EVENTS : "has"
+    EVIDENCE ||--o{ CUSTODY_TRANSFERS : "logged_by"
+```
+
+### 14.2 Persistence Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Route as FastAPI Route
+    participant Deps as deps.py (get_db_session)
+    participant Orch as MasterOrchestrator
+    participant DSA as In-Memory DSA (MinHeap, Graph, Trie, Merkle)
+    participant EvidRepo as EvidenceRepository
+    participant CaseRepo as CaseRepository
+    participant DB as SQLite / PostgreSQL
+
+    Route->>Deps: Inject AsyncSession per request
+    Route->>Orch: ingest_evidence(evidence, db=session)
+    Orch->>DSA: push to MinHeap, add to Graph, update Merkle
+    Orch->>EvidRepo: create(EvidenceORM)
+    EvidRepo->>DB: INSERT INTO evidence ...
+    Orch->>EvidRepo: create_timeline_event(TimelineEventORM)
+    EvidRepo->>DB: INSERT INTO timeline_events ...
+    Orch->>CaseRepo: update_merkle_root(case_number, new_root)
+    CaseRepo->>DB: UPDATE cases SET merkle_root_hash = ?
+    Deps->>DB: COMMIT (auto on success)
+```
+
+### 14.3 Startup State Rebuild
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Lifespan as FastAPI Lifespan (startup)
+    participant Engine as SQLAlchemy Async Engine
+    participant Orch as MasterOrchestrator
+    participant DB as SQLite / PostgreSQL
+    participant DSA as In-Memory DSA Structures
+
+    Lifespan->>Engine: create_all_tables() — CREATE IF NOT EXISTS
+    Lifespan->>Orch: rebuild_from_db(session)
+    Orch->>DB: SELECT * FROM cases
+    DB-->>Orch: All CaseORM rows
+    Orch->>DSA: Restore Case domain objects + HeteroTemporalGraph nodes
+    Orch->>DB: SELECT * FROM timeline_events ORDER BY timestamp_epoch
+    DB-->>Orch: All TimelineEventORM rows
+    Orch->>DSA: Push to MinHeap + rebuild Merkle DAG root
+    Note over Orch,DSA: DSA structures fully restored from DB<br/>Server ready — zero data loss on restart
+```
+
+### 14.4 Database Configuration
+
+| Environment | `DATABASE_URL` | Driver |
+| :--- | :--- | :--- |
+| **Development / Tests** | `sqlite+aiosqlite:///./chronos_forensics.db` | `aiosqlite` |
+| **Production** | `postgresql+asyncpg://user:pass@host:5432/chronos` | `asyncpg` |
+
+Switch by setting `DATABASE_URL` in the `.env` file. No code changes required.
+
+### 14.5 Implemented Files
+
+| File | Role |
+| :--- | :--- |
+| [`backend/app/db/base.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/db/base.py) | `DeclarativeBase` shared by all ORM models |
+| [`backend/app/db/models.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/db/models.py) | `CaseORM`, `EvidenceORM`, `CustodyTransferORM`, `TimelineEventORM` |
+| [`backend/app/db/session.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/db/session.py) | `create_async_engine`, `AsyncSessionLocal`, `get_db_session()` |
+| [`backend/app/db/repositories/case_repository.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/db/repositories/case_repository.py) | `CaseRepository` — async CRUD, `seal_for_court`, `exists` |
+| [`backend/app/db/repositories/evidence_repository.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/db/repositories/evidence_repository.py) | `EvidenceRepository` — evidence CRUD, custody transfer log, timeline events |
+| [`backend/tests/test_db/test_repositories.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/tests/test_db/test_repositories.py) | 6 in-memory SQLite repository tests |

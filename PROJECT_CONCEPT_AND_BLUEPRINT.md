@@ -281,18 +281,19 @@ To make this project worthy of a **research paper (e.g., IEEE S&P, USENIX Securi
 
 | Layer | Technology | Role & Research Value |
 | :--- | :--- | :--- |
-| **Backend & Algorithms** | **Python 3.12+** / **FastAPI** | High-performance asynchronous API; pure Python OOP domain models & custom DSA engine. |
-| **Data Validation & Typing** | **Pydantic v2** | Strict schema validation, immutability, and serialization for evidence integrity. |
-| **Custom DSA Engine** | **Native Python (From Scratch)** | Custom Min-Heap Timeline Synthesizer, Adjacency Graph / DAG, Trie Prefix Matcher, Disjoint Set Union (DSU). |
+| **Backend & Algorithms** | **Python 3.14** / **FastAPI** | High-performance asynchronous API; pure Python OOP domain models & custom DSA engine. |
+| **Data Validation & Typing** | **Pydantic v2** + **pydantic-settings** | Strict schema validation, immutability, serialization, and 12-factor `.env`-based config for evidence integrity. |
+| **Custom DSA Engine** | **Native Python (From Scratch)** | Custom `MinHeap` K-way merger, `HeteroTemporalGraph` (BFS/K-hop/Kahn), `MerkleDAG` ($O(\log N)$ proofs), `Trie`, `DisjointSetUnion` ($O(\alpha N)$). |
+| **Database Persistence** ✅ | **SQLAlchemy 2.0 (async)** + `aiosqlite` / `asyncpg` | Full async ORM with `CaseORM`, `EvidenceORM`, `CustodyTransferORM`, `TimelineEventORM`. SQLite for dev/test; PostgreSQL for production. `rebuild_from_db()` restores in-memory DSA state on server restart. |
 | **Graph Analytics & Viz** | **NetworkX** + **Cytoscape.js / Vis.js** | Complex network analysis, shortest-path calculation (BFS/Dijkstra), and interactive crime relationship mapping. |
 | **Computer Vision & Multimodal** | **OpenCLIP / Google Gemini Vision API** | Generates joint image-text embeddings for physical evidence photos (weapons, vehicles, clothing). |
 | **Vector DB & Hybrid RAG** | **ChromaDB / Qdrant** + **BM25** | Hybrid Dense-Sparse search (combining exact keyword/IOC matching with semantic retrieval) with exact line/hash citation. |
 | **Multi-Agent Orchestration** | **LangGraph / Custom State Machine** | Cyclical multi-agent reasoning (Alibi Verification Agent, Correlation Agent, Report Synthesizer). |
-| **Cryptographic Layer** | **`cryptography` / `hashlib`** | SHA-256 bitstream hashing, HMAC-based custodian signatures, and Merkle-DAG computation. |
+| **Cryptographic Layer** ✅ | **`cryptography`** / **`hashlib`** | 64KB-chunked streaming SHA-256/SHA-3, AES-256-GCM WORM vault, NIST P-256 ECDSA signing, JWT RBAC (HS256). |
 | **PWA Frontend** | **React 19 + TypeScript + Vite + TailwindCSS** | Mobile-first Progressive Web App with responsive desktop lab dashboard. |
 | **Field Mobile APIs** | **HTML5 Camera API + Geolocation API** | Native hardware photo capture and GPS coordinate tagging directly from crime scenes. |
 | **Offline Storage & Sync** | **IndexedDB (Dexie.js) + Workbox** | Full offline evidence registration in no-signal zones with automated synchronization upon reconnection. |
-| **Reporting & Export** | **ReportLab / WeasyPrint** | Generates cryptographically verifiable, court-ready PDF forensic dossiers. |
+| **Reporting** ✅ | **ReportLab** | Generates cryptographically verifiable, court-ready PDF forensic dossiers with Merkle tables & sworn attestations. |
 
 ---
 
@@ -300,52 +301,76 @@ To make this project worthy of a **research paper (e.g., IEEE S&P, USENIX Securi
 ```text
 forensic-data-management/
 ├── PROJECT_CONCEPT_AND_BLUEPRINT.md    # Master architecture & research blueprint
+├── SYSTEM_ARCHITECTURE_DESIGN.md       # Diagrammatic architecture blueprint
+├── BACKEND_IMPLEMENTATION_PLAN.md      # Phase-by-phase implementation roadmap
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                     # FastAPI application entrypoint
+│   │   ├── main.py                     # FastAPI application entrypoint + lifespan
+│   │   ├── config.py                   # Pydantic Settings (12-factor, DATABASE_URL)
+│   │   ├── db/                         # ✅ NEW: Async SQLAlchemy Persistence Layer
+│   │   │   ├── base.py                 # DeclarativeBase shared by all ORM models
+│   │   │   ├── models.py               # CaseORM, EvidenceORM, CustodyTransferORM, TimelineEventORM
+│   │   │   ├── session.py              # Async engine, AsyncSessionLocal, get_db_session()
+│   │   │   └── repositories/           # Async CRUD repository layer
+│   │   │       ├── case_repository.py  # CaseRepository (create, list, seal_for_court, exists)
+│   │   │       └── evidence_repository.py # EvidenceRepository + custody log + timeline events
 │   │   ├── orchestration/              # CHRONOS Master Workflow Orchestrator
-│   │   │   ├── master_orchestrator.py  # Temporal case execution state machine
-│   │   │   ├── task_router.py          # Dynamic agent & pipeline dispatcher
-│   │   │   ├── async_worker_pool.py    # Decoupled async worker queue for heavy CV & 3D pose extraction
-│   │   │   └── event_bus.py            # Asynchronous pub/sub & WebSocket broadcaster
+│   │   │   ├── orchestrator.py         # MasterOrchestrator (DB write-through + rebuild_from_db)
+│   │   │   ├── worker_pool.py          # AsyncWorkerPool (priority queue, DLQ, exponential backoff)
+│   │   │   └── event_bus.py            # AsyncEventBus (pub/sub + wildcard)
 │   │   ├── domain/                     # Pure OOP Models (Entities, Enums, Value Objects)
-│   │   │   ├── base_evidence.py        # Abstract Base Evidence class
-│   │   │   ├── physical_evidence.py    # Weapon, Biological, Document models
-│   │   │   ├── digital_evidence.py     # Logs, CCTV, Call records, File dumps
-│   │   │   ├── case.py                 # Case entity & Investigator roles
-│   │   │   └── chain_of_custody.py     # State pattern & custody transitions
+│   │   │   ├── base_evidence.py        # Abstract BaseEvidence (Template Method Pattern)
+│   │   │   ├── physical_evidence.py    # WeaponEvidence, BiologicalEvidence (16 CODIS STR loci)
+│   │   │   ├── digital_evidence.py     # CCTVVideoEvidence, DigitalEvidence
+│   │   │   ├── case.py                 # Case, SwornRoleEnum, IncidentTypeEnum
+│   │   │   └── chain_of_custody.py     # ChainOfCustodyManager (State Pattern, 5-stage lifecycle)
 │   │   ├── dsa/                        # Custom Data Structures & Algorithms (From scratch)
-│   │   │   ├── temporal_graph.py       # Heterogeneous Temporal Graph (HT-FG)
-│   │   │   ├── min_heap.py             # Priority queue for timeline reconstruction
-│   │   │   ├── merkle_dag.py           # Cryptographic audit ledger & tamper checks
-│   │   │   ├── trie.py                 # Fast IOC & serial number prefix matcher
-│   │   │   └── dsu.py                  # Disjoint Set Union for suspect clustering
-│   │   ├── ai/                         # Multimodal RAG & Multi-Agent Subsystem
-│   │   │   ├── multimodal_embedder.py  # Image & text embedding pipeline
-│   │   │   ├── video_forensic_engine.py# Keyframe sampling, YOLO object detection & temporal video RAG
-│   │   │   ├── gait_analysis_engine.py # 3D skeletal pose estimation & biometric gait re-identification
-│   │   │   ├── vector_store.py         # ChromaDB / Hybrid retriever
-│   │   │   └── agents/                 # Specialized investigation agents
-│   │   │       ├── alibi_verifier.py   # Neuro-symbolic contradiction detector
-│   │   │       ├── causal_action_sequencer.py # Predicts step-by-step crime trajectory & interpolates blind spots
-│   │   │       ├── correlation_agent.py# Graph traversal clue finder
-│   │   │       ├── legal_agent.py      # Legal, Constitutional & Statutory compliance auditor
-│   │   │       └── report_synthesizer.py# Court-admissible dossier generator
+│   │   │   ├── temporal_graph.py       # HeteroTemporalGraph (BFS, K-hop, Kahn's sort)
+│   │   │   ├── min_heap.py             # MinHeap K-way merger (O(M log K))
+│   │   │   ├── merkle_dag.py           # MerkleDAG (O(log N) audit proofs)
+│   │   │   ├── trie.py                 # Trie (O(K) prefix search)
+│   │   │   └── dsu.py                  # DisjointSetUnion (O(α N) alias clustering)
+│   │   ├── security/                   # Cryptographic Security Layer
+│   │   │   ├── hasher.py               # BitstreamHasher (64KB chunked SHA-256/SHA-3)
+│   │   │   ├── vault.py                # EncryptedVault (AES-256-GCM WORM)
+│   │   │   ├── signer.py               # ECDSASigner (NIST P-256 SECP256R1)
+│   │   │   └── auth.py                 # AuthManager (JWT RBAC, 4 sworn roles)
+│   │   ├── vision/                     # Computer Vision & Biometric Layer
+│   │   │   ├── frame_extractor.py      # VideoFrameExtractor (uniform keyframe decimation)
+│   │   │   ├── detector.py             # ForensicObjectDetector (bounding box + color grounding)
+│   │   │   └── gait_engine.py          # BiometricGaitEngine (33 landmarks, 128-D embedding)
+│   │   ├── reasoning/                  # Neuro-Symbolic AI & Reasoning Layer
+│   │   │   ├── physics_solver.py       # SMTPhysicsSolver (Z3 + Haversine)
+│   │   │   ├── causal_sequencer.py     # CausalActionSequencer (movie-script trajectory)
+│   │   │   └── graph_rag.py            # GraphRAGPromptBuilder (K-hop 100% citation grounding)
+│   │   ├── reporting/                  # Court Dossier Generation
+│   │   │   └── pdf_generator.py        # ForensicDossierGenerator (ReportLab PDF)
+│   │   ├── cv_biometrics/              # Alias namespace → vision/ (blueprint parity)
+│   │   ├── ai/                         # Alias namespace → reasoning/ (blueprint parity)
 │   │   └── api/                        # REST & WebSocket Controllers
-│   │       ├── cases_router.py
-│   │       ├── evidence_router.py
-│   │       ├── video_router.py         # Natural language CCTV video search & timestamp seeker
-│   │       ├── biometrics_router.py    # Biometric gait matching & masked suspect search
-│   │       ├── timeline_router.py
-│   │       └── ai_router.py
+│   │       ├── deps.py                 # get_orchestrator(), require_roles(), get_db_session()
+│   │       └── v1/
+│   │           ├── auth_routes.py      # POST /auth/token
+│   │           ├── case_routes.py      # CRUD /cases/ (DB-persisted)
+│   │           ├── evidence_routes.py  # POST /evidence/weapon, /dna (DB-persisted)
+│   │           ├── report_routes.py    # POST /reports/generate-dossier, GET /download/{id}
+│   │           └── ws_routes.py        # WebSocket /ws/live-events
 │   ├── harness/                        # CHRONOS Forensic Simulation & Evaluation Harness
-│   │   ├── simulation_harness.py       # Automated benchmark runner
-│   │   ├── scenario_generator.py       # Synthetic crime scene dataset generator
-│   │   ├── metrics_evaluator.py        # Accuracy, FAR, Recall, & Grounding evaluator
-│   │   └── adversarial_redteam.py      # Clock drift, corrupted EXIF, & tainted warrant stress-tester
-│   └── tests/                          # Rigorous unit & integration tests
-└── frontend-pwa/                       # React/TypeScript Progressive Web App
-
+│   │   ├── scenario_generator.py       # ScenarioGenerator (armed robbery + homicide)
+│   │   ├── daubert_benchmark.py        # DaubertBenchmarkRunner (async, N cases)
+│   │   └── red_team.py                 # RedTeamStressTester (5 attack vectors)
+│   └── tests/                          # 67 passing tests
+│       ├── test_db/                    # ✅ NEW: DB persistence tests (in-memory SQLite)
+│       │   └── test_repositories.py    # 6 tests: CaseRepo, EvidenceRepo, TimelineEvent
+│       ├── test_api/                   # FastAPI integration tests
+│       ├── test_domain/                # OOP domain model tests
+│       ├── test_dsa/                   # DSA algorithm tests
+│       ├── test_security/              # Crypto vault & JWT tests
+│       ├── test_vision/                # CV & gait engine tests
+│       ├── test_reasoning/             # SMT, GraphRAG, causal sequencer tests
+│       ├── test_reporting/             # PDF dossier generation tests
+│       └── test_harness/              # Simulation harness tests
+└── frontend-pwa/                       # React/TypeScript Progressive Web App (planned)
     ├── public/
     │   └── manifest.json               # PWA configuration & service worker
     └── src/
