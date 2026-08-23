@@ -1,8 +1,12 @@
 """
 Biometric Gait Analysis & Stride Recognition Engine for Project CHRONOS.
-Extracts 3D skeletal keypoints, computes kinematic curves (stride length, cadence,
-torso lean angle, knee flexion), and computes cosine similarity for re-identifying
-masked/hooded suspects across camera blind spots when facial recognition is obscured.
+Extracts 3D skeletal keypoints via MediaPipe Pose, computes kinematic curves
+(stride length, cadence, torso lean angle, knee flexion), and computes cosine
+similarity for re-identifying masked/hooded suspects across camera blind spots
+when facial recognition is obscured.
+
+Real mode  : ``extract_landmarks_from_frame()`` uses MediaPipe Pose on a BGR frame.
+Synthetic  : ``SkeletalKeypoints3D`` accepts any (33,3) numpy array — used by unit tests.
 """
 import math
 from typing import Any, Optional
@@ -78,7 +82,76 @@ class GaitKinematicProfile:
 class BiometricGaitEngine:
     """
     Analyzes temporal sequences of 3D poses to extract biometric gait signatures.
+
+    Real mode  : call ``extract_landmarks_from_frame(frame_bgr)`` — uses MediaPipe Pose.
+    Synthetic  : build ``SkeletalKeypoints3D`` manually from numpy arrays (unit tests).
     """
+
+    # ------------------------------------------------------------------ #
+    # REAL mode — MediaPipe Pose                                          #
+    # ------------------------------------------------------------------ #
+
+    @classmethod
+    def extract_landmarks_from_frame(
+        cls,
+        frame_bgr: "Any",  # np.ndarray BGR frame from VideoFrameExtractor
+        min_detection_confidence: float = 0.5,
+        min_tracking_confidence: float = 0.5,
+    ) -> Optional["SkeletalKeypoints3D"]:
+        """
+        Runs MediaPipe Pose on a BGR numpy frame and returns a SkeletalKeypoints3D
+        value object containing the 33 normalised (x, y, z) world landmarks.
+
+        Returns None if:
+        - mediapipe is not installed
+        - no person is detected in the frame
+        - the frame is empty / corrupted
+
+        Usage:
+            kps = BiometricGaitEngine.extract_landmarks_from_frame(frame_bgr)
+            if kps:
+                pose_sequence.append(kps)
+        """
+        try:
+            import cv2
+            import mediapipe as mp
+
+            frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+            with mp.solutions.pose.Pose(
+                static_image_mode=True,
+                model_complexity=1,
+                min_detection_confidence=min_detection_confidence,
+                min_tracking_confidence=min_tracking_confidence,
+            ) as pose:
+                results = pose.process(frame_rgb)
+
+            if not results.pose_world_landmarks:
+                return None
+
+            landmarks = results.pose_world_landmarks.landmark
+            coords = np.array(
+                [[lm.x, lm.y, lm.z] for lm in landmarks],
+                dtype=np.float32,
+            )  # shape: (33, 3)
+
+            return SkeletalKeypoints3D(coords)
+
+        except ImportError:
+            import logging
+            logging.getLogger(__name__).warning(
+                "mediapipe not installed — cannot extract real pose landmarks."
+            )
+            return None
+        except Exception as exc:
+            import logging
+            logging.getLogger(__name__).warning(
+                "MediaPipe Pose extraction failed: %s", exc
+            )
+            return None
+
+    # ------------------------------------------------------------------ #
+    # Kinematic analysis (unchanged — used by existing tests & real mode) #
+    # ------------------------------------------------------------------ #
 
     @classmethod
     def calculate_angle_3d(cls, a: np.ndarray, b: np.ndarray, c: np.ndarray) -> float:

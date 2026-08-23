@@ -10,6 +10,7 @@ from backend.app.config import settings
 from backend.app.api.v1 import api_v1_router
 from backend.app.api.deps import get_orchestrator
 from backend.app.db import create_all_tables, AsyncSessionLocal
+from backend.app.vision.model_loader import ensure_yolo_model
 
 
 @asynccontextmanager
@@ -29,6 +30,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     orchestrator = get_orchestrator()
     async with AsyncSessionLocal() as session:
         await orchestrator.rebuild_from_db(session)
+
+    # Ensure YOLO11n ONNX model is present (downloads ~6MB on first run)
+    ensure_yolo_model()
 
     yield
 
