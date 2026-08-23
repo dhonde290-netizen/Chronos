@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     # Database
     DATABASE_URL: str = "sqlite+aiosqlite:///./chronos_forensics.db"
 
+    # Redis / Celery (optional — leave empty for in-memory fallback)
+    # Set to e.g. "redis://localhost:6379/0" to enable Redis EventBus + Celery workers
+    REDIS_URL: str = ""
+
     # Forensic Accuracy Thresholds
     MAX_COLD_CHAIN_TEMP_CELSIUS: float = -20.0
     MIN_VIDEO_DETECTION_CONFIDENCE: float = 0.65
