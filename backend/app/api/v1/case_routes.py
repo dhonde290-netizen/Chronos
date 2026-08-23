@@ -6,8 +6,10 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from backend.app.domain import Case, CaseStatusEnum, IncidentTypeEnum, SwornRoleEnum
-from backend.app.api.deps import get_orchestrator, require_roles
+from backend.app.api.deps import get_orchestrator, require_roles, get_db_session
 from backend.app.orchestration import MasterOrchestrator
+from backend.app.db import CaseRepository
+from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
 
@@ -30,11 +32,11 @@ async def create_case(
     req: CaseCreateRequest,
     orchestrator: MasterOrchestrator = Depends(get_orchestrator),
     user: dict[str, Any] = Depends(require_roles([SwornRoleEnum.LEAD_DETECTIVE, SwornRoleEnum.PROSECUTOR])),
+    db: AsyncSession = Depends(get_db_session),
 ) -> dict[str, Any]:
-    """
-    Registers a new criminal case investigation.
-    """
-    if req.case_number in orchestrator.cases:
+    """Registers a new criminal case investigation (persisted to DB)."""
+    repo = CaseRepository(db)
+    if await repo.exists(req.case_number):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Case #{req.case_number} already registered.",
@@ -48,8 +50,8 @@ async def create_case(
         lead_investigator_id=req.lead_investigator_id,
         incident_location=req.incident_location,
     )
-    orchestrator.register_case(case)
-    return case.to_dict()
+    case_orm = await orchestrator.register_case_db(case, db)
+    return case_orm.to_dict()
 
 
 @router.get("/")
@@ -61,31 +63,30 @@ async def list_cases(
         SwornRoleEnum.LAB_EXAMINER,
         SwornRoleEnum.PROSECUTOR,
     ])),
+    db: AsyncSession = Depends(get_db_session),
 ) -> list[dict[str, Any]]:
-    """
-    Lists all active and archived cases.
-    """
-    return [c.to_dict() for c in orchestrator.cases.values()]
+    """Lists all cases from the database."""
+    repo = CaseRepository(db)
+    return [c.to_dict() for c in await repo.list_all()]
 
 
 @router.get("/{case_number}")
 async def get_case(
     case_number: str,
-    orchestrator: MasterOrchestrator = Depends(get_orchestrator),
     user: dict[str, Any] = Depends(require_roles([
         SwornRoleEnum.FIRST_RESPONDER,
         SwornRoleEnum.LEAD_DETECTIVE,
         SwornRoleEnum.LAB_EXAMINER,
         SwornRoleEnum.PROSECUTOR,
     ])),
+    db: AsyncSession = Depends(get_db_session),
 ) -> dict[str, Any]:
-    """
-    Retrieves case details by case number.
-    """
-    case = orchestrator.cases.get(case_number)
-    if not case:
+    """Retrieves a single case from the database."""
+    repo = CaseRepository(db)
+    case_orm = await repo.get_by_case_number(case_number)
+    if not case_orm:
         raise HTTPException(status_code=404, detail="Case not found.")
-    return case.to_dict()
+    return case_orm.to_dict()
 
 
 @router.post("/{case_number}/seal")
@@ -94,20 +95,27 @@ async def seal_case_for_court(
     req: CaseSealRequest,
     orchestrator: MasterOrchestrator = Depends(get_orchestrator),
     user: dict[str, Any] = Depends(require_roles([SwornRoleEnum.PROSECUTOR, SwornRoleEnum.LEAD_DETECTIVE])),
+    db: AsyncSession = Depends(get_db_session),
 ) -> dict[str, Any]:
-    """
-    Seals a case for court presentation with Merkle root and digital signature.
-    """
-    case = orchestrator.cases.get(case_number)
-    if not case:
+    """Seals a case for courtroom presentation — persisted to DB."""
+    repo = CaseRepository(db)
+    case_orm = await repo.get_by_case_number(case_number)
+    if not case_orm:
         raise HTTPException(status_code=404, detail="Case not found.")
 
     merkle_root = orchestrator.merkle_dag.get_root_hash()
     if not merkle_root:
         raise HTTPException(status_code=400, detail="Cannot seal case with empty Merkle DAG.")
 
-    case.seal_case_for_court(
+    sealed = await repo.seal_for_court(
+        case_number=case_number,
         attestation_signature=req.attestation_signature,
         merkle_root=merkle_root,
     )
-    return case.to_dict()
+    # Keep in-memory cache in sync
+    if case_number in orchestrator.cases:
+        orchestrator.cases[case_number].seal_case_for_court(
+            attestation_signature=req.attestation_signature,
+            merkle_root=merkle_root,
+        )
+    return sealed.to_dict()

@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.app.config import settings
 from backend.app.api.v1 import api_v1_router
 from backend.app.api.deps import get_orchestrator
+from backend.app.db import create_all_tables, AsyncSessionLocal
 
 
 @asynccontextmanager
@@ -16,10 +17,18 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """
     Startup & Shutdown lifecycle events.
     """
-    # Startup: Ensure vault directories exist
+    # Startup: create vault directories and DB tables
     settings.VAULT_DIR.mkdir(parents=True, exist_ok=True)
     settings.EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     settings.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Create all ORM tables (idempotent — safe on every restart)
+    await create_all_tables()
+
+    # Rebuild in-memory DSA state from persisted database records
+    orchestrator = get_orchestrator()
+    async with AsyncSessionLocal() as session:
+        await orchestrator.rebuild_from_db(session)
 
     yield
 

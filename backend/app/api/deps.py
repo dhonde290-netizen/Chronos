@@ -6,6 +6,8 @@ from fastapi import Depends, HTTPException, Header, status
 from backend.app.domain.case import SwornRoleEnum
 from backend.app.security.auth import AuthManager, AuthException
 from backend.app.orchestration.orchestrator import MasterOrchestrator
+from backend.app.db.session import get_db_session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 # Global singleton orchestrator for application lifecycle
 _master_orchestrator = MasterOrchestrator()

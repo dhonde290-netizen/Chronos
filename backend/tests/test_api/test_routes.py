@@ -6,6 +6,17 @@ import pytest
 from httpx import AsyncClient, ASGITransport
 from backend.app.main import app
 from backend.app.domain.case import SwornRoleEnum
+from backend.app.db import create_all_tables, engine, Base
+
+
+@pytest.fixture(autouse=True)
+async def setup_db() -> None:
+    """Creates all ORM tables in the shared SQLite test DB before each API test."""
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    yield
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
 
 
 @pytest.mark.asyncio

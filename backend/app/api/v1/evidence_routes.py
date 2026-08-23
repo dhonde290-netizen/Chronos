@@ -2,28 +2,18 @@
 Evidence Ingestion, Timeline & Crime Graph REST Endpoints.
 """
 from typing import Any, Optional
-from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from backend.app.domain import (
-    CustodyStateEnum,
-    EvidenceTypeEnum,
-    PhysicalEvidence,
-    WeaponEvidence,
-    WeaponTypeEnum,
-    BiologicalEvidence,
-    BiologicalSampleTypeEnum,
-    DonorClassificationEnum,
-    CCTVVideoEvidence,
-    SwornRoleEnum,
+    CustodyStateEnum, EvidenceTypeEnum,
+    PhysicalEvidence, WeaponEvidence, WeaponTypeEnum,
+    BiologicalEvidence, BiologicalSampleTypeEnum, DonorClassificationEnum,
+    CCTVVideoEvidence, SwornRoleEnum,
 )
-from backend.app.api.deps import get_orchestrator, require_roles
+from backend.app.api.deps import get_orchestrator, require_roles, get_db_session
 from backend.app.orchestration import MasterOrchestrator
-from backend.app.reasoning import (
-    CausalActionSequencer,
-    GraphRAGPromptBuilder,
-    SMTPhysicsSolver,
-)
+from backend.app.reasoning import CausalActionSequencer, GraphRAGPromptBuilder, SMTPhysicsSolver
+from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
 
@@ -59,10 +49,9 @@ async def ingest_weapon(
     req: WeaponIngestRequest,
     orchestrator: MasterOrchestrator = Depends(get_orchestrator),
     user: dict[str, Any] = Depends(require_roles([SwornRoleEnum.FIRST_RESPONDER, SwornRoleEnum.LEAD_DETECTIVE, SwornRoleEnum.LAB_EXAMINER])),
+    db: AsyncSession = Depends(get_db_session),
 ) -> dict[str, Any]:
-    """
-    Ingests physical weapon evidence into the case.
-    """
+    """Ingests physical weapon evidence and persists to DB."""
     case = orchestrator.cases.get(req.case_number)
     if not case:
         raise HTTPException(status_code=404, detail=f"Case #{req.case_number} not found.")
@@ -80,9 +69,7 @@ async def ingest_weapon(
         registered_owner=req.registered_owner,
         tamper_bag_barcode=req.tamper_bag_barcode,
     )
-
-    res = await orchestrator.ingest_evidence(evidence)
-    return res
+    return await orchestrator.ingest_evidence(evidence, db=db)
 
 
 @router.post("/dna", status_code=status.HTTP_201_CREATED)
@@ -90,10 +77,9 @@ async def ingest_dna(
     req: DNAIngestRequest,
     orchestrator: MasterOrchestrator = Depends(get_orchestrator),
     user: dict[str, Any] = Depends(require_roles([SwornRoleEnum.FIRST_RESPONDER, SwornRoleEnum.LEAD_DETECTIVE, SwornRoleEnum.LAB_EXAMINER])),
+    db: AsyncSession = Depends(get_db_session),
 ) -> dict[str, Any]:
-    """
-    Ingests biological DNA evidence with cold-chain verification.
-    """
+    """Ingests biological DNA evidence with cold-chain verification and persists to DB."""
     case = orchestrator.cases.get(req.case_number)
     if not case:
         raise HTTPException(status_code=404, detail=f"Case #{req.case_number} not found.")
@@ -111,9 +97,7 @@ async def ingest_dna(
         cold_chain_temp_celsius=req.cold_chain_temp_celsius,
         tamper_bag_barcode=req.tamper_bag_barcode,
     )
-
-    res = await orchestrator.ingest_evidence(evidence)
-    return res
+    return await orchestrator.ingest_evidence(evidence, db=db)
 
 
 @router.get("/timeline")
