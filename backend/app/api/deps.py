@@ -1,0 +1,51 @@
+"""
+FastAPI Dependencies for Authentication & Sworn Role Access Control.
+"""
+from typing import Annotated, Any, Callable
+from fastapi import Depends, HTTPException, Header, status
+from backend.app.domain.case import SwornRoleEnum
+from backend.app.security.auth import AuthManager, AuthException
+from backend.app.orchestration.orchestrator import MasterOrchestrator
+
+# Global singleton orchestrator for application lifecycle
+_master_orchestrator = MasterOrchestrator()
+
+
+def get_orchestrator() -> MasterOrchestrator:
+    return _master_orchestrator
+
+
+async def get_current_user(authorization: Annotated[str | None, Header()] = None) -> dict[str, Any]:
+    """
+    Extracts and verifies Bearer JWT token from Authorization header.
+    """
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing or invalid Bearer authentication token.",
+        )
+
+    token = authorization.split(" ")[1]
+    try:
+        payload = AuthManager.decode_token(token)
+        return payload
+    except AuthException as e:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(e),
+        )
+
+
+def require_roles(allowed_roles: list[SwornRoleEnum]) -> Callable[..., dict[str, Any]]:
+    """
+    Enforces that the current authenticated user has one of the allowed sworn roles.
+    """
+    async def role_checker(current_user: Annotated[dict[str, Any], Depends(get_current_user)]) -> dict[str, Any]:
+        if not AuthManager.verify_role_access(current_user, allowed_roles):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Access denied. Required roles: {[r.value for r in allowed_roles]}.",
+            )
+        return current_user
+
+    return role_checker

@@ -1,0 +1,64 @@
+"""
+Master FastAPI Application Entrypoint for Project CHRONOS.
+Integrates CORS, security dependencies, API v1 routing, and application lifespans.
+"""
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from backend.app.config import settings
+from backend.app.api.v1 import api_v1_router
+from backend.app.api.deps import get_orchestrator
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """
+    Startup & Shutdown lifecycle events.
+    """
+    # Startup: Ensure vault directories exist
+    settings.VAULT_DIR.mkdir(parents=True, exist_ok=True)
+    settings.EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    settings.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    yield
+
+    # Shutdown: Clean up any active state if needed
+    pass
+
+
+def create_application() -> FastAPI:
+    app = FastAPI(
+        title=settings.APP_NAME,
+        version=settings.APP_VERSION,
+        description="Chronological Heterogeneous Reconstruction, Object-oriented Network Orchestration & Synthesis System",
+        docs_url="/docs",
+        redoc_url="/redoc",
+        openapi_url="/openapi.json",
+        lifespan=lifespan,
+    )
+
+    # CORS Middleware
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.CORS_ORIGINS,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    # Mount API v1 router
+    app.include_router(api_v1_router, prefix=settings.API_V1_STR)
+
+    @app.get("/health", tags=["Health"])
+    async def health_check() -> dict[str, str]:
+        return {
+            "status": "healthy",
+            "service": settings.APP_NAME,
+            "version": settings.APP_VERSION,
+        }
+
+    return app
+
+
+app = create_application()
