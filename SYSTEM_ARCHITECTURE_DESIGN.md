@@ -23,6 +23,7 @@
 13. [Component & Layer Responsibility Matrix](#13-component--layer-responsibility-matrix)
 14. [Database Persistence Layer Architecture](#14-database-persistence-layer-architecture)
 15. [Vision Engine Architecture — YOLO11n ONNX + MediaPipe Pose](#15-vision-engine-architecture--yolo11n-onnx--mediapipe-pose)
+16. [Redis EventBus + Celery Worker Pool Architecture](#16-redis-eventbus--celery-worker-pool-architecture)
 
 ---
 
@@ -1036,3 +1037,135 @@ flowchart LR
 | [`backend/app/vision/gait_engine.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/vision/gait_engine.py) | `extract_landmarks_from_frame()` (MediaPipe), full kinematic analysis unchanged |
 | [`backend/models/yolo11n.onnx`](file:///d:/ASEP/Forensic%20Data%20Management/backend/models/) | Auto-downloaded at startup (gitignored) |
 | [`backend/tests/test_vision/test_vision_integration.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/tests/test_vision/test_vision_integration.py) | 8 new integration tests |
+
+---
+
+## 16. Redis EventBus + Celery Worker Pool Architecture
+
+> **Improvement #4** — Commit `26a4644` — 84/84 tests passing
+
+### 16.1 Design Philosophy
+
+The existing `AsyncEventBus` and `AsyncWorkerPool` are **preserved unchanged** — all Phase 1–8 code and tests run exactly as before. Improvement #4 adds Redis and Celery as optional upgrades activated by setting `REDIS_URL` in the environment:
+
+| `REDIS_URL` | EventBus | WorkerPool | Use case |
+| :--- | :--- | :--- | :--- |
+| `` (empty, default) | `AsyncEventBus` | `AsyncWorkerPool` | Dev, test, single-instance |
+| `redis://host:6379/0` | `RedisEventBus` | `CeleryWorkerPool` | Multi-process, horizontal scale |
+
+### 16.2 EventBus Architecture
+
+```mermaid
+flowchart TB
+    subgraph "get_event_bus() factory"
+        F{REDIS_URL set?}
+        F -- No --> IE[AsyncEventBus\nin-memory]
+        F -- Yes --> PING{Redis.ping OK?}
+        PING -- Yes --> RE[RedisEventBus\nredis-py client]
+        PING -- No --> IE2[AsyncEventBus\nfallback]
+    end
+
+    subgraph "RedisEventBus.publish(event)"
+        P1["① super().publish()\nIn-process handlers (immediate)"]
+        P2["② redis.publish()\nchronos:{topic} channel (async)"]
+        P1 --> P2
+        P2 -. Redis error .-> LOG[Log WARNING\nno exception raised]
+    end
+
+    subgraph "RedisEventBus.start_listener()"
+        L1["pubsub.psubscribe('chronos:*')"]
+        L1 --> L2[listen loop]
+        L2 --> L3[Parse JSON → EventMessage]
+        L3 --> L4[Route to local handlers]
+        L4 --> L2
+    end
+```
+
+| Property | `AsyncEventBus` | `RedisEventBus` |
+| :--- | :--- | :--- |
+| Scope | Single process | Multi-process / multi-host |
+| Persistence | In-memory (lost on restart) | Redis stream (survives process restart) |
+| Dependency | None | `redis 8.1.0` |
+| Test mode | Direct | `fakeredis.FakeRedis()` |
+| Failure mode | N/A | Falls back gracefully, no exception |
+
+### 16.3 Worker Pool Architecture
+
+```mermaid
+flowchart TB
+    subgraph "get_worker_pool() factory"
+        W{REDIS_URL set?}
+        W -- No --> AW[AsyncWorkerPool\nasyncio PriorityQueue]
+        W -- Yes --> CW[CeleryWorkerPool\ncelery + Redis broker]
+        CW -. Celery unavailable .-> AW2[fallback AsyncWorkerPool\nnum_workers=2]
+    end
+
+    subgraph "CeleryWorkerPool.submit(coro_fn, ...)"
+        S1["Build WorkerTask"]
+        S2["celery.send_task('chronos.generic_task')\npriority: 0→9 inversion"]
+        S3{Send OK?}
+        S4["return WorkerTask\nprocessed_count++"]
+        S5["fallback.submit()\nAsyncWorkerPool fallback"]
+        S1 --> S2 --> S3
+        S3 -- Yes --> S4
+        S3 -- No --> S5
+    end
+```
+
+### 16.4 Priority Mapping
+
+| `WorkerTask.priority` | Meaning | Celery `priority` |
+| :---: | :--- | :---: |
+| 0 | Critical | 9 (highest) |
+| 1 | High | 6 |
+| 2 | Normal (default) | 3 |
+| 3 | Low | 0 (lowest) |
+
+### 16.5 Celery Configuration
+
+| Setting | Value | Rationale |
+| :--- | :--- | :--- |
+| `task_serializer` | `json` | Interoperability |
+| `task_acks_late` | `True` | At-least-once delivery |
+| `worker_prefetch_multiplier` | `1` | Fair dispatch — one task per worker |
+| `task_soft_time_limit` | `300 s` | 5-min graceful warning |
+| `task_time_limit` | `360 s` | 6-min hard kill |
+| `task_queue_max_priority` | `4` | Maps 0-3 forensic priority levels |
+| `broker_connection_retry_on_startup` | `True` | Auto-reconnect on broker restart |
+
+### 16.6 Dev/Test Pattern (fakeredis, no Docker)
+
+```python
+import fakeredis
+from backend.app.orchestration.event_bus import RedisEventBus, reset_event_bus
+
+# Zero-setup test — no real Redis needed
+fake_redis = fakeredis.FakeRedis(decode_responses=True)
+bus = RedisEventBus(fake_redis)
+await bus.publish(event)  # In-process dispatch + fakeredis PUBLISH
+```
+
+For Celery tests, pass `task_always_eager=True` or mock `celery.send_task` to verify dispatch without a broker.
+
+### 16.7 Production Activation
+
+```bash
+# .env
+REDIS_URL=redis://localhost:6379/0
+
+# Optional: docker-compose for local Redis
+# docker run -d -p 6379:6379 redis:7-alpine
+
+# Start Celery worker
+celery -A backend.app.orchestration.celery_app worker --loglevel=info
+```
+
+### 16.8 Implemented Files
+
+| File | Role |
+| :--- | :--- |
+| [`backend/app/config.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/config.py) | `REDIS_URL: str = ""` setting added |
+| [`backend/app/orchestration/celery_app.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/orchestration/celery_app.py) | **NEW** — `make_celery_app()`, `make_generic_task()` |
+| [`backend/app/orchestration/event_bus.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/orchestration/event_bus.py) | `RedisEventBus`, `get_event_bus()`, `reset_event_bus()` added |
+| [`backend/app/orchestration/worker_pool.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/app/orchestration/worker_pool.py) | `CeleryWorkerPool`, `get_worker_pool()`, `reset_worker_pool()` added |
+| [`backend/tests/test_orchestration/test_redis_celery.py`](file:///d:/ASEP/Forensic%20Data%20Management/backend/tests/test_orchestration/test_redis_celery.py) | **NEW** — 9 integration tests (all using `fakeredis`) |

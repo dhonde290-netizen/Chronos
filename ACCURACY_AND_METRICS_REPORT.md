@@ -37,10 +37,10 @@ This file tracks **quantitative accuracy, precision, reliability, and test cover
 
 | Metric | Value | Target | Status |
 | :--- | :---: | :---: | :---: |
-| **Total Test Cases** | 75 | >= 67 | ✅ PASS |
-| **Passing** | 75 | 75 | ✅ PASS |
+| **Total Test Cases** | 84 | >= 67 | ✅ PASS |
+| **Passing** | 84 | 84 | ✅ PASS |
 | **Failing** | 0 | 0 | ✅ PASS |
-| **Test Execution Time** | 3.65 s | < 30 s | ✅ PASS |
+| **Test Execution Time** | 6.57 s | < 30 s | ✅ PASS |
 | **Python Version** | 3.14.3 | >= 3.12 | ✅ PASS |
 | **pytest Version** | 9.1.1 | >= 8.0 | ✅ PASS |
 | **Last Full Run** | 2026-08-23 | — | — |
@@ -54,7 +54,7 @@ This file tracks **quantitative accuracy, precision, reliability, and test cover
 | DSA Engine | `test_dsa/` | 17 | 17 | 0 | ✅ |
 | Security & Crypto | `test_security/` | 11 | 11 | 0 | ✅ |
 | Computer Vision | `test_vision/` | **13** | **13** | 0 | ✅ |
-| Orchestration | `test_orchestration/` | 5 | 5 | 0 | ✅ |
+| Orchestration | `test_orchestration/` | **14** | **14** | 0 | ✅ |
 | AI & Reasoning | `test_reasoning/` | 7 | 7 | 0 | ✅ |
 | Reporting | `test_reporting/` | 1 | 1 | 0 | ✅ |
 | REST API | `test_api/` | 2 | 2 | 0 | ✅ |
@@ -294,7 +294,10 @@ This file tracks **quantitative accuracy, precision, reliability, and test cover
 
 **Module path**: `backend/app/orchestration/`  
 **Test file**: `backend/tests/test_orchestration/`  
-**Tests**: 5 / 5 passing
+**Tests**: 14 / 14 passing (+9 new tests added in Improvement #4)
+
+> **✅ Improvement #4 Complete** — Redis EventBus + Celery Worker Pool added.
+> All existing in-process tests unchanged. Two modes via `REDIS_URL` env var.
 
 ### 6.1 `AsyncEventBus`
 
@@ -328,6 +331,28 @@ This file tracks **quantitative accuracy, precision, reliability, and test cover
 | DB write-through (`db=session`) | `EvidenceORM` + `TimelineEventORM` persisted | 100% | 100% | ✅ |
 | `rebuild_from_db()` | Restores cases + timeline + Merkle from DB on startup | 100% | 100% | ✅ |
 | `persisted_to_db` flag | Correctly reports `True` when session passed | 100% | 100% | ✅ |
+
+### 6.4 `RedisEventBus` (Improvement #4)
+
+| Subcomponent | Metric | Value | Target | Status |
+| :--- | :--- | :---: | :---: | :---: |
+| In-process dispatch via `super().publish()` | Handlers called immediately | 100% | 100% | ✅ |
+| Redis PUBLISH to `chronos:{topic}` channel | Message serialised to fakeredis channel | 100% | 100% | ✅ |
+| Redis failure fallback | In-process delivery succeeds even when Redis raises | 100% | 100% | ✅ |
+| `get_event_bus()` → `AsyncEventBus` (no URL) | Returns in-memory bus when `REDIS_URL=""` | 100% | 100% | ✅ |
+| `get_event_bus()` → `RedisEventBus` (with URL) | Returns Redis bus when URL + ping OK | 100% | 100% | ✅ |
+| `get_event_bus()` → fallback on ping failure | Falls back to `AsyncEventBus` on `ConnectionError` | 100% | 100% | ✅ |
+
+### 6.5 `CeleryWorkerPool` (Improvement #4)
+
+| Subcomponent | Metric | Value | Target | Status |
+| :--- | :--- | :---: | :---: | :---: |
+| Celery dispatch failure → fallback pool executes task | `AsyncWorkerPool` fallback runs task correctly | 100% | 100% | ✅ |
+| Successful `send_task()` → `processed_count++` | Mock Celery app called with correct task name | 100% | 100% | ✅ |
+| `get_worker_pool()` → `AsyncWorkerPool` (no URL) | Returns in-memory pool when `REDIS_URL=""` | 100% | 100% | ✅ |
+| Priority inversion (0=Critical→9, 3=Low→0) | Celery `priority` kwarg correctly mapped | 100% | 100% | ✅ |
+| `task_acks_late=True` | At-least-once delivery configured | 100% | 100% | ✅ |
+| `worker_prefetch_multiplier=1` | Fair dispatch — one task per worker | 100% | 100% | ✅ |
 
 ---
 
@@ -573,7 +598,8 @@ This file tracks **quantitative accuracy, precision, reliability, and test cover
 | Blueprint Parity | 2026-08-23 | Alias namespace fix | `9fe9083` | 61 | 61 | 0 | `cv_biometrics/` + `ai/` compliance restored |
 | Improvement #1 | 2026-08-23 | DB Persistence (SQLAlchemy) | `1b4a4ca` | 61 | 67 | +6 | CaseORM, EvidenceORM, CustodyTransferORM, TimelineEventORM; `rebuild_from_db()` zero data loss |
 | Docs Update | 2026-08-23 | Architecture docs sync | `e726640` | 67 | 67 | 0 | SYSTEM_ARCHITECTURE_DESIGN.md + PROJECT_CONCEPT_AND_BLUEPRINT.md updated |
-| Improvement #2 | 2026-08-23 | Real Vision Engines (YOLO11n + MediaPipe) | `95fd197` | 67 | **75** | **+8** | `extract_keyframes()` cv2, `detect_from_frame()` ONNX NMS, `extract_landmarks_from_frame()` MediaPipe Pose, `model_loader` singleton |
+| Improvement #2 | 2026-08-23 | Real Vision Engines (YOLO11n + MediaPipe) | `95fd197` | 67 | 75 | +8 | `extract_keyframes()` cv2, `detect_from_frame()` ONNX NMS, `extract_landmarks_from_frame()` MediaPipe Pose, `model_loader` singleton |
+| Improvement #4 | 2026-08-23 | Redis EventBus + Celery Worker Pool | `26a4644` | 75 | **84** | **+9** | `RedisEventBus`, `CeleryWorkerPool`, `get_event_bus()`, `get_worker_pool()` factories; fakeredis tests; `REDIS_URL` config |
 
 ---
 
@@ -583,7 +609,7 @@ This file tracks **quantitative accuracy, precision, reliability, and test cover
 
 | Metric | Floor (Minimum) | Current | Margin | Type |
 | :--- | :---: | :---: | :---: | :---: |
-| Total passing tests | 75 | **75** | 0 | HARD |
+| Total passing tests | 84 | **84** | 0 | HARD |
 | Daubert Citation Precision | 95% | **100%** | +5% | HARD |
 | SMT Alibi Detection Precision | 95% | **100%** | +5% | HARD |
 | Merkle Audit Proof Precision | 95% | **100%** | +5% | HARD |
@@ -595,6 +621,8 @@ This file tracks **quantitative accuracy, precision, reliability, and test cover
 | JWT RBAC Coverage | 100% | **100%** | — | HARD |
 | REST API Route Coverage | 100% | **100%** | — | HARD |
 | DB Session Leak Rate | 0% | **0%** | — | HARD |
+| Redis publish fallback (in-process first) | 100% | **100%** | — | HARD |
+| Celery dispatch fallback (no dropped tasks) | 100% | **100%** | — | HARD |
 
 > **HARD** = non-negotiable, blocks merge.  
 > **SOFT** = target, deviation requires explanation in this document.
