@@ -8,7 +8,12 @@ import {
   MapPin, 
   User, 
   X,
-  Radio
+  Radio,
+  ShieldCheck,
+  AlertTriangle,
+  Snowflake,
+  Activity,
+  Briefcase
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -55,63 +60,88 @@ export const CaseLogScreen: React.FC = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'ACTIVE_RECONSTRUCTION':
-        return <span className="px-2 py-0.5 rounded-md bg-[#00daf3]/10 text-[#00daf3] border border-[#00daf3]/30 font-mono text-[10px] font-semibold">ACTIVE RECONSTRUCTION</span>;
+        return (
+          <span className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[#00daf3]/10 text-[#00daf3] border border-[#00daf3]/30 font-mono text-[9px] font-bold tracking-wider">
+            <Radio className="w-3 h-3 animate-pulse" />
+            <span>ACTIVE RECONSTRUCTION</span>
+          </span>
+        );
       case 'COURT_ADMISSIBLE':
-        return <span className="px-2 py-0.5 rounded-md bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/30 font-mono text-[10px] font-semibold">COURT ADMISSIBLE</span>;
+        return (
+          <span className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/30 font-mono text-[9px] font-bold tracking-wider">
+            <ShieldCheck className="w-3 h-3" />
+            <span>COURT ADMISSIBLE</span>
+          </span>
+        );
       case 'UNDER_REVIEW':
-        return <span className="px-2 py-0.5 rounded-md bg-[#f59e0b]/10 text-[#f59e0b] border border-[#f59e0b]/30 font-mono text-[10px] font-semibold">UNDER REVIEW</span>;
+        return (
+          <span className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[#f59e0b]/10 text-[#f59e0b] border border-[#f59e0b]/30 font-mono text-[9px] font-bold tracking-wider">
+            <AlertTriangle className="w-3 h-3" />
+            <span>UNDER REVIEW</span>
+          </span>
+        );
       case 'COLD_CASE':
-        return <span className="px-2 py-0.5 rounded-md bg-[#ef4444]/10 text-[#ef4444] border border-[#ef4444]/30 font-mono text-[10px] font-semibold">COLD CASE</span>;
+        return (
+          <span className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[#626a78]/10 text-[#949ca8] border border-[#626a78]/30 font-mono text-[9px] font-bold tracking-wider">
+            <Snowflake className="w-3 h-3" />
+            <span>COLD CASE</span>
+          </span>
+        );
       default:
         return null;
     }
   };
 
   return (
-    <div className="flex-1 bg-transparent min-h-[calc(100vh-3.5rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-7xl mx-auto w-full">
+    <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-4 md:p-6 lg:p-8 space-y-6 overflow-y-auto w-full">
       
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Header Section */}
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 border-b border-white/5 pb-6">
         <div>
-          <div className="text-xs font-mono text-[#00daf3] mb-1">FORENSIC REGISTRY & CASE ARCHIVES</div>
-          <h1 className="text-2xl font-bold text-[#f0f2f5] tracking-tight">
-            Case Log & Investigation Vaults
+          <div className="flex items-center space-x-2 text-[10px] font-mono text-[#00daf3] tracking-widest uppercase mb-2">
+            <Briefcase className="w-3.5 h-3.5" />
+            <span>FORENSIC REGISTRY & CASE ARCHIVES</span>
+          </div>
+          <h1 className="text-3xl lg:text-4xl font-extrabold text-[#f0f2f5] tracking-tight mb-2">
+            Investigation Vaults
           </h1>
-          <p className="text-xs text-[#949ca8] mt-1">
-            Manage multiple concurrent forensic cases, switch active investigations, or create new intake dockets
+          <p className="text-sm text-[#949ca8] max-w-2xl font-light">
+            Manage concurrent forensic cases, switch active investigations, or create new intake dockets. All records cryptographically hashed upon creation.
           </p>
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="px-4 py-2 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] font-semibold text-xs flex items-center space-x-1.5 transition-all shadow-[0_0_15px_rgba(0,218,243,0.25)]"
+            className="group relative px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00daf3] to-[#00b5cc] text-[#05282e] font-bold text-xs flex items-center space-x-2 transition-all shadow-[0_0_20px_rgba(0,218,243,0.25)] hover:shadow-[0_0_30px_rgba(0,218,243,0.4)] hover:-translate-y-0.5 overflow-hidden"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Open New Case</span>
+            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
+            <Plus className="w-4 h-4 relative z-10" />
+            <span className="relative z-10">Initiate Docket</span>
           </button>
         </div>
       </div>
 
       {/* Filter Tabs & Stats Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center space-x-2">
           <FolderLock className="w-4 h-4 text-[#00daf3]" />
-          <span className="text-xs font-mono text-[#949ca8]">
-            REGISTERED CASES: <strong className="text-[#f0f2f5]">{cases.length} Total</strong>
+          <span className="text-[11px] font-mono tracking-widest uppercase text-[#949ca8]">
+            Registered Operations: <strong className="text-[#f0f2f5]">{cases.length} Total</strong>
           </span>
         </div>
 
-        <div className="flex items-center space-x-1 bg-[#121418]/60 backdrop-blur-md p-1 rounded-lg border border-white/10 text-xs">
+        {/* Premium Segmented Control */}
+        <div className="flex items-center p-1 bg-[#0b0c0e] rounded-lg border border-[#232732] shadow-inner text-[10px] font-mono tracking-wider font-bold overflow-x-auto hide-scrollbar">
           {['ALL', 'ACTIVE_RECONSTRUCTION', 'UNDER_REVIEW', 'COLD_CASE'].map((status) => (
             <button
               key={status}
               onClick={() => setFilterStatus(status)}
-              className={`px-3 py-1 rounded-md transition-all ${
+              className={`px-4 py-1.5 rounded-md transition-all duration-200 shrink-0 ${
                 filterStatus === status
-                  ? 'bg-[#00daf3] text-[#05282e] font-semibold'
-                  : 'text-[#949ca8] hover:text-[#f0f2f5]'
+                  ? 'bg-[#1a1d24] text-[#00daf3] shadow-md border border-white/5'
+                  : 'text-[#626a78] hover:text-[#949ca8] hover:bg-[#121418]'
               }`}
             >
               {status.replace('_', ' ')}
@@ -121,7 +151,7 @@ export const CaseLogScreen: React.FC = () => {
       </div>
 
       {/* Case Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
         {filteredCases.map((c) => {
           const isActive = c.id === activeCaseId;
 
@@ -132,33 +162,38 @@ export const CaseLogScreen: React.FC = () => {
                 switchCase(c.id);
                 navigate('/');
               }}
-              className={`group relative rounded-2xl p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between space-y-5 border backdrop-blur-md shadow-xl ${
+              className={`group relative rounded-2xl p-6 transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-5 border backdrop-blur-xl ${
                 isActive
-                  ? 'bg-[#14171f]/80 border-[#00daf3] ring-1 ring-[#00daf3] shadow-[0_0_25px_rgba(0,218,243,0.2)]'
-                  : 'bg-[#121418]/60 border-white/10 hover:border-[#00daf3]/40 hover:bg-[#181b22]/70'
+                  ? 'bg-gradient-to-br from-[#121418] to-[#0b0c0e] border-[#00daf3]/50 shadow-[0_8px_32px_rgba(0,218,243,0.15)] scale-[1.02]'
+                  : 'bg-[#121418]/60 border-white/10 hover:border-[#00daf3]/30 hover:bg-[#121418]/80 hover:shadow-xl hover:-translate-y-1'
               }`}
             >
+              {/* Active Indicator Strip */}
+              {isActive && (
+                <div className="absolute left-0 top-6 bottom-6 w-1 bg-[#00daf3] shadow-[0_0_12px_#00daf3] rounded-r-md" />
+              )}
+
               {/* Top Row: Case ID + Status + Delete */}
               <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center space-x-2">
-                    <span className="text-xs font-mono font-bold text-[#00daf3] tracking-wider">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center space-x-3">
+                    <span className={`text-xs font-mono font-bold tracking-widest ${isActive ? 'text-[#00daf3]' : 'text-[#f0f2f5]'}`}>
                       {c.caseId}
                     </span>
                     {isActive && (
-                      <span className="flex items-center space-x-1 px-1.5 py-0.5 rounded bg-[#00daf3]/20 text-[#00daf3] text-[9px] font-mono font-bold">
-                        <Radio className="w-2.5 h-2.5 animate-pulse" />
-                        <span>ACTIVE</span>
+                      <span className="flex items-center space-x-1.5 px-2 py-0.5 rounded bg-[#00daf3]/20 text-[#00daf3] text-[9px] font-mono font-bold uppercase tracking-wider">
+                        <Activity className="w-2.5 h-2.5 animate-pulse" />
+                        <span>Active</span>
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center space-x-2">
                     {getStatusBadge(c.status)}
-                    {cases.length > 1 && (
+                    {cases.length > 1 && !isActive && (
                       <button
                         onClick={(e) => handleDelete(e, c.id, c.codeName)}
-                        className="p-1 text-[#626a78] hover:text-[#ef4444] rounded-md hover:bg-white/5 transition-colors"
+                        className="p-1.5 text-[#626a78] hover:text-[#ef4444] rounded-md hover:bg-[#ef4444]/10 transition-colors border border-transparent hover:border-[#ef4444]/20 opacity-0 group-hover:opacity-100"
                         title="Delete Case"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -167,56 +202,57 @@ export const CaseLogScreen: React.FC = () => {
                   </div>
                 </div>
 
-                <h3 className="text-base font-bold text-[#f0f2f5] group-hover:text-[#00daf3] transition-colors leading-snug">
+                <h3 className={`text-lg font-bold transition-colors leading-snug tracking-tight mb-2 ${isActive ? 'text-[#00daf3]' : 'text-[#f0f2f5] group-hover:text-[#00daf3]'}`}>
                   {c.codeName}
                 </h3>
 
-                <p className="text-xs text-[#949ca8] line-clamp-2 mt-2 leading-relaxed">
+                <p className="text-xs text-[#949ca8] line-clamp-2 leading-relaxed">
                   {c.description}
                 </p>
               </div>
 
               {/* Middle Metrics */}
-              <div className="grid grid-cols-3 gap-2 py-3 border-y border-white/5 text-center text-xs font-mono">
-                <div className="bg-[#0b0c0e]/50 p-2 rounded-lg border border-white/5">
-                  <span className="text-[9px] text-[#626a78] block">EVIDENCE</span>
-                  <span className="text-xs font-bold text-[#f0f2f5]">{c.evidence.length}</span>
+              <div className={`grid grid-cols-3 gap-3 py-4 border-y text-center text-xs font-mono transition-colors ${isActive ? 'border-[#00daf3]/20' : 'border-white/5'}`}>
+                <div className="bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
+                  <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Evidence</span>
+                  <span className="text-sm font-bold text-[#f0f2f5]">{c.evidence.length}</span>
                 </div>
-                <div className="bg-[#0b0c0e]/50 p-2 rounded-lg border border-white/5">
-                  <span className="text-[9px] text-[#626a78] block">SUSPECTS</span>
-                  <span className="text-xs font-bold text-[#ef4444]">{c.suspects.length}</span>
+                <div className="bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
+                  <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Suspects</span>
+                  <span className="text-sm font-bold text-[#ef4444]">{c.suspects.length}</span>
                 </div>
-                <div className="bg-[#0b0c0e]/50 p-2 rounded-lg border border-white/5">
-                  <span className="text-[9px] text-[#626a78] block">ADMISSIBLE</span>
-                  <span className="text-xs font-bold text-[#00daf3]">{c.courtReadinessScore}%</span>
+                <div className="bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
+                  <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Admissible</span>
+                  <span className="text-sm font-bold text-[#00daf3]">{c.courtReadinessScore}%</span>
                 </div>
               </div>
 
               {/* Bottom Metadata & Dive In Button */}
-              <div className="space-y-3 pt-1">
-                <div className="space-y-1 text-[11px] text-[#949ca8]">
-                  <div className="flex items-center space-x-1.5 truncate">
-                    <MapPin className="w-3 h-3 text-[#626a78] shrink-0" />
+              <div className="space-y-4 pt-1">
+                <div className="space-y-2 text-[11px] text-[#949ca8]">
+                  <div className="flex items-center space-x-2 truncate bg-[#121418]/40 px-2 py-1.5 rounded-md border border-white/5">
+                    <MapPin className="w-3.5 h-3.5 text-[#00daf3]/70 shrink-0" />
                     <span className="truncate">{c.incidentLocation}</span>
                   </div>
-                  <div className="flex items-center space-x-1.5 truncate">
-                    <User className="w-3 h-3 text-[#626a78] shrink-0" />
+                  <div className="flex items-center space-x-2 truncate bg-[#121418]/40 px-2 py-1.5 rounded-md border border-white/5">
+                    <User className="w-3.5 h-3.5 text-[#00daf3]/70 shrink-0" />
                     <span className="truncate">{c.leadInvestigator}</span>
                   </div>
                 </div>
 
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     switchCase(c.id);
                     navigate('/');
                   }}
-                  className={`w-full py-2 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all ${
+                  className={`w-full py-2.5 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition-all ${
                     isActive
-                      ? 'bg-[#00daf3] text-[#05282e]'
-                      : 'bg-[#181b22] text-[#949ca8] group-hover:text-[#f0f2f5] group-hover:bg-[#20242e] border border-white/5'
+                      ? 'bg-[#00daf3] text-[#05282e] shadow-[0_0_15px_rgba(0,218,243,0.3)]'
+                      : 'bg-[#1a1d24] text-[#949ca8] group-hover:text-[#00daf3] border border-white/10 group-hover:border-[#00daf3]/30 group-hover:bg-[#00daf3]/10'
                   }`}
                 >
-                  <span>{isActive ? 'Continue Investigation' : 'Open & Dive In'}</span>
+                  <span>{isActive ? 'Continue Investigation' : 'Load Workspace'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -227,94 +263,99 @@ export const CaseLogScreen: React.FC = () => {
 
       {/* Create New Case Modal */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#121418] border border-white/10 rounded-2xl p-6 max-w-lg w-full space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div className="flex items-center space-x-2">
-                <FolderLock className="w-4 h-4 text-[#00daf3]" />
-                <h3 className="font-bold text-sm text-[#f0f2f5]">Initiate New Forensic Case</h3>
+        <div className="fixed inset-0 z-50 bg-[#0b0c0e]/80 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-[#121418] border border-white/10 rounded-2xl p-6 sm:p-8 max-w-xl w-full space-y-6 shadow-[0_10px_50px_rgba(0,0,0,0.5)]">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-[#00daf3]/10 rounded-lg border border-[#00daf3]/20 text-[#00daf3]">
+                  <FolderLock className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-base text-[#f0f2f5] tracking-tight">Initiate New Forensic Docket</h3>
+                  <div className="text-[10px] font-mono text-[#00daf3] uppercase tracking-widest mt-0.5">Merkle Chain: Ready</div>
+                </div>
               </div>
               <button
                 onClick={() => setIsCreateModalOpen(false)}
-                className="p-1 text-[#949ca8] hover:text-[#f0f2f5] rounded-md"
+                className="p-1.5 text-[#626a78] hover:text-[#f0f2f5] hover:bg-[#1a1d24] rounded-lg transition-colors border border-transparent hover:border-white/10"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateSubmit} className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[#f0f2f5] font-semibold">Case Identifier</label>
+            <form onSubmit={handleCreateSubmit} className="space-y-5 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[11px] text-[#949ca8] font-mono uppercase tracking-wider block">Case Identifier</label>
                   <input
                     type="text"
                     value={newCaseId}
                     onChange={(e) => setNewCaseId(e.target.value)}
                     placeholder="e.g. CASE-9104"
-                    className="w-full bg-[#0b0c0e] border border-white/10 focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none"
+                    className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252] font-mono"
                     required
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[#f0f2f5] font-semibold">Operation Code Name</label>
+                <div className="space-y-1.5">
+                  <label className="text-[11px] text-[#949ca8] font-mono uppercase tracking-wider block">Operation Code Name</label>
                   <input
                     type="text"
                     value={newCodeName}
                     onChange={(e) => setNewCodeName(e.target.value)}
-                    placeholder="e.g. OPERATION MIDNIGHT ECLIPSE"
-                    className="w-full bg-[#0b0c0e] border border-white/10 focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none"
+                    placeholder="e.g. OP MIDNIGHT"
+                    className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
                     required
                   />
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-[#f0f2f5] font-semibold">Incident Location</label>
+              <div className="space-y-1.5">
+                <label className="text-[11px] text-[#949ca8] font-mono uppercase tracking-wider block">Incident Location</label>
                 <input
                   type="text"
                   value={newLocation}
                   onChange={(e) => setNewLocation(e.target.value)}
                   placeholder="e.g. 520 Madison Ave Suite 400"
-                  className="w-full bg-[#0b0c0e] border border-white/10 focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none"
+                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
                   required
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-[#f0f2f5] font-semibold">Lead Investigator</label>
+              <div className="space-y-1.5">
+                <label className="text-[11px] text-[#949ca8] font-mono uppercase tracking-wider block">Lead Investigator</label>
                 <input
                   type="text"
                   value={newLead}
                   onChange={(e) => setNewLead(e.target.value)}
                   placeholder="e.g. Det. Insp. Sarah Jenkins"
-                  className="w-full bg-[#0b0c0e] border border-white/10 focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none"
+                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
                   required
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-[#f0f2f5] font-semibold">Incident Brief & Preliminary Intelligence</label>
+              <div className="space-y-1.5">
+                <label className="text-[11px] text-[#949ca8] font-mono uppercase tracking-wider block">Incident Brief & Preliminary Intelligence</label>
                 <textarea
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
-                  rows={3}
+                  rows={4}
                   placeholder="Summary of breach, initial evidence recovered, suspect details..."
-                  className="w-full bg-[#0b0c0e] border border-white/10 focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none"
+                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-3 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252] resize-none"
                 />
               </div>
 
-              <div className="pt-3 flex items-center justify-end space-x-2">
+              <div className="pt-4 mt-2 border-t border-white/5 flex items-center justify-end space-x-3">
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-3.5 py-2 rounded-lg bg-[#181b22] text-[#949ca8] hover:text-[#f0f2f5] text-xs font-medium"
+                  className="px-4 py-2.5 rounded-xl bg-[#1a1d24] text-[#949ca8] hover:text-[#f0f2f5] hover:bg-[#20242e] border border-transparent hover:border-white/10 text-xs font-semibold transition-all"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] text-xs font-semibold shadow-md"
+                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#00daf3] to-[#00b5cc] hover:from-[#00b5cc] hover:to-[#00daf3] text-[#05282e] text-xs font-bold shadow-[0_0_15px_rgba(0,218,243,0.3)] transition-all"
                 >
                   Create & Open Case
                 </button>

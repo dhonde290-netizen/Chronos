@@ -47,22 +47,22 @@ export const CopilotHUD: React.FC = () => {
   if (!copilotOpen) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 w-full sm:w-[440px] bg-[#0e1015]/80 backdrop-blur-2xl border-l border-white/10 shadow-2xl z-50 flex flex-col justify-between">
+    <div className="fixed top-16 right-0 h-[calc(100vh-4rem)] w-full sm:w-[440px] bg-[#0b0c0e]/95 backdrop-blur-3xl border-l border-white/10 shadow-[-10px_0_40px_rgba(0,0,0,0.5)] z-40 flex flex-col justify-between transition-transform duration-300 ease-out">
       {/* Header */}
       <div className="p-4 border-b border-white/10 flex items-center justify-between bg-[#121418]/80 backdrop-blur-md">
-        <div className="flex items-center space-x-2">
-          <div className="w-7 h-7 rounded-lg bg-[#00daf3]/10 border border-[#00daf3]/30 flex items-center justify-center text-[#00daf3]">
-            <Terminal className="w-3.5 h-3.5" />
+        <div className="flex items-center space-x-3">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#00daf3]/20 to-transparent border border-[#00daf3]/30 flex items-center justify-center text-[#00daf3] shadow-[0_0_15px_rgba(0,218,243,0.15)]">
+            <Terminal className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-semibold text-xs text-[#f0f2f5]">Neuro-Symbolic Copilot</h3>
-            <div className="text-[10px] text-[#949ca8]">SMT Prover + GraphRAG</div>
+            <h3 className="font-bold text-[13px] text-[#f0f2f5] tracking-wide">Neuro-Symbolic Copilot</h3>
+            <div className="text-[10px] text-[#00daf3] font-mono tracking-widest uppercase mt-0.5">SMT Prover + GraphRAG</div>
           </div>
         </div>
 
         <button
           onClick={() => setCopilotOpen(false)}
-          className="p-1.5 rounded-lg hover:bg-[#1e222b] text-[#949ca8] hover:text-[#f0f2f5] transition-colors"
+          className="p-1.5 rounded-lg hover:bg-[#1a1d24] text-[#626a78] hover:text-[#f0f2f5] transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
