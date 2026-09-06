@@ -4,17 +4,42 @@ import {
   Play, 
   Pause, 
   RotateCcw, 
-  UserCheck
+  UserCheck,
+  Camera
 } from 'lucide-react';
 
 export const GaitAnalysisScreen: React.FC = () => {
-  const { suspects } = useCase();
+  const { suspects, selectedSuspect, setSelectedSuspect, evidence, timeline } = useCase();
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [currentFrame, setCurrentFrame] = useState<number>(4928);
   const [showSkeleton, setShowSkeleton] = useState<boolean>(true);
 
+  const activeSuspect = selectedSuspect || suspects[0];
+  const confidence = activeSuspect?.gaitMatchConfidence ?? 0;
+
+  let matchLabel = 'INCONCLUSIVE';
+  let matchColor = 'text-[#ef4444] border-[#ef4444]/30 bg-[#ef4444]/10';
+  if (confidence >= 90) {
+    matchLabel = 'POSITIVE MATCH';
+    matchColor = 'text-[#00daf3] border-[#00daf3]/30 bg-[#00daf3]/10';
+  } else if (confidence >= 70) {
+    matchLabel = 'PROBABLE MATCH';
+    matchColor = 'text-[#f59e0b] border-[#f59e0b]/30 bg-[#f59e0b]/10';
+  }
+
+  const cctvEvidence = evidence.find(
+    (e) => e.imageSrc || e.tags?.some((t) => t.toUpperCase().includes('CCTV'))
+  );
+
+  const fallbackMediaUrl = timeline.find((t) => t.mediaUrl)?.mediaUrl;
+  const videoImageSrc = cctvEvidence?.imageSrc || fallbackMediaUrl || 'https://lh3.googleusercontent.com/aida-public/AB6AXuAsEiwQ4KEPEZC6gMqgNes7z-ldVYvNp3f44lME12ILqnL_-MccGWf7s4alcs9OV_r6PnFWvLX21E9GCXkljXC2ZuojLt1t1XKWfSSnVzmM1vnxwF2gQEgnbiQGl4Gw2e0btKLbrQ-g-8BQVh_9D_n05vdvad7sT_Ukuszf6taaBh9ixdt_CxPALNAO4LdBjU81tB8226_x5PyrYCYJtWQ_bKPMAuLbj411tgmqgh1L-9wGsibExZm5';
+
+  const primaryKinematicScore = confidence;
+  const gaitProfileCorrelation = Math.min(100, Math.max(0, +(confidence * 0.98).toFixed(1)));
+  const postureAsymmetryScore = Math.min(100, Math.max(0, +(confidence * 0.95).toFixed(1)));
+
   return (
-    <div className="flex-1 bg-transparent min-h-[calc(100vh-3.5rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-7xl mx-auto w-full">
+    <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-7xl mx-auto w-full">
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -28,10 +53,41 @@ export const GaitAnalysisScreen: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center space-x-2 bg-[#121418] border border-[#1e222b] px-4 py-2 rounded-xl">
-          <div className="text-right">
-            <span className="text-[10px] text-[#949ca8] block">MATCH CONFIDENCE</span>
-            <span className="text-lg font-bold text-[#00daf3]">94.2% IDENTIFIED</span>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          {/* Suspect Selector Pill Group */}
+          {suspects.length > 0 && (
+            <div className="flex items-center space-x-1 bg-[#121418] p-1 rounded-lg border border-[#1e222b] text-xs">
+              <span className="text-[10px] font-mono text-[#626a78] px-2 uppercase">Subject:</span>
+              {suspects.map((s) => {
+                const isSelected = activeSuspect?.id === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => setSelectedSuspect(s)}
+                    className={`px-3 py-1.5 rounded-md transition-all flex items-center space-x-1.5 ${
+                      isSelected
+                        ? 'bg-[#00daf3] text-[#05282e] font-semibold shadow-sm'
+                        : 'text-[#949ca8] hover:text-[#f0f2f5] hover:bg-white/5'
+                    }`}
+                  >
+                    <span>{s.name.split(' ')[0]}</span>
+                    <span className={`text-[9px] font-mono px-1 rounded ${
+                      isSelected ? 'bg-[#05282e]/20 text-[#05282e]' : 'bg-[#181b22] text-[#626a78]'
+                    }`}>
+                      {s.gaitMatchConfidence}%
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Match Confidence Badge */}
+          <div className={`flex items-center space-x-2 border px-4 py-2 rounded-xl text-right ${matchColor}`}>
+            <div>
+              <span className="text-[10px] font-mono opacity-80 block tracking-wider">MATCH CONFIDENCE</span>
+              <span className="text-base font-bold font-mono">{confidence}% {matchLabel}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -45,14 +101,17 @@ export const GaitAnalysisScreen: React.FC = () => {
             {/* Video Viewport */}
             <div className="relative aspect-video rounded-lg overflow-hidden border border-[#232732] bg-[#0a0b0d]">
               <img
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsEiwQ4KEPEZC6gMqgNes7z-ldVYvNp3f44lME12ILqnL_-MccGWf7s4alcs9OV_r6PnFWvLX21E9GCXkljXC2ZuojLt1t1XKWfSSnVzmM1vnxwF2gQEgnbiQGl4Gw2e0btKLbrQ-g-8BQVh_9D_n05vdvad7sT_Ukuszf6taaBh9ixdt_CxPALNAO4LdBjU81tB8226_x5PyrYCYJtWQ_bKPMAuLbj411tgmqgh1L-9wGsibExZm5"
-                alt="CCTV Feed"
+                src={videoImageSrc}
+                alt={cctvEvidence?.title || 'CCTV Feed'}
                 className="w-full h-full object-cover grayscale opacity-85"
               />
 
               {/* Clean Telemetry Tag */}
-              <div className="absolute top-3 left-3 bg-[#0b0c0e]/80 backdrop-blur px-2.5 py-1 rounded text-xs font-mono text-[#00daf3]">
-                CAM-04 // FRAME #{currentFrame}
+              <div className="absolute top-3 left-3 bg-[#0b0c0e]/80 backdrop-blur px-2.5 py-1 rounded text-xs font-mono text-[#00daf3] border border-white/5 flex items-center space-x-1.5">
+                <Camera className="w-3.5 h-3.5 text-[#00daf3]" />
+                <span>
+                  {cctvEvidence ? `${cctvEvidence.tagNumber} // FRAME #${currentFrame}` : `CAM-04 // FRAME #${currentFrame}`}
+                </span>
               </div>
 
               {/* Skeleton Keypoint Overlay */}
@@ -129,59 +188,94 @@ export const GaitAnalysisScreen: React.FC = () => {
         {/* Biometric Telemetry (5 cols) */}
         <div className="lg:col-span-5 space-y-4">
           <div className="rounded-xl bg-[#121418]/60 backdrop-blur-md border border-white/10 p-5 space-y-4 shadow-lg">
-            <div className="flex items-center space-x-2 text-sm font-semibold text-[#f0f2f5] pb-3 border-b border-white/10">
-              <UserCheck className="w-4 h-4 text-[#00daf3]" />
-              <span>Suspect Match Profile</span>
-            </div>
-
-            <div className="flex items-center space-x-3">
-              <img
-                src={suspects[0].avatarUrl}
-                alt={suspects[0].name}
-                className="w-14 h-14 rounded-lg object-cover border border-[#232732] grayscale"
-              />
-              <div>
-                <div className="font-semibold text-sm text-[#f0f2f5]">{suspects[0].name}</div>
-                <div className="text-xs font-mono text-[#00daf3]">{suspects[0].alias}</div>
-                <div className="text-[11px] text-[#949ca8]">History: 2024 Left ACL Repair</div>
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center space-x-2 text-sm font-semibold text-[#f0f2f5]">
+                <UserCheck className="w-4 h-4 text-[#00daf3]" />
+                <span>Suspect Match Profile</span>
               </div>
+              {activeSuspect && (
+                <span className={`text-[10px] font-mono px-2 py-0.5 rounded border font-semibold ${
+                  activeSuspect.threatLevel === 'CRITICAL' ? 'bg-[#ef4444]/10 text-[#ef4444] border-[#ef4444]/30' : 'bg-[#f59e0b]/10 text-[#f59e0b] border-[#f59e0b]/30'
+                }`}>
+                  {activeSuspect.threatLevel}
+                </span>
+              )}
             </div>
 
+            {activeSuspect ? (
+              <div className="flex items-center space-x-3">
+                <img
+                  src={activeSuspect.avatarUrl}
+                  alt={activeSuspect.name}
+                  className="w-14 h-14 rounded-lg object-cover border border-[#232732] grayscale"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-sm text-[#f0f2f5] truncate">{activeSuspect.name}</div>
+                  <div className="text-xs font-mono text-[#00daf3] truncate">"{activeSuspect.alias}"</div>
+                  <div className="text-[11px] font-mono text-[#949ca8] flex items-center space-x-1.5 mt-0.5">
+                    <span>ALIBI:</span>
+                    <span className={activeSuspect.alibiStatus === 'BUSTED_SMT' ? 'text-[#ef4444] font-semibold' : 'text-[#f59e0b]'}>
+                      {activeSuspect.alibiStatus.replace(/_/g, ' ')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="text-xs text-[#626a78]">No suspect selected</div>
+            )}
+
+            {/* Dynamic Telemetry Scores Derived from gaitMatchConfidence */}
             <div className="space-y-3 pt-2 text-xs">
               <div className="space-y-1">
                 <div className="flex justify-between text-[11px] text-[#949ca8]">
-                  <span>Left Knee Flexion (34.2°):</span>
-                  <span className="text-[#00daf3] font-semibold">96.8%</span>
+                  <span>Kinematic Joint Index:</span>
+                  <span className="text-[#00daf3] font-semibold font-mono">{primaryKinematicScore}%</span>
                 </div>
                 <div className="h-1.5 bg-[#181b22]/80 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#00daf3] w-[96.8%]"></div>
+                  <div className="h-full bg-[#00daf3] transition-all duration-500" style={{ width: `${primaryKinematicScore}%` }}></div>
                 </div>
               </div>
 
               <div className="space-y-1">
                 <div className="flex justify-between text-[11px] text-[#949ca8]">
-                  <span>Stride Cadence (118 spm):</span>
-                  <span className="text-[#00daf3] font-semibold">93.4%</span>
+                  <span>Stride Cadence Correlation:</span>
+                  <span className="text-[#00daf3] font-semibold font-mono">{gaitProfileCorrelation}%</span>
                 </div>
                 <div className="h-1.5 bg-[#181b22]/80 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#00daf3] w-[93.4%]"></div>
+                  <div className="h-full bg-[#00daf3] transition-all duration-500" style={{ width: `${gaitProfileCorrelation}%` }}></div>
                 </div>
               </div>
 
               <div className="space-y-1">
                 <div className="flex justify-between text-[11px] text-[#949ca8]">
-                  <span>Torso Tilt Asymmetry:</span>
-                  <span className="text-[#f59e0b] font-semibold">92.5%</span>
+                  <span>Postural Symmetry Alignment:</span>
+                  <span className="text-[#f59e0b] font-semibold font-mono">{postureAsymmetryScore}%</span>
                 </div>
                 <div className="h-1.5 bg-[#181b22]/80 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#f59e0b] w-[92.5%]"></div>
+                  <div className="h-full bg-[#f59e0b] transition-all duration-500" style={{ width: `${postureAsymmetryScore}%` }}></div>
                 </div>
               </div>
             </div>
 
-            <p className="text-xs text-[#949ca8] leading-relaxed pt-2">
-              The 8.4% left-leg favorability ratio in CCTV Frame #04928 matches physical therapy records on file for Marcus Vance.
-            </p>
+            {/* Suspect Clinical / Investigation Notes */}
+            {activeSuspect?.notes && (
+              <div className="p-3 rounded-lg bg-[#181b22]/70 border border-white/5 text-[11px] text-[#949ca8] leading-relaxed">
+                <span className="text-[#626a78] font-mono text-[9px] uppercase tracking-wider block mb-1">Investigative Notes:</span>
+                {activeSuspect.notes}
+              </div>
+            )}
+
+            {/* Resolved CCTV Evidence Description */}
+            {cctvEvidence?.description && (
+              <div className="pt-2 border-t border-white/5">
+                <span className="text-[#00daf3] font-mono text-[10px] uppercase tracking-wider block mb-1">
+                  Corroborating Telemetry ({cctvEvidence.tagNumber}):
+                </span>
+                <p className="text-xs text-[#949ca8] leading-relaxed">
+                  {cctvEvidence.description}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -189,3 +283,4 @@ export const GaitAnalysisScreen: React.FC = () => {
     </div>
   );
 };
+
