@@ -1,9 +1,11 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import { CaseProvider } from './context/CaseContext';
 import { TopHeader } from './components/layout/TopHeader';
 import { SidebarNav } from './components/layout/SidebarNav';
 import { CopilotHUD } from './components/layout/CopilotHUD';
 
+import { LoginScreen } from './components/screens/LoginScreen';
 import { CaseLogScreen } from './components/screens/CaseLogScreen';
 import { DashboardScreen } from './components/screens/DashboardScreen';
 import { TimelineScreen } from './components/screens/TimelineScreen';
@@ -13,53 +15,66 @@ import { CourtDossierScreen } from './components/screens/CourtDossierScreen';
 import { FieldCaptureScreen } from './components/screens/FieldCaptureScreen';
 import { KnowledgeGraphScreen } from './components/screens/KnowledgeGraphScreen';
 import { DebateArenaScreen } from './components/screens/DebateArenaScreen';
+import { ProtectedRoute } from './components/guards/ProtectedRoute';
+
+const MainLayout = () => (
+  <>
+    <TopHeader />
+
+    {/* Body with Left Navigation Drawer & Main Content Viewport */}
+    <div className="flex-1 flex flex-row min-w-0 relative z-10">
+      <SidebarNav />
+      
+      <main className="flex-1 flex flex-col min-w-0 relative">
+        <Outlet />
+      </main>
+    </div>
+
+    <CopilotHUD />
+  </>
+);
 
 export function App() {
   return (
-    <CaseProvider>
-      <BrowserRouter>
-        <div className="min-h-screen bg-[#0e0e0e] text-[#e2e4e9] flex flex-col font-sans relative overflow-hidden">
-          {/* Stitch Atmospheric Background Layer */}
-          <div className="fixed inset-0 z-0 pointer-events-none">
-            <div 
-              className="absolute inset-0 bg-cover bg-center w-full h-full opacity-60 mix-blend-screen"
-              style={{
-                backgroundImage: `url('https://lh3.googleusercontent.com/aida/AP1WRLvNh70lyc5oANTxovb14AjhH1vZpN6gfz2bLBgcaaiwl-_ODYqQhe-WcV08ECw3xHNh1zEz33SFwM79b_RLWRKj5ZmaOmM4yXz4VPCr4j7AwcJECELesm0zeNDXFfpGeBxb70oM6al_PbJJYO3fpOdKWLPdK6kkTuN4Vjbj6OVs1qS4PK4Jl_gKiCU5cSFdbPnOEtDR2wxAtsQmGThufSvRpNCcmZMWuEDkp7wqtdbJt5mVUUZ1u3swOhA')`
-              }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-br from-[#0b0c0e]/75 via-[#0e1015]/65 to-[#14171f]/75" />
-          </div>
+    <AuthProvider>
+      <CaseProvider>
+        <BrowserRouter>
+          <div className="min-h-screen bg-[#0e0e0e] text-[#e2e4e9] flex flex-col font-sans relative overflow-hidden">
+            {/* Stitch Atmospheric Background Layer */}
+            <div className="fixed inset-0 z-0 pointer-events-none">
+              <div 
+                className="absolute inset-0 bg-cover bg-center w-full h-full opacity-60 mix-blend-screen"
+                style={{
+                  backgroundImage: `url('https://lh3.googleusercontent.com/aida/AP1WRLvNh70lyc5oANTxovb14AjhH1vZpN6gfz2bLBgcaaiwl-_ODYqQhe-WcV08ECw3xHNh1zEz33SFwM79b_RLWRKj5ZmaOmM4yXz4VPCr4j7AwcJECELesm0zeNDXFfpGeBxb70oM6al_PbJJYO3fpOdKWLPdK6kkTuN4Vjbj6OVs1qS4PK4Jl_gKiCU5cSFdbPnOEtDR2wxAtsQmGThufSvRpNCcmZMWuEDkp7wqtdbJt5mVUUZ1u3swOhA')`
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-br from-[#0b0c0e]/75 via-[#0e1015]/65 to-[#14171f]/75" />
+            </div>
 
-          {/* Persistent Top Header */}
-          <div className="relative z-30">
-            <TopHeader />
-          </div>
+            <Routes>
+              {/* Public Routes */}
+              <Route path="/login" element={<LoginScreen />} />
 
-          {/* Body with Left Navigation Drawer & Main Content Viewport */}
-          <div className="flex-1 flex flex-row min-w-0 relative z-10">
-            <SidebarNav />
-            
-            <main className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
-              <Routes>
-                <Route path="/cases" element={<CaseLogScreen />} />
-                <Route path="/" element={<DashboardScreen />} />
-                <Route path="/timeline" element={<TimelineScreen />} />
-                <Route path="/gait-analysis" element={<GaitAnalysisScreen />} />
-                <Route path="/legal-audit" element={<LegalAuditScreen />} />
-                <Route path="/court-dossier" element={<CourtDossierScreen />} />
-                <Route path="/field-capture" element={<FieldCaptureScreen />} />
-                <Route path="/knowledge-graph" element={<KnowledgeGraphScreen />} />
-                <Route path="/debate-arena" element={<DebateArenaScreen />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </main>
+              {/* Protected Routes */}
+              <Route element={<ProtectedRoute />}>
+                <Route element={<MainLayout />}>
+                  <Route path="/cases" element={<CaseLogScreen />} />
+                  <Route path="/" element={<DashboardScreen />} />
+                  <Route path="/timeline" element={<TimelineScreen />} />
+                  <Route path="/gait-analysis" element={<GaitAnalysisScreen />} />
+                  <Route path="/legal-audit" element={<LegalAuditScreen />} />
+                  <Route path="/court-dossier" element={<CourtDossierScreen />} />
+                  <Route path="/field-capture" element={<FieldCaptureScreen />} />
+                  <Route path="/knowledge-graph" element={<KnowledgeGraphScreen />} />
+                  <Route path="/debate-arena" element={<DebateArenaScreen />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Route>
+              </Route>
+            </Routes>
           </div>
-
-          {/* Floating / Sliding AI Copilot HUD Drawer */}
-          <CopilotHUD />
-        </div>
-      </BrowserRouter>
-    </CaseProvider>
+        </BrowserRouter>
+      </CaseProvider>
+    </AuthProvider>
   );
 }
 
