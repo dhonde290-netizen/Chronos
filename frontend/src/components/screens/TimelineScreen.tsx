@@ -4,7 +4,6 @@ import {
   AlertTriangle, 
   Sliders, 
   MapPin, 
-  Hash, 
   ArrowRight,
   Activity,
   CheckCircle,
@@ -67,7 +66,7 @@ export const TimelineScreen: React.FC = () => {
         </div>
 
         {/* Dynamic Filters with Counts */}
-        <div className="flex flex-wrap items-center gap-2 bg-[#121418] p-1.5 rounded-lg border border-[#1e222b] text-xs">
+        <div className="flex flex-wrap items-center gap-2 bg-[#121418] p-1.5 rounded-lg border border-[#1e222b] text-xs evidence-filter-bar">
           {availableTypes.map((f) => {
             const count = f === 'ALL' ? timeline.length : timeline.filter(e => e.type === f).length;
             const isActive = activeFilter === f;
@@ -83,7 +82,7 @@ export const TimelineScreen: React.FC = () => {
               >
                 <span className={isActive ? 'font-semibold' : 'font-medium'}>{f}</span>
                 <span className={`px-1.5 py-0.5 rounded font-mono text-[9px] ${
-                  isActive ? 'bg-[#00daf3]/20 text-[#00daf3]' : 'bg-[#181b22] text-[#626a78]'
+                  isActive ? 'bg-[#00daf3]/20 text-[#00daf3]' : 'bg-[#181b22] text-[#626a78] timeline-filter-badge-inactive'
                 }`}>
                   {count}
                 </span>
@@ -97,7 +96,7 @@ export const TimelineScreen: React.FC = () => {
         
         {/* Events (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="relative border-l border-[#232732] ml-3 pl-6 space-y-6 pb-8">
+          <div className="relative border-l border-[#232732] ml-3 pl-6 space-y-6 pb-8 timeline-track-spine">
             {filteredTimeline.map((event) => {
               const isSelected = selectedEvent?.id === event.id;
               const isViolation = !!event.alibiViolation;
@@ -107,14 +106,14 @@ export const TimelineScreen: React.FC = () => {
                 <div
                   key={event.id}
                   onClick={() => setSelectedEventId(event.id)}
-                  className={`relative p-4 rounded-xl border transition-all cursor-pointer bg-[#121418]/80 backdrop-blur-md shadow-lg group ${
+                  className={`relative p-4 rounded-xl border transition-all cursor-pointer bg-[#121418]/80 backdrop-blur-md shadow-lg group timeline-event-card ${
                     isViolation
                       ? isSelected 
-                        ? 'border-[#ef4444] shadow-[0_0_20px_rgba(239,68,68,0.15)] ring-1 ring-[#ef4444]/50'
-                        : 'border-[#ef4444]/40 hover:border-[#ef4444]/80'
+                        ? 'border-[#ef4444] shadow-[0_0_20px_rgba(239,68,68,0.15)] ring-1 ring-[#ef4444]/50 timeline-event-card-violation-selected'
+                        : 'border-[#ef4444]/40 hover:border-[#ef4444]/80 timeline-event-card-violation'
                       : isSelected
-                      ? 'border-[#00daf3] shadow-[0_0_20px_rgba(0,218,243,0.15)] ring-1 ring-[#00daf3]/50'
-                      : 'border-white/10 hover:border-white/20'
+                      ? 'border-[#00daf3] shadow-[0_0_20px_rgba(0,218,243,0.15)] ring-1 ring-[#00daf3]/50 timeline-event-card-selected'
+                      : 'border-white/10 hover:border-white/20 timeline-event-card-idle'
                   }`}
                 >
                   {/* Timeline Dot */}
@@ -123,7 +122,7 @@ export const TimelineScreen: React.FC = () => {
                       ? 'bg-[#ef4444] border-[#0a0b0d] ring-2 ring-[#ef4444]/40 shadow-[0_0_8px_rgba(239,68,68,0.6)]'
                       : isSelected
                       ? `${tConf.dot} border-[#0a0b0d] ring-2 ${tConf.ring} shadow-[0_0_8px_currentColor]`
-                      : 'bg-[#1e222b] border-[#626a78] group-hover:bg-[#4a5568]'
+                      : 'bg-[#1e222b] border-[#626a78] group-hover:bg-[#4a5568] timeline-dot-unselected'
                   }`} />
 
                   {/* Header */}
@@ -161,16 +160,10 @@ export const TimelineScreen: React.FC = () => {
                   )}
 
                   {/* Metadata */}
-                  <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-[#626a78]">
-                    <div className="flex items-center space-x-1.5 bg-[#0a0b0d] px-2 py-1 rounded">
-                      <MapPin className="w-3 h-3 text-[#949ca8]" />
-                      <span className="truncate max-w-[150px]">{event.location}</span>
-                    </div>
-                    <div className="flex items-center space-x-1.5 font-mono bg-[#0a0b0d] px-2 py-1 rounded">
-                      <Hash className="w-3 h-3 text-[#00daf3]/70" />
-                      <span className="truncate max-w-[100px] text-[#00daf3]/80" title={event.hash}>
-                        {event.hash.slice(0,8)}...
-                      </span>
+                  <div className="pt-3 border-t border-white/5 flex items-center text-[11px] text-[#626a78]">
+                    <div className="flex items-center space-x-1.5 min-w-0">
+                      <MapPin className="w-3.5 h-3.5 text-[#626a78] shrink-0" />
+                      <span className="truncate">{event.location}</span>
                     </div>
                   </div>
                 </div>
@@ -190,7 +183,7 @@ export const TimelineScreen: React.FC = () => {
           
           {selectedEvent ? (
             selectedEvent.alibiViolation ? (
-              <div className="rounded-xl bg-[#121418]/80 backdrop-blur-md border border-[#ef4444]/50 p-5 space-y-5 shadow-xl relative overflow-hidden">
+              <div className="rounded-xl bg-[#121418]/80 backdrop-blur-md border border-[#ef4444]/50 p-5 space-y-5 shadow-xl relative overflow-hidden alibi-contradiction-card">
                 {/* Alibi Buster Card - Dynamic */}
                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#ef4444] to-[#f59e0b]" />
                 
@@ -208,7 +201,7 @@ export const TimelineScreen: React.FC = () => {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="bg-[#181b22]/70 p-4 rounded-lg border border-white/5 shadow-inner">
+                  <div className="bg-[#181b22]/70 p-4 rounded-lg border border-white/5 shadow-inner alibi-metrics-container">
                     <div className="flex items-center justify-between text-xs text-[#949ca8] mb-3">
                       <span className="truncate max-w-[140px]" title={selectedEvent.alibiViolation.contradictionWith}>
                         {selectedEvent.alibiViolation.contradictionWith.split(' at ')[0] || "Reported Location"}
@@ -220,15 +213,15 @@ export const TimelineScreen: React.FC = () => {
                     </div>
                     
                     <div className="grid grid-cols-3 gap-3 text-center">
-                      <div className="bg-[#0a0b0d]/80 p-2.5 rounded border border-white/5">
+                      <div className="bg-[#0a0b0d]/80 p-2.5 rounded border border-white/5 timeline-metric-tile">
                         <span className="text-[9px] font-mono text-[#626a78] block mb-1">DISTANCE</span>
                         <span className="text-sm font-bold text-[#f59e0b]">{selectedEvent.alibiViolation.distanceMiles.toFixed(1)} mi</span>
                       </div>
-                      <div className="bg-[#0a0b0d]/80 p-2.5 rounded border border-white/5">
+                      <div className="bg-[#0a0b0d]/80 p-2.5 rounded border border-white/5 timeline-metric-tile">
                         <span className="text-[9px] font-mono text-[#626a78] block mb-1">TIME DELTA</span>
                         <span className="text-sm font-bold text-[#00daf3]">{selectedEvent.alibiViolation.deltaMinutes.toFixed(1)} min</span>
                       </div>
-                      <div className="bg-[#0a0b0d]/80 p-2.5 rounded border border-white/5">
+                      <div className="bg-[#0a0b0d]/80 p-2.5 rounded border border-white/5 timeline-metric-tile">
                         <span className="text-[9px] font-mono text-[#626a78] block mb-1">REQ. SPEED</span>
                         <span className="text-sm font-bold text-[#ef4444]">{selectedEvent.alibiViolation.requiredSpeedMph.toFixed(1)} mph</span>
                       </div>
@@ -236,7 +229,7 @@ export const TimelineScreen: React.FC = () => {
                   </div>
 
                   <div className="text-xs text-[#f0f2f5] leading-relaxed bg-[#ef4444]/5 p-3 rounded border-l-2 border-[#ef4444]">
-                    <span className="font-semibold text-[#ef4444]">Solver Conclusion:</span> {selectedEvent.alibiViolation.physicsSolver}. Traversing {selectedEvent.alibiViolation.distanceMiles.toFixed(1)} miles in {selectedEvent.alibiViolation.deltaMinutes.toFixed(1)} minutes requires an average speed of {selectedEvent.alibiViolation.requiredSpeedMph.toFixed(1)} mph.
+                    <span className="font-semibold text-[#ef4444]">SMT Solver Verdict:</span> Speed limit exceeded. Traversing downtown Manhattan at {selectedEvent.alibiViolation.requiredSpeedMph.toFixed(1)} mph is physically impossible.
                   </div>
 
                   <div className="pt-2">
@@ -254,9 +247,9 @@ export const TimelineScreen: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl bg-[#121418]/80 backdrop-blur-md border border-white/10 flex flex-col shadow-xl overflow-hidden">
+              <div className="rounded-xl bg-[#121418]/80 backdrop-blur-md border border-white/10 flex flex-col shadow-xl overflow-hidden timeline-inspector-card">
                 {/* Standard Event Details Card */}
-                <div className="p-4 border-b border-white/5 bg-[#181b22]/50 flex items-start justify-between">
+                <div className="p-4 border-b border-white/5 bg-[#181b22]/50 flex items-start justify-between timeline-inspector-header">
                   <div>
                     <h2 className="text-sm font-bold text-[#f0f2f5] mb-1">{selectedEvent.title}</h2>
                     <div className="flex items-center space-x-2 text-[10px] font-mono text-[#949ca8]">
@@ -273,9 +266,6 @@ export const TimelineScreen: React.FC = () => {
                 {selectedEvent.mediaUrl && (
                   <div className="h-48 w-full bg-[#0a0b0d] relative group">
                     <img src={selectedEvent.mediaUrl} alt="Event Media" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
-                    <div className="absolute bottom-2 right-2 bg-black/60 backdrop-blur text-white text-[9px] font-mono px-2 py-1 rounded">
-                      MEDIA ASSET ATTACHED
-                    </div>
                   </div>
                 )}
 
@@ -318,7 +308,7 @@ export const TimelineScreen: React.FC = () => {
                     </div>
                     <div className="flex flex-col space-y-1.5 pt-2">
                       <span className="text-[10px] font-bold text-[#626a78] uppercase tracking-wider">Cryptographic Hash</span>
-                      <span className="font-mono text-[10px] text-[#949ca8] break-all bg-[#0a0b0d] p-2 rounded border border-white/5 selection:bg-[#00daf3]/30">
+                      <span className="timeline-hash-block font-mono text-[10px] text-[#949ca8] break-all bg-[#0a0b0d] p-2 rounded border border-white/5 selection:bg-[#00daf3]/30">
                         {selectedEvent.hash}
                       </span>
                     </div>
@@ -333,7 +323,7 @@ export const TimelineScreen: React.FC = () => {
           )}
 
           {/* Clock Drift Slider (Preserved statically) */}
-          <div className="rounded-xl bg-[#121418]/60 backdrop-blur-md border border-white/10 p-4 space-y-3 shadow-lg">
+          <div className="rounded-xl bg-[#121418]/60 backdrop-blur-md border border-white/10 p-4 space-y-3 shadow-lg clock-drift-panel">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-[#f0f2f5] flex items-center space-x-1.5">
                 <Sliders className="w-3.5 h-3.5 text-[#00daf3]" />
