@@ -18,20 +18,20 @@ import { DebateArenaScreen } from './components/screens/DebateArenaScreen';
 import { ProtectedRoute } from './components/guards/ProtectedRoute';
 
 const MainLayout = () => (
-  <>
+  <div className="flex-1 flex flex-col min-h-0 h-full overflow-hidden">
     <TopHeader />
 
     {/* Body with Left Navigation Drawer & Main Content Viewport */}
-    <div className="flex-1 flex flex-row min-w-0 relative z-10">
+    <div className="flex-1 flex flex-row min-w-0 min-h-0 relative z-10 overflow-hidden">
       <SidebarNav />
       
-      <main className="flex-1 flex flex-col min-w-0 relative">
+      <main className="flex-1 flex flex-col min-w-0 min-h-0 relative overflow-y-auto overflow-x-hidden">
         <Outlet />
       </main>
     </div>
 
     <CopilotHUD />
-  </>
+  </div>
 );
 
 export function App() {
@@ -39,7 +39,7 @@ export function App() {
     <AuthProvider>
       <CaseProvider>
         <BrowserRouter>
-          <div className="min-h-screen bg-[#0e0e0e] text-[#e2e4e9] flex flex-col font-sans relative overflow-hidden">
+          <div className="h-screen bg-[#0e0e0e] text-[#e2e4e9] flex flex-col font-sans relative overflow-hidden">
             {/* Stitch Atmospheric Background Layer */}
             <div className="fixed inset-0 z-0 pointer-events-none">
               <div 
