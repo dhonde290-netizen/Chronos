@@ -107,4 +107,331 @@
   border: 1px solid rgba(0, 218, 243, 0.2);
 }
 
+/* ==========================================================================
+   CHRONOS THEME TOKENS (DARK & LIGHT)
+   ========================================================================== */
+
+:root,
+html.dark {
+  color-scheme: dark;
+  --theme-bg-app: #0e0e0e;
+  --theme-bg-surface: #0b0c0e;
+  --theme-bg-card: #121418;
+  --theme-bg-elevated: #181b22;
+  --theme-bg-panel: #0e1015;
+  --theme-bg-terminal: #0a0b0d;
+
+  --theme-text-primary: #f0f2f5;
+  --theme-text-secondary: #e2e4e9;
+  --theme-text-muted: #949ca8;
+  --theme-text-dim: #626a78;
+
+  --theme-border-subtle: rgba(255, 255, 255, 0.05);
+  --theme-border-strong: rgba(255, 255, 255, 0.1);
+  --theme-border-grid: #232732;
+
+  --theme-cyan: #00daf3;
+  --theme-cyan-dim: rgba(0, 218, 243, 0.12);
+  --theme-cyan-border: rgba(0, 218, 243, 0.3);
+
+  --theme-emerald: #10b981;
+  --theme-emerald-dim: rgba(16, 185, 129, 0.12);
+
+  --theme-amber: #f59e0b;
+  --theme-amber-dim: rgba(245, 158, 11, 0.12);
+
+  --theme-red: #ef4444;
+  --theme-red-dim: rgba(239, 68, 68, 0.12);
+
+  --theme-violet: #8b5cf6;
+  --theme-violet-dim: rgba(139, 92, 246, 0.12);
+
+  --theme-scrollbar-track: #0b0c0e;
+  --theme-scrollbar-thumb: #232732;
+  --theme-scrollbar-hover: #00daf3;
+}
+
+html.light {
+  color-scheme: light;
+  /* Cool off-white / very light slate application background */
+  --theme-bg-app: #f4f6f9;
+  --theme-bg-surface: #f8fafc;
+  --theme-bg-card: #ffffff;
+  --theme-bg-elevated: #f1f5f9;
+  --theme-bg-panel: #f8fafc;
+  /* Darker navy/charcoal for authentic forensic displays */
+  --theme-bg-terminal: #0f172a;
+
+  /* Slate & navy text hierarchy */
+  --theme-text-primary: #0f172a;
+  --theme-text-secondary: #1e293b;
+  --theme-text-muted: #475569;
+  --theme-text-dim: #64748b;
+
+  /* Subtle structural borders */
+  --theme-border-subtle: rgba(15, 23, 42, 0.08);
+  --theme-border-strong: rgba(15, 23, 42, 0.14);
+  --theme-border-grid: #e2e8f0;
+
+  /* Primary brand cyan with WCAG AA readability on light surfaces */
+  --theme-cyan: #0891b2;
+  --theme-cyan-dim: rgba(8, 145, 178, 0.08);
+  --theme-cyan-border: rgba(8, 145, 178, 0.28);
+
+  /* Semantic status colors */
+  --theme-emerald: #059669;
+  --theme-emerald-dim: rgba(5, 150, 105, 0.08);
+
+  --theme-amber: #d97706;
+  --theme-amber-dim: rgba(217, 119, 6, 0.08);
+
+  --theme-red: #dc2626;
+  --theme-red-dim: rgba(220, 38, 38, 0.08);
+
+  --theme-violet: #7c3aed;
+  --theme-violet-dim: rgba(124, 58, 237, 0.08);
+
+  --theme-scrollbar-track: #f1f5f9;
+  --theme-scrollbar-thumb: #cbd5e1;
+  --theme-scrollbar-hover: #0891b2;
+}
+
+/* ==========================================================================
+   LIGHT MODE SURFACE & COMPONENT ADAPTATIONS
+   ========================================================================== */
+
+html.light body {
+  background-color: var(--theme-bg-app);
+  color: var(--theme-text-secondary);
+}
+
+/* Atmospheric Layer in Light Mode */
+html.light .stitch-atmospheric-bg {
+  opacity: 0.08 !important;
+  mix-blend-mode: multiply !important;
+}
+
+html.light .stitch-atmospheric-gradient {
+  background: linear-gradient(to bottom right, rgba(241, 245, 249, 0.94), rgba(248, 250, 252, 0.90), rgba(226, 232, 240, 0.95)) !important;
+}
+
+/* App & Screen Viewport Backgrounds */
+html.light .bg-\[\#0e0e0e\] {
+  background-color: var(--theme-bg-app) !important;
+}
+
+/* Header, Sidebar & Drawer Surfaces */
+html.light .bg-\[\#0b0c0e\] {
+  background-color: var(--theme-bg-surface) !important;
+}
+
+html.light .bg-\[\#0b0c0e\]\/80,
+html.light .bg-\[\#0b0c0e\]\/60,
+html.light .bg-\[\#0b0c0e\]\/50 {
+  background-color: rgba(248, 250, 252, 0.92) !important;
+}
+
+html.light .bg-\[\#0b0c0e\]\/95 {
+  background-color: rgba(255, 255, 255, 0.97) !important;
+}
+
+/* Card & Modal Container Surfaces */
+html.light .bg-\[\#121418\] {
+  background-color: var(--theme-bg-card) !important;
+}
+
+html.light .bg-\[\#121418\]\/90,
+html.light .bg-\[\#121418\]\/80,
+html.light .bg-\[\#121418\]\/65,
+html.light .bg-\[\#121418\]\/60,
+html.light .bg-\[\#121418\]\/50,
+html.light .bg-\[\#121418\]\/40 {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+}
+
+html.light .bg-\[\#121418\]\/30 {
+  background-color: rgba(241, 245, 249, 0.8) !important;
+}
+
+/* Panels, Drawers, Footers */
+html.light .bg-\[\#0e1015\],
+html.light .bg-\[\#0e1015\]\/95,
+html.light .bg-\[\#0e1015\]\/80,
+html.light .bg-\[\#0e1015\]\/65,
+html.light .bg-\[\#0e1015\]\/50 {
+  background-color: var(--theme-bg-panel) !important;
+}
+
+html.light .bg-\[\#181b22\],
+html.light .bg-\[\#181b22\]\/80,
+html.light .bg-\[\#1a1d24\],
+html.light .bg-\[\#1b1e26\],
+html.light .bg-\[\#14171f\],
+html.light .bg-\[\#1a1e28\] {
+  background-color: var(--theme-bg-elevated) !important;
+}
+
+/* Technical forensic monitors & raw hash chips remain deep dark/navy for technical clarity */
+html.light .bg-\[\#0a0b0d\],
+html.light .bg-\[\#0D0D0D\] {
+  background-color: var(--theme-bg-terminal) !important;
+  color: #38bdf8 !important;
+}
+
+/* Text Hierarchy */
+html.light h1,
+html.light h2,
+html.light h3,
+html.light h4,
+html.light h5,
+html.light h6 {
+  color: var(--theme-text-primary) !important;
+}
+
+html.light .text-\[\#f0f2f5\],
+html.light .text-white {
+  color: var(--theme-text-primary) !important;
+}
+
+html.light .text-\[\#e2e4e9\] {
+  color: var(--theme-text-secondary) !important;
+}
+
+html.light .text-\[\#949ca8\] {
+  color: var(--theme-text-muted) !important;
+}
+
+html.light .text-\[\#626a78\] {
+  color: var(--theme-text-dim) !important;
+}
+
+html.light .text-\[\#3b4252\] {
+  color: #cbd5e1 !important;
+}
+
+/* Subtle Borders & Dividers */
+html.light .border-white\/5,
+html.light .border-white\/10 {
+  border-color: var(--theme-border-subtle) !important;
+}
+
+html.light .border-white\/20 {
+  border-color: var(--theme-border-strong) !important;
+}
+
+html.light .border-\[\#232732\],
+html.light .border-\[\#1e222b\],
+html.light .border-\[\#1b1e26\] {
+  border-color: var(--theme-border-grid) !important;
+}
+
+/* Light Mode Primary Cyan Contrast */
+html.light .text-\[\#00daf3\] {
+  color: var(--theme-cyan) !important;
+}
+
+html.light .border-\[\#00daf3\]\/60,
+html.light .border-\[\#00daf3\]\/50,
+html.light .border-\[\#00daf3\]\/40,
+html.light .border-\[\#00daf3\]\/30,
+html.light .border-\[\#00daf3\]\/20 {
+  border-color: var(--theme-cyan-border) !important;
+}
+
+html.light .bg-\[\#00daf3\]\/10,
+html.light .bg-\[\#00daf3\]\/15,
+html.light .bg-\[\#00daf3\]\/20 {
+  background-color: var(--theme-cyan-dim) !important;
+}
+
+/* Active navigation item styling in light mode */
+html.light aside a.bg-gradient-to-r.from-\[\#00daf3\]\/15 {
+  background: linear-gradient(to right, rgba(8, 145, 178, 0.12), transparent) !important;
+  color: var(--theme-cyan) !important;
+  box-shadow: inset 2px 0 0 var(--theme-cyan) !important;
+}
+
+html.light .shadow-\[inset_2px_0_0_\#00daf3\] {
+  box-shadow: inset 2px 0 0 var(--theme-cyan) !important;
+}
+
+html.light aside a:not(.font-semibold):hover {
+  background-color: var(--theme-bg-elevated) !important;
+  color: var(--theme-text-primary) !important;
+}
+
+/* Form inputs & interactive controls */
+html.light input,
+html.light select,
+html.light textarea {
+  color: var(--theme-text-primary) !important;
+  background-color: #ffffff;
+}
+
+html.light input::placeholder {
+  color: #94a3b8 !important;
+}
+
+html.light select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+/* Restrained shadows */
+html.light .shadow-\[4px_0_24px_rgba\(0\,0\,0\,0\.2\)\] {
+  box-shadow: 4px 0 20px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light .shadow-\[0_4px_30px_rgba\(0\,0\,0\,0\.3\)\] {
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light .shadow-2xl,
+html.light .shadow-xl,
+html.light .shadow-lg {
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light .shadow-\[-10px_0_40px_rgba\(0\,0\,0\,0\.5\)\] {
+  box-shadow: -10px 0 30px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Glass panel adjustments in light mode */
+html.light .glass-panel {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: var(--theme-border-subtle) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light .glass-panel-cyan {
+  background: rgba(240, 253, 250, 0.92) !important;
+  border-color: var(--theme-cyan-border) !important;
+}
+
+/* Scrollbars in light mode */
+html.light ::-webkit-scrollbar-track {
+  background: var(--theme-scrollbar-track);
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: var(--theme-scrollbar-thumb);
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-scrollbar-hover);
+}
+
+/* Knowledge Graph SVGs in Light Mode */
+html.light svg line[stroke="#232732"] {
+  stroke: #cbd5e1 !important;
+}
+html.light svg text[fill="#3a404d"] {
+  fill: #64748b !important;
+}
+html.light svg circle[fill="#14171f"] {
+  fill: #ffffff !important;
+}
+html.light svg text[fill="#c8cad0"] {
+  fill: #0f172a !important;
+}
+
+
 

@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useCase } from '../../context/CaseContext';
 import { useAuth } from '../../context/AuthContext';
-import { Terminal, Shield, Search, ChevronDown, FolderLock, Check, LogOut, User } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
+import { Terminal, Shield, Search, ChevronDown, FolderLock, Check, LogOut, User, Sun, Moon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export const TopHeader: React.FC = () => {
+  const { theme, toggleTheme } = useTheme();
   const { cases, activeCaseId, metadata, switchCase, copilotOpen, setCopilotOpen, isMerkleVerified, sendCopilotQuery } = useCase();
   const { user, logout } = useAuth();
   const [timeStr, setTimeStr] = useState<string>('');
@@ -127,6 +129,31 @@ export const TopHeader: React.FC = () => {
           <span className="text-[#3b4252]">|</span>
           <span className="text-[#f0f2f5]">{timeStr}</span>
         </div>
+
+        {/* Global Theme Toggle */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium transition-all ${
+            theme === 'dark'
+              ? 'bg-[#121418]/60 text-[#949ca8] hover:text-[#f0f2f5] border border-white/5 hover:border-white/10'
+              : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 shadow-sm'
+          }`}
+        >
+          {theme === 'dark' ? (
+            <>
+              <Moon className="w-3.5 h-3.5 text-[#00daf3]" />
+              <span className="hidden sm:inline">Dark</span>
+            </>
+          ) : (
+            <>
+              <Sun className="w-3.5 h-3.5 text-amber-500" />
+              <span className="hidden sm:inline">Light</span>
+            </>
+          )}
+        </button>
 
         {/* AI Copilot Button */}
         <button
