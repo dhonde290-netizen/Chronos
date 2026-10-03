@@ -76,7 +76,7 @@ export const DashboardScreen: React.FC = () => {
           
           <button
             onClick={() => navigate('/court-dossier')}
-            className="px-4 py-2.5 rounded-xl bg-[#121418]/80 hover:bg-[#1a1d24] border border-white/10 text-[#e2e4e9] font-semibold text-xs flex items-center space-x-2 transition-all hover:border-[#00daf3]/30 hover:text-[#00daf3]"
+            className="court-dossier-btn px-4 py-2.5 rounded-xl border text-xs font-semibold flex items-center space-x-2 transition-all"
           >
             <FileText className="w-4 h-4" />
             <span>Court Dossier</span>
@@ -108,8 +108,8 @@ export const DashboardScreen: React.FC = () => {
                   onClick={() => setSelectedSuspect(suspect)}
                   className={`group relative p-4 rounded-xl border transition-all duration-200 cursor-pointer overflow-hidden ${
                     isSelected 
-                      ? 'bg-gradient-to-br from-[#121418] to-[#0b0c0e] border-[#00daf3]/50 shadow-[0_0_20px_rgba(0,218,243,0.1)] scale-[1.02]' 
-                      : 'bg-[#121418]/40 border-white/5 hover:border-[#00daf3]/30 hover:bg-[#121418]/60'
+                      ? 'suspect-card-selected scale-[1.02]' 
+                      : 'suspect-card-idle'
                   }`}
                 >
                   {isSelected && (
@@ -152,14 +152,14 @@ export const DashboardScreen: React.FC = () => {
                   </div>
 
                   <div className={`mt-4 pt-3 grid grid-cols-2 gap-2 text-xs font-mono transition-colors ${isSelected ? 'border-t border-[#00daf3]/20' : 'border-t border-white/5'}`}>
-                    <div className="bg-[#0b0c0e]/50 p-2 rounded-lg flex flex-col space-y-1">
+                    <div className="forensic-sub-card p-2 rounded-lg border flex flex-col space-y-1">
                       <span className="text-[#626a78] text-[9px] tracking-wider">GAIT MATCH</span>
                       <div className="flex items-center space-x-1.5">
                         <Activity className="w-3 h-3 text-[#00daf3]" />
                         <span className="text-[#00daf3] font-bold">{suspect.gaitMatchConfidence}%</span>
                       </div>
                     </div>
-                    <div className="bg-[#0b0c0e]/50 p-2 rounded-lg flex flex-col space-y-1">
+                    <div className="forensic-sub-card p-2 rounded-lg border flex flex-col space-y-1">
                       <span className="text-[#626a78] text-[9px] tracking-wider">ALIBI STATUS</span>
                       <div className="flex items-center space-x-1.5">
                         <ShieldAlert className="w-3 h-3 text-[#ef4444]" />
@@ -173,7 +173,7 @@ export const DashboardScreen: React.FC = () => {
           </div>
 
           {/* Quick Graph Link */}
-          <div className="p-5 rounded-xl border border-white/5 bg-gradient-to-br from-[#121418] to-[#0b0c0e] shadow-lg relative overflow-hidden group">
+          <div className="crime-scene-graph-card p-5 rounded-xl border shadow-lg relative overflow-hidden group">
             <div className="absolute right-0 top-0 opacity-5 group-hover:opacity-10 transition-opacity">
               <Database className="w-32 h-32 -mt-4 -mr-4" />
             </div>
@@ -183,7 +183,7 @@ export const DashboardScreen: React.FC = () => {
             </p>
             <button
               onClick={() => navigate('/knowledge-graph')}
-              className="w-full py-2 rounded-lg bg-[#1a1d24] border border-white/10 text-[#00daf3] hover:bg-[#00daf3]/10 hover:border-[#00daf3]/30 text-xs font-semibold flex items-center justify-center space-x-2 transition-all relative z-10"
+              className="crime-scene-graph-btn w-full py-2 rounded-lg border text-xs font-semibold flex items-center justify-center space-x-2 transition-all relative z-10"
             >
               <span>Explore Neural Graph</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -203,7 +203,7 @@ export const DashboardScreen: React.FC = () => {
             </h2>
 
             {/* Premium Segmented Control with per-type counts */}
-            <div className="flex items-center p-1 bg-[#0b0c0e] rounded-lg border border-[#232732] shadow-inner text-[10px] font-mono tracking-wider font-bold overflow-x-auto hide-scrollbar">
+            <div className="evidence-filter-bar flex items-center p-1 rounded-lg border shadow-inner text-[10px] font-mono tracking-wider font-bold overflow-x-auto hide-scrollbar">
               {(['ALL', 'BALLISTICS', 'DIGITAL', 'BIOMETRIC'] as const).map((tab) => {
                 const count = tab === 'ALL' ? evidence.length : evidence.filter(e => e.type === tab).length;
                 return (
@@ -212,13 +212,13 @@ export const DashboardScreen: React.FC = () => {
                     onClick={() => setFilterType(tab)}
                     className={`px-3 py-1.5 rounded-md transition-all duration-200 shrink-0 flex items-center space-x-1.5 ${
                       filterType === tab
-                        ? 'bg-[#1a1d24] text-[#00daf3] shadow-md border border-white/5'
-                        : 'text-[#626a78] hover:text-[#949ca8] hover:bg-[#121418]'
+                        ? 'evidence-filter-tab-active shadow-md border'
+                        : 'evidence-filter-tab-inactive'
                     }`}
                   >
                     <span>{tab}</span>
                     <span className={`text-[8px] px-1 py-0.5 rounded font-bold ${
-                      filterType === tab ? 'bg-[#00daf3]/20 text-[#00daf3]' : 'bg-[#1a1d24] text-[#626a78]'
+                      filterType === tab ? 'bg-[#00daf3]/20 text-[#00daf3]' : 'evidence-filter-count-inactive'
                     }`}>{count}</span>
                   </button>
                 );
@@ -228,7 +228,7 @@ export const DashboardScreen: React.FC = () => {
 
           {/* Forensic Inspection Panel — Selected Evidence */}
           {selectedEvidence && (
-            <div className="rounded-2xl border border-[#00daf3]/30 bg-gradient-to-br from-[#00daf3]/5 to-[#121418]/80 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.25)] overflow-hidden">
+            <div className="forensic-inspection-panel rounded-2xl border backdrop-blur-xl overflow-hidden">
               {/* Panel header */}
               <div className="flex items-start justify-between px-5 pt-5 pb-4 border-b border-white/5">
                 <div>
@@ -302,15 +302,15 @@ export const DashboardScreen: React.FC = () => {
 
                 {/* Data grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                  <div className="bg-[#0b0c0e]/60 p-3 rounded-xl border border-white/5 flex flex-col space-y-1">
+                  <div className="forensic-sub-card p-3 rounded-xl border flex flex-col space-y-1">
                     <span className="text-[#626a78] text-[9px] font-mono tracking-widest uppercase">Location of Origin</span>
                     <span className="text-[#e2e4e9] font-semibold truncate">{selectedEvidence.location}</span>
                   </div>
-                  <div className="bg-[#0b0c0e]/60 p-3 rounded-xl border border-white/5 flex flex-col space-y-1">
+                  <div className="forensic-sub-card p-3 rounded-xl border flex flex-col space-y-1">
                     <span className="text-[#626a78] text-[9px] font-mono tracking-widest uppercase">Chain of Custody</span>
                     <span className="text-[#e2e4e9] font-semibold truncate">{selectedEvidence.collector}</span>
                   </div>
-                  <div className="bg-[#0b0c0e]/60 p-3 rounded-xl border border-white/5 flex flex-col space-y-1">
+                  <div className="forensic-sub-card p-3 rounded-xl border flex flex-col space-y-1">
                     <span className="text-[#626a78] text-[9px] font-mono tracking-widest uppercase">Forensic Match</span>
                     <span className={`font-bold text-sm leading-none mt-0.5 ${
                       (selectedEvidence.confidenceScore ?? 0) >= 95 ? 'text-[#10b981]' : 'text-[#00daf3]'
@@ -330,7 +330,7 @@ export const DashboardScreen: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-[#626a78] bg-[#0b0c0e]/50 px-2 py-1 rounded shrink-0">
+                    <span className="text-[10px] font-mono text-[#626a78] forensic-sub-card px-2 py-1 rounded shrink-0 border">
                       {selectedEvidence.dualSignatures.timestamp}
                     </span>
                   </div>

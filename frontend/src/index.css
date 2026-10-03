@@ -153,6 +153,17 @@ html.dark {
 
 html.light {
   color-scheme: light;
+  --color-surface: #f8fafc;
+  --color-surface-card: #ffffff;
+  --color-surface-hover: #f1f5f9;
+  --color-surface-container: #e2e8f0;
+  --color-border-subtle: rgba(15, 23, 42, 0.08);
+  --color-border-focus: #0891b2;
+
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #64748b;
+
   /* Cool off-white / very light slate application background */
   --theme-bg-app: #f4f6f9;
   --theme-bg-surface: #f8fafc;
@@ -194,6 +205,219 @@ html.light {
   --theme-scrollbar-track: #f1f5f9;
   --theme-scrollbar-thumb: #cbd5e1;
   --theme-scrollbar-hover: #0891b2;
+}
+
+/* ==========================================================================
+   FORENSIC & INVESTIGATION COMPONENT THEME CLASSES
+   ========================================================================== */
+
+/* Forensic Inspection Panel */
+.forensic-inspection-panel {
+  background: linear-gradient(135deg, rgba(0, 218, 243, 0.05) 0%, rgba(18, 20, 24, 0.8) 100%);
+  border-color: rgba(0, 218, 243, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+html.light .forensic-inspection-panel {
+  background: linear-gradient(135deg, rgba(8, 145, 178, 0.08) 0%, #ffffff 35%, #f8fafc 100%) !important;
+  border-color: rgba(8, 145, 178, 0.35) !important;
+  box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(8, 145, 178, 0.15) !important;
+}
+
+/* Forensic Sub-Cards (origin, chain of custody, stats) */
+.forensic-sub-card {
+  background-color: rgba(11, 12, 14, 0.6);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+html.light .forensic-sub-card {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Crime Scene Graph Card */
+.crime-scene-graph-card {
+  background: linear-gradient(to bottom right, #121418, #0b0c0e);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+html.light .crime-scene-graph-card {
+  background: #ffffff !important;
+  border-color: var(--theme-border-subtle) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+}
+
+.crime-scene-graph-btn {
+  background-color: #1a1d24;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #00daf3;
+}
+.crime-scene-graph-btn:hover {
+  background-color: rgba(0, 218, 243, 0.1);
+  border-color: rgba(0, 218, 243, 0.3);
+}
+html.light .crime-scene-graph-btn {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: var(--theme-cyan) !important;
+}
+html.light .crime-scene-graph-btn:hover {
+  background-color: var(--theme-cyan-dim) !important;
+  border-color: var(--theme-cyan-border) !important;
+}
+
+/* Suspect Cards */
+.suspect-card-selected {
+  background: linear-gradient(to bottom right, #121418, #0b0c0e);
+  border-color: rgba(0, 218, 243, 0.5);
+  box-shadow: 0 0 20px rgba(0, 218, 243, 0.1);
+}
+html.light .suspect-card-selected {
+  background: #ffffff !important;
+  border-color: rgba(8, 145, 178, 0.5) !important;
+  box-shadow: 0 4px 20px rgba(8, 145, 178, 0.12) !important;
+}
+
+.suspect-card-idle {
+  background-color: rgba(18, 20, 24, 0.4);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+.suspect-card-idle:hover {
+  background-color: rgba(18, 20, 24, 0.6);
+  border-color: rgba(0, 218, 243, 0.3);
+}
+html.light .suspect-card-idle {
+  background-color: #ffffff !important;
+  border-color: var(--theme-border-subtle) !important;
+}
+html.light .suspect-card-idle:hover {
+  background-color: #f8fafc !important;
+  border-color: var(--theme-cyan-border) !important;
+}
+
+/* Evidence Filter Bar */
+.evidence-filter-bar {
+  background-color: #0b0c0e;
+  border-color: #232732;
+}
+html.light .evidence-filter-bar {
+  background-color: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+}
+
+.evidence-filter-tab-active {
+  background-color: #1a1d24;
+  color: #00daf3;
+  border-color: rgba(255, 255, 255, 0.05);
+}
+html.light .evidence-filter-tab-active {
+  background-color: #ffffff !important;
+  color: var(--theme-cyan) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+}
+
+.evidence-filter-tab-inactive {
+  color: #626a78;
+}
+.evidence-filter-tab-inactive:hover {
+  color: #949ca8;
+  background-color: #121418;
+}
+html.light .evidence-filter-tab-inactive {
+  color: #64748b !important;
+}
+html.light .evidence-filter-tab-inactive:hover {
+  color: #0f172a !important;
+  background-color: #e2e8f0 !important;
+}
+
+.evidence-filter-count-inactive {
+  background-color: #1a1d24;
+  color: #626a78;
+}
+html.light .evidence-filter-count-inactive {
+  background-color: #e2e8f0 !important;
+  color: #64748b !important;
+}
+
+/* Court Dossier Button */
+.court-dossier-btn {
+  background-color: rgba(18, 20, 24, 0.8);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e2e4e9;
+}
+.court-dossier-btn:hover {
+  background-color: #1a1d24;
+  border-color: rgba(0, 218, 243, 0.3);
+  color: #00daf3;
+}
+html.light .court-dossier-btn {
+  background-color: #ffffff !important;
+  border-color: var(--theme-border-subtle) !important;
+  color: var(--theme-text-primary) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+}
+html.light .court-dossier-btn:hover {
+  background-color: #f8fafc !important;
+  border-color: var(--theme-cyan-border) !important;
+  color: var(--theme-cyan) !important;
+}
+
+/* Evidence Card Tokens */
+.evidence-card {
+  background-color: rgba(18, 20, 24, 0.6);
+}
+.evidence-card-idle {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.evidence-card-idle:hover {
+  background-color: rgba(24, 27, 34, 0.8);
+}
+.evidence-card-selected {
+  border-color: rgba(0, 218, 243, 0.6);
+  background-color: rgba(18, 20, 24, 0.8);
+  box-shadow: 0 0 25px rgba(0, 218, 243, 0.18);
+}
+
+html.light .evidence-card {
+  background-color: #ffffff !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+}
+html.light .evidence-card-idle {
+  border-color: var(--theme-border-subtle) !important;
+}
+html.light .evidence-card-idle:hover {
+  background-color: #f8fafc !important;
+  border-color: var(--theme-cyan-border) !important;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.07) !important;
+}
+html.light .evidence-card-selected {
+  border-color: var(--theme-cyan-border) !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 1px var(--theme-cyan-border), 0 8px 24px rgba(8, 145, 178, 0.12) !important;
+}
+
+.evidence-tag-chip {
+  background-color: #1a1d24;
+  border-color: rgba(255, 255, 255, 0.05);
+  color: #626a78;
+}
+html.light .evidence-tag-chip {
+  background-color: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  color: #64748b !important;
+}
+
+.evidence-track-bar {
+  background-color: #1e222b;
+}
+html.light .evidence-track-bar {
+  background-color: #e2e8f0 !important;
+}
+
+.evidence-divider {
+  border-color: #1e222b;
+}
+html.light .evidence-divider {
+  border-color: #e2e8f0 !important;
 }
 
 /* ==========================================================================
@@ -269,6 +493,69 @@ html.light .bg-\[\#1b1e26\],
 html.light .bg-\[\#14171f\],
 html.light .bg-\[\#1a1e28\] {
   background-color: var(--theme-bg-elevated) !important;
+}
+
+/* Elevated Sub-surfaces & cards */
+html.light .bg-\[\#161522\]\/80,
+html.light .bg-\[\#111915\]\/80,
+html.light .bg-\[\#14171f\]\/80 {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-\[\#181b22\]\/70,
+html.light .bg-\[\#181b22\]\/50 {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .bg-\[\#1e222b\] {
+  background-color: #f1f5f9 !important;
+}
+
+/* Interactive Hover States */
+html.light .hover\:bg-\[\#1e222b\]:hover,
+html.light .hover\:bg-\[\#1a1d24\]:hover,
+html.light .hover\:bg-\[\#181b22\]:hover,
+html.light .hover\:bg-\[\#181b22\]\/80:hover {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .hover\:bg-\[\#121418\]:hover,
+html.light .hover\:bg-\[\#121418\]\/60:hover,
+html.light .hover\:bg-\[\#121418\]\/80:hover {
+  background-color: #ffffff !important;
+}
+
+/* Global Dark Gradient Overrides for Light Mode */
+html.light .from-\[\#121418\],
+html.light .from-\[\#121418\]\/80,
+html.light .from-\[\#121418\]\/90,
+html.light .from-\[\#0b0c0e\],
+html.light .from-\[\#0e1015\],
+html.light .from-\[\#0e1015\]\/80 {
+  --tw-gradient-from: #ffffff !important;
+  --tw-gradient-to: rgba(255, 255, 255, 0) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+html.light .to-\[\#0b0c0e\],
+html.light .to-\[\#0b0c0e\]\/50,
+html.light .to-\[\#0b0c0e\]\/60,
+html.light .to-\[\#0b0c0e\]\/80,
+html.light .to-\[\#121418\],
+html.light .to-\[\#121418\]\/80,
+html.light .to-\[\#0e1015\],
+html.light .to-\[\#0e1015\]\/80 {
+  --tw-gradient-to: #f8fafc !important;
+}
+
+html.light .bg-gradient-to-br.from-\[\#121418\].to-\[\#0b0c0e\] {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+}
+
+html.light .bg-gradient-to-b.from-\[\#121418\]\/80.to-\[\#0e1015\]\/80 {
+  background: #ffffff !important;
+  border-color: var(--theme-border-subtle) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
 }
 
 /* Technical forensic monitors & raw hash chips remain deep dark/navy for technical clarity */
