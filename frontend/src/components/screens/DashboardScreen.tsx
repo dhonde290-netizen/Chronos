@@ -42,7 +42,7 @@ export const DashboardScreen: React.FC = () => {
     <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-4 md:p-6 lg:p-8 space-y-6 overflow-y-auto w-full">
       
       {/* Header Section */}
-      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 border-b border-white/5 pb-6">
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 border-b border-[var(--theme-border-subtle)] pb-6">
         <div>
           <div className="flex items-center space-x-3 text-[10px] font-mono text-[#00daf3] tracking-widest uppercase mb-2">
             <span className="flex items-center space-x-1.5 bg-[#00daf3]/10 px-2 py-0.5 rounded border border-[#00daf3]/20">
@@ -52,10 +52,10 @@ export const DashboardScreen: React.FC = () => {
             <span className="opacity-50">///</span>
             <span>{metadata.codeName}</span>
           </div>
-          <h1 className="text-3xl lg:text-4xl font-extrabold text-[#f0f2f5] tracking-tight mb-2 shadow-sm flex items-center space-x-3">
+          <h1 className="text-3xl lg:text-4xl font-extrabold text-[var(--theme-text-primary)] tracking-tight mb-2 shadow-sm flex items-center space-x-3">
             <span>Investigation Cockpit</span>
           </h1>
-          <p className="text-sm text-[#949ca8] max-w-2xl font-light">
+          <p className="text-sm text-[var(--theme-text-muted)] max-w-2xl font-light">
             Tactical overview of physical & digital evidentiary synthesis. All intelligence updates are synchronized with the Merkle ledger in real-time.
           </p>
         </div>
@@ -89,7 +89,7 @@ export const DashboardScreen: React.FC = () => {
         {/* Left Column: Suspect Roster (4 cols) */}
         <div className="xl:col-span-4 space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#f0f2f5] flex items-center space-x-2 uppercase tracking-wide">
+            <h2 className="text-sm font-bold text-[var(--theme-text-primary)] flex items-center space-x-2 uppercase tracking-wide">
               <Users className="w-4 h-4 text-[#00daf3]" />
               <span>Suspect Roster</span>
             </h2>
@@ -121,16 +121,16 @@ export const DashboardScreen: React.FC = () => {
                       <img
                         src={suspect.avatarUrl}
                         alt={suspect.name}
-                        className={`w-16 h-16 rounded-xl object-cover border-2 transition-all ${isSelected ? 'border-[#00daf3]/50 grayscale-0' : 'border-[#232732] grayscale group-hover:grayscale-[50%]'}`}
+                        className={`w-16 h-16 rounded-xl object-cover border-2 transition-all ${isSelected ? 'border-[#00daf3]/50 grayscale-0' : 'border-[var(--theme-border-grid)] grayscale group-hover:grayscale-[50%]'}`}
                       />
-                      <div className="absolute -bottom-1.5 -right-1.5 bg-[#0b0c0e] rounded-md p-0.5 border border-[#232732]">
+                      <div className="absolute -bottom-1.5 -right-1.5 bg-[var(--theme-bg-surface)] rounded-md p-0.5 border border-[var(--theme-border-grid)]">
                         <Crosshair className="w-3 h-3 text-[#ef4444]" />
                       </div>
                     </div>
                     
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
-                        <h3 className={`font-bold text-sm truncate ${isSelected ? 'text-[#00daf3]' : 'text-[#f0f2f5] group-hover:text-[#e2e4e9]'}`}>
+                        <h3 className={`font-bold text-sm truncate ${isSelected ? 'text-[#00daf3]' : 'text-[var(--theme-text-primary)] group-hover:text-[var(--theme-text-secondary)]'}`}>
                           {suspect.name}
                         </h3>
                         <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-bold tracking-wider ${
@@ -141,26 +141,26 @@ export const DashboardScreen: React.FC = () => {
                           {suspect.threatLevel}
                         </span>
                       </div>
-                      <div className="text-[11px] font-mono text-[#949ca8] flex items-center space-x-1.5 mb-1.5">
-                        <span className="text-[#626a78]">AKA</span>
-                        <span className="text-[#e2e4e9]">{suspect.alias}</span>
+                      <div className="text-[11px] font-mono text-[var(--theme-text-muted)] flex items-center space-x-1.5 mb-1.5">
+                        <span className="text-[var(--theme-text-dim)]">AKA</span>
+                        <span className="text-[var(--theme-text-secondary)]">{suspect.alias}</span>
                       </div>
-                      <div className="text-[10px] text-[#626a78] uppercase tracking-wide truncate">
+                      <div className="text-[10px] text-[var(--theme-text-dim)] uppercase tracking-wide truncate">
                         {suspect.role}
                       </div>
                     </div>
                   </div>
 
-                  <div className={`mt-4 pt-3 grid grid-cols-2 gap-2 text-xs font-mono transition-colors ${isSelected ? 'border-t border-[#00daf3]/20' : 'border-t border-white/5'}`}>
+                  <div className={`mt-4 pt-3 grid grid-cols-2 gap-2 text-xs font-mono transition-colors ${isSelected ? 'border-t border-[#00daf3]/20' : 'border-t border-[var(--theme-border-subtle)]'}`}>
                     <div className="forensic-sub-card p-2 rounded-lg border flex flex-col space-y-1">
-                      <span className="text-[#626a78] text-[9px] tracking-wider">GAIT MATCH</span>
+                      <span className="text-[var(--theme-text-dim)] text-[9px] tracking-wider">GAIT MATCH</span>
                       <div className="flex items-center space-x-1.5">
                         <Activity className="w-3 h-3 text-[#00daf3]" />
                         <span className="text-[#00daf3] font-bold">{suspect.gaitMatchConfidence}%</span>
                       </div>
                     </div>
                     <div className="forensic-sub-card p-2 rounded-lg border flex flex-col space-y-1">
-                      <span className="text-[#626a78] text-[9px] tracking-wider">ALIBI STATUS</span>
+                      <span className="text-[var(--theme-text-dim)] text-[9px] tracking-wider">ALIBI STATUS</span>
                       <div className="flex items-center space-x-1.5">
                         <ShieldAlert className="w-3 h-3 text-[#ef4444]" />
                         <span className="text-[#ef4444] font-bold truncate">{suspect.alibiStatus}</span>
@@ -177,8 +177,8 @@ export const DashboardScreen: React.FC = () => {
             <div className="absolute right-0 top-0 opacity-5 group-hover:opacity-10 transition-opacity">
               <Database className="w-32 h-32 -mt-4 -mr-4" />
             </div>
-            <h3 className="text-sm font-bold text-[#f0f2f5] mb-2 relative z-10 uppercase tracking-wide">Crime Scene Graph</h3>
-            <p className="text-xs text-[#949ca8] leading-relaxed mb-4 relative z-10">
+            <h3 className="text-sm font-bold text-[var(--theme-text-primary)] mb-2 relative z-10 uppercase tracking-wide">Crime Scene Graph</h3>
+            <p className="text-xs text-[var(--theme-text-muted)] leading-relaxed mb-4 relative z-10">
               Multi-hop linkages verified between Marcus Vance, recovered Sig Sauer 9mm, and vault keypad DNA.
             </p>
             <button
@@ -194,7 +194,7 @@ export const DashboardScreen: React.FC = () => {
         {/* Right Column: Evidence Gallery (8 cols) */}
         <div className="xl:col-span-8 flex flex-col space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h2 className="text-sm font-bold text-[#f0f2f5] flex items-center space-x-2 uppercase tracking-wide">
+            <h2 className="text-sm font-bold text-[var(--theme-text-primary)] flex items-center space-x-2 uppercase tracking-wide">
               <Layers className="w-4 h-4 text-[#00daf3]" />
               <span>Evidence Vault</span>
               <span className="text-[10px] font-mono text-[#00daf3] bg-[#00daf3]/10 px-2 py-0.5 rounded-md border border-[#00daf3]/20 normal-case tracking-wider ml-1">
@@ -230,7 +230,7 @@ export const DashboardScreen: React.FC = () => {
           {selectedEvidence && (
             <div className="forensic-inspection-panel rounded-2xl border backdrop-blur-xl overflow-hidden">
               {/* Panel header */}
-              <div className="flex items-start justify-between px-5 pt-5 pb-4 border-b border-white/5">
+              <div className="flex items-start justify-between px-5 pt-5 pb-4 border-b border-[var(--theme-border-subtle)]">
                 <div>
                   <div className="flex items-center space-x-2 mb-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#00daf3] animate-pulse" />
@@ -238,13 +238,13 @@ export const DashboardScreen: React.FC = () => {
                       Evidence Inspection — Active Selection
                     </span>
                   </div>
-                  <h3 className="text-xl font-extrabold text-[#f0f2f5] tracking-tight leading-tight">
+                  <h3 className="text-xl font-extrabold text-[var(--theme-text-primary)] tracking-tight leading-tight">
                     {selectedEvidence.title}
                   </h3>
                   <div className="flex items-center space-x-2 mt-1.5">
-                    <span className="text-[10px] font-mono text-[#626a78] tracking-wider">{selectedEvidence.tagNumber}</span>
-                    <span className="text-[#626a78]">//</span>
-                    <span className="text-[10px] font-mono text-[#949ca8]">{selectedEvidence.timestamp}</span>
+                    <span className="text-[10px] font-mono text-[var(--theme-text-dim)] tracking-wider">{selectedEvidence.tagNumber}</span>
+                    <span className="text-[var(--theme-text-dim)]">//</span>
+                    <span className="text-[10px] font-mono text-[var(--theme-text-muted)]">{selectedEvidence.timestamp}</span>
                   </div>
                 </div>
                 <div className="flex items-center space-x-2 shrink-0 ml-4">
@@ -253,7 +253,7 @@ export const DashboardScreen: React.FC = () => {
                   </div>
                   <button
                     onClick={() => setSelectedEvidence(null)}
-                    className="p-1.5 rounded-lg text-[#626a78] hover:text-[#f0f2f5] hover:bg-[#1a1d24] border border-transparent hover:border-white/10 transition-all"
+                    className="p-1.5 rounded-lg text-[var(--theme-text-dim)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-elevated)] border border-transparent hover:border-[var(--theme-border-strong)] transition-all"
                     title="Close Inspection Panel"
                   >
                     <X className="w-4 h-4" />
@@ -263,7 +263,7 @@ export const DashboardScreen: React.FC = () => {
 
               {/* CCTV / image viewport */}
               {selectedEvidence.imageSrc && (
-                <div className="relative h-48 w-full overflow-hidden border-b border-white/5 bg-[#0a0b0d] group">
+                <div className="relative h-48 w-full overflow-hidden border-b border-[var(--theme-border-subtle)] bg-[#0a0b0d] group">
                   <img
                     src={selectedEvidence.imageSrc}
                     alt={selectedEvidence.title}
@@ -290,28 +290,28 @@ export const DashboardScreen: React.FC = () => {
                     <AlertTriangle className="w-4 h-4 text-[#ef4444] shrink-0" />
                     <div>
                       <div className="text-xs font-bold text-[#ef4444] tracking-wide">SMT Solver: Alibi Contradiction Detected</div>
-                      <div className="text-[10px] text-[#949ca8] mt-0.5">This evidence directly contradicts the suspect's stated alibi. Z3 theorem prover result logged.</div>
+                      <div className="text-[10px] text-[var(--theme-text-muted)] mt-0.5">This evidence directly contradicts the suspect's stated alibi. Z3 theorem prover result logged.</div>
                     </div>
                   </div>
                 )}
 
                 {/* Description */}
-                <p className="text-sm text-[#949ca8] leading-relaxed">
+                <p className="text-sm text-[var(--theme-text-muted)] leading-relaxed">
                   {selectedEvidence.description}
                 </p>
 
                 {/* Data grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                   <div className="forensic-sub-card p-3 rounded-xl border flex flex-col space-y-1">
-                    <span className="text-[#626a78] text-[9px] font-mono tracking-widest uppercase">Location of Origin</span>
-                    <span className="text-[#e2e4e9] font-semibold truncate">{selectedEvidence.location}</span>
+                    <span className="text-[var(--theme-text-dim)] text-[9px] font-mono tracking-widest uppercase">Location of Origin</span>
+                    <span className="text-[var(--theme-text-primary)] font-semibold truncate">{selectedEvidence.location}</span>
                   </div>
                   <div className="forensic-sub-card p-3 rounded-xl border flex flex-col space-y-1">
-                    <span className="text-[#626a78] text-[9px] font-mono tracking-widest uppercase">Chain of Custody</span>
-                    <span className="text-[#e2e4e9] font-semibold truncate">{selectedEvidence.collector}</span>
+                    <span className="text-[var(--theme-text-dim)] text-[9px] font-mono tracking-widest uppercase">Chain of Custody</span>
+                    <span className="text-[var(--theme-text-primary)] font-semibold truncate">{selectedEvidence.collector}</span>
                   </div>
                   <div className="forensic-sub-card p-3 rounded-xl border flex flex-col space-y-1">
-                    <span className="text-[#626a78] text-[9px] font-mono tracking-widest uppercase">Forensic Match</span>
+                    <span className="text-[var(--theme-text-dim)] text-[9px] font-mono tracking-widest uppercase">Forensic Match</span>
                     <span className={`font-bold text-sm leading-none mt-0.5 ${
                       (selectedEvidence.confidenceScore ?? 0) >= 95 ? 'text-[#10b981]' : 'text-[#00daf3]'
                     }`}>{selectedEvidence.confidenceScore ?? 99.0}%</span>
@@ -325,12 +325,12 @@ export const DashboardScreen: React.FC = () => {
                       <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0" />
                       <div>
                         <div className="text-xs text-[#10b981] font-semibold tracking-wide">Cryptographic Dual-Custody Verified</div>
-                        <div className="text-[10px] text-[#949ca8] mt-0.5">
+                        <div className="text-[10px] text-[var(--theme-text-muted)] mt-0.5">
                           Signed by {selectedEvidence.dualSignatures.officer} & {selectedEvidence.dualSignatures.custodian}
                         </div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-[#626a78] forensic-sub-card px-2 py-1 rounded shrink-0 border">
+                    <span className="text-[10px] font-mono text-[var(--theme-text-dim)] forensic-sub-card px-2 py-1 rounded shrink-0 border">
                       {selectedEvidence.dualSignatures.timestamp}
                     </span>
                   </div>
@@ -352,10 +352,10 @@ export const DashboardScreen: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-16 rounded-2xl border border-white/5 bg-[#121418]/30 text-center">
-              <Layers className="w-8 h-8 text-[#2a2d35] mb-3" />
-              <div className="text-sm font-semibold text-[#626a78]">No evidence matches this filter</div>
-              <div className="text-xs text-[#3b4252] mt-1">Try selecting a different category above</div>
+            <div className="flex flex-col items-center justify-center py-16 rounded-2xl border border-[var(--theme-border-subtle)] bg-[var(--theme-bg-card)] text-center shadow-sm">
+              <Layers className="w-8 h-8 text-[var(--theme-text-dim)] opacity-40 mb-3" />
+              <div className="text-sm font-semibold text-[var(--theme-text-primary)]">No evidence matches this filter</div>
+              <div className="text-xs text-[var(--theme-text-muted)] mt-1">Try selecting a different category above</div>
             </div>
           )}
 

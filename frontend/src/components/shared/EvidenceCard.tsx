@@ -36,8 +36,8 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
         };
       default:
         return {
-          badge: 'text-[#949ca8] bg-[#1e222b] border-[#232732]',
-          bar: 'bg-[#949ca8]',
+          badge: 'text-[var(--theme-text-muted)] bg-[var(--theme-bg-elevated)] border-[var(--theme-border-grid)]',
+          bar: 'bg-[var(--theme-text-muted)]',
           glow: 'hover:border-[#00daf3]/30',
         };
     }
@@ -72,7 +72,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
       <div className="p-4">
         {/* Header: Tag + Category badge */}
         <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[11px] font-mono text-[#626a78] tracking-wider">
+          <span className="text-[11px] font-mono text-[var(--theme-text-dim)] tracking-wider">
             {item.tagNumber}
           </span>
           <div className="flex items-center space-x-1.5">
@@ -89,13 +89,13 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
 
         {/* Title */}
         <h3 className={`font-bold text-sm mb-1.5 leading-snug transition-colors ${
-          isSelected ? 'text-[#00daf3]' : 'text-[#f0f2f5] group-hover:text-[#e2e4e9]'
+          isSelected ? 'text-[#00daf3]' : 'text-[var(--theme-text-primary)] group-hover:text-[var(--theme-text-secondary)]'
         }`}>
           {item.title}
         </h3>
 
         {/* Description */}
-        <p className="text-xs text-[#949ca8] line-clamp-2 mb-3 leading-relaxed">
+        <p className="text-xs text-[var(--theme-text-muted)] line-clamp-2 mb-3 leading-relaxed">
           {item.description}
         </p>
 
@@ -103,7 +103,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
         {item.confidenceScore !== undefined && (
           <div className={item.imageSrc ? "mb-3" : ""}>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[9px] font-mono text-[#626a78] tracking-widest uppercase">Forensic Confidence</span>
+              <span className="text-[9px] font-mono text-[var(--theme-text-dim)] tracking-widest uppercase">Forensic Confidence</span>
               <span className={`text-[10px] font-mono font-bold ${
                 item.confidenceScore >= 95 ? 'text-[#10b981]' : item.confidenceScore >= 80 ? 'text-[#00daf3]' : 'text-[#f59e0b]'
               }`}>
@@ -121,7 +121,7 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
 
         {/* Image if available */}
         {item.imageSrc && (
-          <div className="h-28 w-full overflow-hidden rounded-lg border border-[#232732] bg-[#0a0b0d] relative">
+          <div className="h-28 w-full overflow-hidden rounded-lg border border-[var(--theme-border-grid)] bg-[#0a0b0d] relative">
             <img
               src={item.imageSrc}
               alt={item.title}
