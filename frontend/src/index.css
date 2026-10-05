@@ -208,6 +208,19 @@ html.light {
 }
 
 /* ==========================================================================
+   Global Theme-Switching Transition Suppression
+   Temporarily disable CSS transitions & animations while toggling themes
+   so the entire application switches atomically without color interpolation
+   ========================================================================== */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ==========================================================================
    FORENSIC & INVESTIGATION COMPONENT THEME CLASSES
    ========================================================================== */
 
@@ -1012,4 +1025,190 @@ html.light .case-modal-close-btn {
 html.light .case-modal-close-btn:hover {
   color: #0f172a !important;
   background-color: #f1f5f9 !important;
+}
+
+/* ==========================================================================
+   Searchable Case Selector Dropdown - Theme Parity
+   ========================================================================== */
+
+/* Trigger Button */
+.case-selector-btn {
+  background-color: rgba(18, 20, 24, 0.6);
+  border-color: rgba(255, 255, 255, 0.05);
+  color: #e2e4e9;
+}
+.case-selector-btn:hover {
+  background-color: #1a1d24;
+}
+
+html.light .case-selector-btn {
+  background-color: #ffffff !important;
+  border-color: var(--theme-border-subtle) !important;
+  color: var(--theme-text-primary) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+}
+html.light .case-selector-btn:hover {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .case-selector-codename {
+  color: var(--theme-text-muted) !important;
+}
+html.light .case-selector-btn:hover .case-selector-codename {
+  color: var(--theme-text-primary) !important;
+}
+
+/* Dropdown Panel */
+.case-dropdown-panel {
+  background-color: rgba(14, 16, 21, 0.95);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+html.light .case-dropdown-panel {
+  background-color: #ffffff !important;
+  border-color: var(--theme-border-subtle) !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Dropdown Search Input */
+.case-dropdown-search {
+  background-color: rgba(18, 20, 24, 0.8);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e2e4e9;
+}
+.case-dropdown-search:focus {
+  border-color: rgba(0, 218, 243, 0.5);
+  box-shadow: 0 0 0 1px rgba(0, 218, 243, 0.3);
+}
+.case-dropdown-search::placeholder {
+  color: #626a78;
+}
+
+html.light .case-dropdown-search {
+  background-color: #f8fafc !important;
+  border-color: var(--theme-border-subtle) !important;
+  color: #0f172a !important;
+}
+html.light .case-dropdown-search:focus {
+  border-color: var(--theme-cyan) !important;
+  box-shadow: 0 0 0 1px rgba(8, 145, 178, 0.25) !important;
+}
+html.light .case-dropdown-search::placeholder {
+  color: #94a3b8 !important;
+}
+
+html.light .case-dropdown-search-icon {
+  color: var(--theme-text-dim) !important;
+}
+
+/* Group Headers */
+.case-dropdown-group-header {
+  color: #626a78;
+}
+html.light .case-dropdown-group-header {
+  color: var(--theme-text-muted) !important;
+}
+
+/* Active Case Item */
+.case-dropdown-panel .active-case-item {
+  background: linear-gradient(to right, rgba(0, 218, 243, 0.15), transparent);
+  border-left-color: #00daf3;
+}
+.case-dropdown-panel .active-case-item .case-item-id,
+.case-dropdown-panel .active-case-item .case-item-name {
+  color: #00daf3;
+}
+.case-dropdown-panel .active-case-item .case-item-meta {
+  color: rgba(0, 218, 243, 0.7);
+}
+.case-dropdown-panel .active-case-item .case-item-check {
+  color: #00daf3;
+}
+
+html.light .case-dropdown-panel .active-case-item {
+  background: linear-gradient(to right, rgba(8, 145, 178, 0.12), transparent) !important;
+  border-left-color: var(--theme-cyan) !important;
+}
+html.light .case-dropdown-panel .active-case-item .case-item-id,
+html.light .case-dropdown-panel .active-case-item .case-item-name {
+  color: var(--theme-cyan) !important;
+}
+html.light .case-dropdown-panel .active-case-item .case-item-meta {
+  color: var(--theme-cyan) !important;
+  opacity: 0.8;
+}
+html.light .case-dropdown-panel .active-case-item .case-item-check {
+  color: var(--theme-cyan) !important;
+}
+
+/* Inactive Case Item */
+.case-dropdown-panel .inactive-case-item {
+  background: transparent;
+  border-left-color: transparent;
+}
+.case-dropdown-panel .inactive-case-item .case-item-id {
+  color: #949ca8;
+}
+.case-dropdown-panel .inactive-case-item .case-item-name {
+  color: #f0f2f5;
+}
+.case-dropdown-panel .inactive-case-item .case-item-meta {
+  color: #626a78;
+}
+.case-dropdown-panel .inactive-case-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.case-dropdown-panel .inactive-case-item:hover .case-item-id,
+.case-dropdown-panel .inactive-case-item:hover .case-item-name {
+  color: #ffffff;
+}
+
+html.light .case-dropdown-panel .inactive-case-item {
+  background: transparent !important;
+  border-left-color: transparent !important;
+}
+html.light .case-dropdown-panel .inactive-case-item .case-item-id {
+  color: var(--theme-text-muted) !important;
+}
+html.light .case-dropdown-panel .inactive-case-item .case-item-name {
+  color: var(--theme-text-primary) !important;
+}
+html.light .case-dropdown-panel .inactive-case-item .case-item-meta {
+  color: var(--theme-text-dim) !important;
+}
+html.light .case-dropdown-panel .inactive-case-item:hover {
+  background-color: #f1f5f9 !important;
+}
+html.light .case-dropdown-panel .inactive-case-item:hover .case-item-name {
+  color: var(--theme-text-primary) !important;
+}
+
+/* Empty State */
+.case-dropdown-empty {
+  color: #626a78;
+}
+html.light .case-dropdown-empty {
+  color: var(--theme-text-dim) !important;
+}
+
+/* Case Dropdown Footer */
+.case-dropdown-footer {
+  border-color: rgba(255, 255, 255, 0.05);
+}
+.case-dropdown-footer-btn {
+  color: #00daf3;
+}
+.case-dropdown-footer-btn:hover {
+  background-color: rgba(0, 218, 243, 0.1);
+}
+
+html.light .case-dropdown-footer {
+  border-color: var(--theme-border-subtle) !important;
+}
+html.light .case-dropdown-footer-btn {
+  color: var(--theme-cyan) !important;
+}
+html.light .case-dropdown-footer-btn:hover {
+  background-color: var(--theme-cyan-dim) !important;
 }

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import React, { createContext, useContext, useState, useLayoutEffect, type ReactNode } from 'react';
 
 export type Theme = 'dark' | 'light';
 
@@ -26,8 +26,12 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return 'dark';
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
+
+    // Temporarily suppress all transitions and animations across the DOM
+    root.classList.add('theme-switching');
+
     if (theme === 'light') {
       root.classList.remove('dark');
       root.classList.add('light');
@@ -35,18 +39,49 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       root.classList.remove('light');
       root.classList.add('dark');
     }
+
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // Ignore localStorage write errors
     }
+
+    // Force layout recalculation so the browser synchronously applies
+    // the new theme colors with transitions suppressed
+    void root.offsetHeight;
+
+    // Use double requestAnimationFrame to ensure the new theme is painted
+    // before re-enabling UI hover/focus transitions
+    let raf1: number;
+    let raf2: number;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      root.classList.remove('theme-switching');
+    };
   }, [theme]);
 
   const setTheme = (newTheme: Theme) => {
+    try {
+      document.documentElement.classList.add('theme-switching');
+    } catch {
+      // Ignore errors in non-DOM environments
+    }
     setThemeState(newTheme);
   };
 
   const toggleTheme = () => {
+    try {
+      document.documentElement.classList.add('theme-switching');
+    } catch {
+      // Ignore errors in non-DOM environments
+    }
     setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
