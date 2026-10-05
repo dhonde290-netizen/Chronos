@@ -23,8 +23,8 @@ export const CaseLogScreen: React.FC = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [newCaseId, setNewCaseId] = useState<string>('');
   const [newCodeName, setNewCodeName] = useState<string>('');
-  const [newLocation, setNewLocation] = useState<string>('Manhattan Financial District');
-  const [newLead, setNewLead] = useState<string>('Det. Insp. Sarah Jenkins');
+  const [newLocation, setNewLocation] = useState<string>('');
+  const [newLead, setNewLead] = useState<string>('');
   const [newDescription, setNewDescription] = useState<string>('');
   const navigate = useNavigate();
 
@@ -47,6 +47,8 @@ export const CaseLogScreen: React.FC = () => {
     setIsCreateModalOpen(false);
     setNewCaseId('');
     setNewCodeName('');
+    setNewLocation('');
+    setNewLead('');
     setNewDescription('');
   };
 
@@ -133,15 +135,15 @@ export const CaseLogScreen: React.FC = () => {
         </div>
 
         {/* Premium Segmented Control */}
-        <div className="flex items-center p-1 bg-[#0b0c0e] rounded-lg border border-[#232732] shadow-inner text-[10px] font-mono tracking-wider font-bold overflow-x-auto hide-scrollbar">
+        <div className="case-filter-track flex items-center p-1 bg-[#0b0c0e] rounded-lg border border-[#232732] shadow-inner text-[10px] font-mono tracking-wider font-bold overflow-x-auto hide-scrollbar">
           {['ALL', 'ACTIVE_RECONSTRUCTION', 'UNDER_REVIEW', 'COLD_CASE'].map((status) => (
             <button
               key={status}
               onClick={() => setFilterStatus(status)}
               className={`px-4 py-1.5 rounded-md transition-all duration-200 shrink-0 ${
                 filterStatus === status
-                  ? 'bg-[#1a1d24] text-[#00daf3] shadow-md border border-white/5'
-                  : 'text-[#626a78] hover:text-[#949ca8] hover:bg-[#121418]'
+                  ? 'case-filter-btn-active bg-[#1a1d24] text-[#00daf3] shadow-md border border-white/5'
+                  : 'case-filter-btn-idle text-[#626a78] hover:text-[#949ca8] hover:bg-[#121418]'
               }`}
             >
               {status.replace('_', ' ')}
@@ -164,8 +166,8 @@ export const CaseLogScreen: React.FC = () => {
               }}
               className={`group relative rounded-2xl p-6 transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-5 border backdrop-blur-xl ${
                 isActive
-                  ? 'bg-gradient-to-br from-[#121418] to-[#0b0c0e] border-[#00daf3]/50 shadow-[0_8px_32px_rgba(0,218,243,0.15)] scale-[1.02]'
-                  : 'bg-[#121418]/60 border-white/10 hover:border-[#00daf3]/30 hover:bg-[#121418]/80 hover:shadow-xl hover:-translate-y-1'
+                  ? 'case-card-active bg-gradient-to-br from-[#121418] to-[#0b0c0e] border-[#00daf3]/50 shadow-[0_8px_32px_rgba(0,218,243,0.15)] scale-[1.02]'
+                  : 'case-card-idle bg-[#121418]/60 border-white/10 hover:border-[#00daf3]/30 hover:bg-[#121418]/80 hover:shadow-xl hover:-translate-y-1'
               }`}
             >
               {/* Active Indicator Strip */}
@@ -213,15 +215,15 @@ export const CaseLogScreen: React.FC = () => {
 
               {/* Middle Metrics */}
               <div className={`grid grid-cols-3 gap-3 py-4 border-y text-center text-xs font-mono transition-colors ${isActive ? 'border-[#00daf3]/20' : 'border-white/5'}`}>
-                <div className="bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
+                <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
                   <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Evidence</span>
                   <span className="text-sm font-bold text-[#f0f2f5]">{c.evidence.length}</span>
                 </div>
-                <div className="bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
+                <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
                   <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Suspects</span>
                   <span className="text-sm font-bold text-[#ef4444]">{c.suspects.length}</span>
                 </div>
-                <div className="bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
+                <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
                   <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Admissible</span>
                   <span className="text-sm font-bold text-[#00daf3]">{c.courtReadinessScore}%</span>
                 </div>
@@ -230,11 +232,11 @@ export const CaseLogScreen: React.FC = () => {
               {/* Bottom Metadata & Dive In Button */}
               <div className="space-y-4 pt-1">
                 <div className="space-y-2 text-[11px] text-[#949ca8]">
-                  <div className="flex items-center space-x-2 truncate bg-[#121418]/40 px-2 py-1.5 rounded-md border border-white/5">
+                  <div className="flex items-center space-x-2 truncate min-w-0">
                     <MapPin className="w-3.5 h-3.5 text-[#00daf3]/70 shrink-0" />
                     <span className="truncate">{c.incidentLocation}</span>
                   </div>
-                  <div className="flex items-center space-x-2 truncate bg-[#121418]/40 px-2 py-1.5 rounded-md border border-white/5">
+                  <div className="flex items-center space-x-2 truncate min-w-0">
                     <User className="w-3.5 h-3.5 text-[#00daf3]/70 shrink-0" />
                     <span className="truncate">{c.leadInvestigator}</span>
                   </div>
@@ -249,7 +251,7 @@ export const CaseLogScreen: React.FC = () => {
                   className={`w-full py-2.5 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition-all ${
                     isActive
                       ? 'bg-[#00daf3] text-[#05282e] shadow-[0_0_15px_rgba(0,218,243,0.3)]'
-                      : 'bg-[#1a1d24] text-[#949ca8] group-hover:text-[#00daf3] border border-white/10 group-hover:border-[#00daf3]/30 group-hover:bg-[#00daf3]/10'
+                      : 'case-action-btn-idle bg-[#1a1d24] text-[#949ca8] group-hover:text-[#00daf3] border border-white/10 group-hover:border-[#00daf3]/30 group-hover:bg-[#00daf3]/10'
                   }`}
                 >
                   <span>{isActive ? 'Continue Investigation' : 'Load Workspace'}</span>
@@ -263,8 +265,13 @@ export const CaseLogScreen: React.FC = () => {
 
       {/* Create New Case Modal */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0b0c0e]/80 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-[#121418] border border-white/10 rounded-2xl p-6 sm:p-8 max-w-xl w-full space-y-6 shadow-[0_10px_50px_rgba(0,0,0,0.5)]">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsCreateModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-[#0b0c0e]/80 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-200"
+        >
+          <div className="case-modal-dialog bg-[#121418] border border-white/10 rounded-2xl p-6 sm:p-8 max-w-xl w-full space-y-6 shadow-[0_10px_50px_rgba(0,0,0,0.5)]">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-[#00daf3]/10 rounded-lg border border-[#00daf3]/20 text-[#00daf3]">
@@ -276,8 +283,9 @@ export const CaseLogScreen: React.FC = () => {
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="p-1.5 text-[#626a78] hover:text-[#f0f2f5] hover:bg-[#1a1d24] rounded-lg transition-colors border border-transparent hover:border-white/10"
+                className="case-modal-close-btn p-1.5 text-[#626a78] hover:text-[#f0f2f5] hover:bg-[#1a1d24] rounded-lg transition-colors border border-transparent hover:border-white/10"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -292,7 +300,7 @@ export const CaseLogScreen: React.FC = () => {
                     value={newCaseId}
                     onChange={(e) => setNewCaseId(e.target.value)}
                     placeholder="e.g. CASE-9104"
-                    className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252] font-mono"
+                    className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252] font-mono"
                     required
                   />
                 </div>
@@ -304,7 +312,7 @@ export const CaseLogScreen: React.FC = () => {
                     value={newCodeName}
                     onChange={(e) => setNewCodeName(e.target.value)}
                     placeholder="e.g. OP MIDNIGHT"
-                    className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
+                    className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
                     required
                   />
                 </div>
@@ -317,7 +325,7 @@ export const CaseLogScreen: React.FC = () => {
                   value={newLocation}
                   onChange={(e) => setNewLocation(e.target.value)}
                   placeholder="e.g. 520 Madison Ave Suite 400"
-                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
+                  className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
                   required
                 />
               </div>
@@ -329,7 +337,7 @@ export const CaseLogScreen: React.FC = () => {
                   value={newLead}
                   onChange={(e) => setNewLead(e.target.value)}
                   placeholder="e.g. Det. Insp. Sarah Jenkins"
-                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
+                  className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
                   required
                 />
               </div>
@@ -341,7 +349,7 @@ export const CaseLogScreen: React.FC = () => {
                   onChange={(e) => setNewDescription(e.target.value)}
                   rows={4}
                   placeholder="Summary of breach, initial evidence recovered, suspect details..."
-                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-3 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252] resize-none"
+                  className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-3 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252] resize-none"
                 />
               </div>
 
@@ -349,7 +357,7 @@ export const CaseLogScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#1a1d24] text-[#949ca8] hover:text-[#f0f2f5] hover:bg-[#20242e] border border-transparent hover:border-white/10 text-xs font-semibold transition-all"
+                  className="case-modal-cancel-btn px-4 py-2.5 rounded-xl bg-[#1a1d24] text-[#949ca8] hover:text-[#f0f2f5] hover:bg-[#20242e] border border-transparent hover:border-white/10 text-xs font-semibold transition-all"
                 >
                   Cancel
                 </button>
