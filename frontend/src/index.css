@@ -164,8 +164,8 @@ html.light {
   --color-text-secondary: #334155;
   --color-text-muted: #64748b;
 
-  /* Cool off-white / very light slate application background */
-  --theme-bg-app: #f4f6f9;
+  /* Cool off-white / forensic light blue-gray application background */
+  --theme-bg-app: #f0f4f8;
   --theme-bg-surface: #f8fafc;
   --theme-bg-card: #ffffff;
   --theme-bg-elevated: #f1f5f9;
@@ -449,7 +449,7 @@ html.light .stitch-atmospheric-bg {
 }
 
 html.light .stitch-atmospheric-gradient {
-  background: linear-gradient(to bottom right, rgba(241, 245, 249, 0.94), rgba(248, 250, 252, 0.90), rgba(226, 232, 240, 0.95)) !important;
+  background: linear-gradient(to bottom right, rgba(238, 243, 248, 0.94), rgba(243, 247, 251, 0.90), rgba(232, 239, 245, 0.95)) !important;
 }
 
 /* App & Screen Viewport Backgrounds */
@@ -462,10 +462,28 @@ html.light .bg-\[\#0b0c0e\] {
   background-color: var(--theme-bg-surface) !important;
 }
 
-html.light .bg-\[\#0b0c0e\]\/80,
-html.light .bg-\[\#0b0c0e\]\/60,
+/* Light-Theme Top Navigation Bar: Subtle pale blue/blue-gray tone */
+html.light header,
+html.light .bg-\[\#0b0c0e\]\/80 {
+  background-color: rgba(235, 241, 246, 0.94) !important;
+}
+html.light header {
+  border-bottom-color: rgba(8, 145, 178, 0.14) !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Light-Theme Left Sidebar: Subtle complementary blue-gray tone */
+html.light aside,
+html.light .bg-\[\#0b0c0e\]\/60 {
+  background-color: rgba(228, 236, 244, 0.95) !important;
+}
+html.light aside {
+  border-right-color: rgba(8, 145, 178, 0.14) !important;
+  box-shadow: 2px 0 10px rgba(15, 23, 42, 0.03) !important;
+}
+
 html.light .bg-\[\#0b0c0e\]\/50 {
-  background-color: rgba(248, 250, 252, 0.92) !important;
+  background-color: rgba(240, 245, 250, 0.92) !important;
 }
 
 html.light .bg-\[\#0b0c0e\]\/95 {
