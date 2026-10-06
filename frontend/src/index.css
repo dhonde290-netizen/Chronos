@@ -1212,3 +1212,804 @@ html.light .case-dropdown-footer-btn {
 html.light .case-dropdown-footer-btn:hover {
   background-color: var(--theme-cyan-dim) !important;
 }
+
+/* ==========================================================================
+   COURT DOSSIER MODULE — SCREEN STYLES
+   ========================================================================== */
+
+/* Court Dossier Screen View */
+.court-dossier-screen {
+  background-color: transparent;
+}
+html.light .court-dossier-screen {
+  background-color: var(--theme-bg-app);
+}
+
+/* Cards */
+.cd-card {
+  background: var(--theme-bg-card);
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+html.light .cd-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.cd-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Section titles */
+.cd-section-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--theme-text-primary);
+  letter-spacing: -0.01em;
+}
+html.light .cd-section-title {
+  color: #0f172a;
+}
+
+/* Sub-panels */
+.cd-sub-panel {
+  background: var(--theme-bg-elevated);
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+html.light .cd-sub-panel {
+  background: #f1f5f9;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* Fields */
+.cd-field {
+  padding: 0.5rem 0;
+}
+
+.cd-field-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.625rem;
+  color: var(--theme-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+html.light .cd-field-label {
+  color: #64748b;
+}
+
+.cd-field-value {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8125rem;
+  color: var(--theme-text-secondary);
+  font-weight: 500;
+}
+html.light .cd-field-value {
+  color: #1e293b;
+}
+
+.cd-field-value-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8125rem;
+  color: var(--theme-text-primary);
+  font-weight: 600;
+}
+html.light .cd-field-value-mono {
+  color: #0f172a;
+}
+
+/* Body text */
+.cd-body-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8125rem;
+  color: var(--theme-text-secondary);
+  line-height: 1.7;
+}
+html.light .cd-body-text {
+  color: #1e293b;
+}
+
+/* Label mono */
+.cd-label-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+}
+
+/* Buttons */
+.cd-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  background: var(--theme-bg-card);
+  border: 1px solid var(--theme-border-strong);
+  color: var(--theme-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.cd-btn-secondary:hover {
+  background: var(--theme-bg-elevated);
+  border-color: var(--theme-cyan-border);
+  color: var(--theme-cyan);
+}
+html.light .cd-btn-secondary {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  color: #1e293b;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+html.light .cd-btn-secondary:hover {
+  background: #f1f5f9;
+  border-color: rgba(8, 145, 178, 0.28);
+  color: #0891b2;
+}
+
+.cd-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  background: #00daf3;
+  border: 1px solid #00daf3;
+  color: #05282e;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.cd-btn-primary:hover {
+  background: #38e1f6;
+  border-color: #38e1f6;
+}
+html.light .cd-btn-primary {
+  background: #0891b2;
+  border-color: #0891b2;
+  color: #ffffff;
+}
+html.light .cd-btn-primary:hover {
+  background: #0e7490;
+  border-color: #0e7490;
+}
+
+/* Table */
+.cd-table-wrap {
+  border: 1px solid var(--theme-border-grid);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+html.light .cd-table-wrap {
+  border-color: #e2e8f0;
+}
+
+.cd-table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  font-size: 0.6875rem;
+}
+
+.cd-table thead {
+  background: var(--theme-bg-elevated);
+}
+html.light .cd-table thead {
+  background: #f1f5f9;
+}
+
+.cd-table th {
+  padding: 0.625rem 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--theme-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--theme-border-grid);
+}
+html.light .cd-table th {
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.cd-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--theme-border-grid);
+  color: var(--theme-text-secondary);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem;
+}
+html.light .cd-table td {
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+}
+
+.cd-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cd-table tbody tr:hover {
+  background: var(--theme-bg-elevated);
+}
+html.light .cd-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.cd-mono-cell {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6875rem;
+}
+
+.cd-hash-cell {
+  color: var(--theme-text-dim);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.light .cd-hash-cell {
+  color: #64748b;
+}
+
+/* Status badges */
+.cd-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.cd-status-verified {
+  background: var(--theme-emerald-dim);
+  color: var(--theme-emerald);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+html.light .cd-status-verified {
+  background: rgba(5, 150, 105, 0.08);
+  color: #059669;
+  border-color: rgba(5, 150, 105, 0.2);
+}
+
+.cd-status-excluded {
+  background: var(--theme-red-dim);
+  color: var(--theme-red);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+html.light .cd-status-excluded {
+  background: rgba(220, 38, 38, 0.08);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+.cd-status-pending {
+  background: var(--theme-amber-dim);
+  color: var(--theme-amber);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+html.light .cd-status-pending {
+  background: rgba(217, 119, 6, 0.08);
+  color: #d97706;
+  border-color: rgba(217, 119, 6, 0.2);
+}
+
+/* ── Print-only report ── Hidden on screen */
+.cd-print-report {
+  display: none;
+}
+
+/* ==========================================================================
+   COURT DOSSIER MODULE — @MEDIA PRINT
+   Professional A4 forensic report layout
+   ========================================================================== */
+
+@media print {
+  /* =========================================================
+     PRINT PAGE SETUP
+     A4 portrait with 16mm margins on all four sides
+     ========================================================= */
+
+  @page {
+    size: A4 portrait;
+    margin: 16mm;
+  }
+
+  /* =========================================================
+     PRINT ISOLATION
+     Hide entire application shell and reveal ONLY
+     the dedicated Court Dossier printable report.
+     ========================================================= */
+
+  body.cd-print-ready > *:not(.cd-print-report),
+  body:has(.cd-print-report) > *:not(.cd-print-report) {
+    display: none !important;
+  }
+
+  body.cd-print-ready,
+  body:has(.cd-print-report) {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Show ONLY the dedicated printable report */
+  .cd-print-report {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-sizing: border-box !important;
+  }
+
+  /* =========================================================
+     PRINT HEADER
+     ========================================================= */
+
+  .cd-print-header {
+    display: block !important;
+
+    text-align: center;
+
+    margin: 0 0 18pt 0 !important;
+    padding: 0 0 12pt 0 !important;
+
+    border-bottom: 1px solid #e2e8f0;
+
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  .cd-print-header-bar {
+    width: 60px;
+    height: 3px;
+
+    background: #0891b2 !important;
+
+    margin: 0 auto 10pt auto;
+  }
+
+  .cd-print-org {
+    font-family: 'JetBrains Mono', monospace !important;
+
+    font-size: 7pt !important;
+    line-height: 1.2 !important;
+
+    color: #0891b2 !important;
+
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+
+    margin-bottom: 4pt;
+  }
+
+  .cd-print-title {
+    font-family: 'Space Grotesk', sans-serif !important;
+
+    font-size: 18pt !important;
+    line-height: 1.2 !important;
+    font-weight: 700 !important;
+
+    color: #0f172a !important;
+
+    letter-spacing: -0.02em;
+
+    margin: 0 0 4pt 0 !important;
+  }
+
+  .cd-print-subtitle {
+    font-family: 'Inter', sans-serif !important;
+
+    font-size: 9pt !important;
+    line-height: 1.4 !important;
+
+    color: #475569 !important;
+
+    font-style: italic;
+
+    margin: 0 !important;
+  }
+
+  /* =========================================================
+     META TABLE
+     ========================================================= */
+
+  .cd-print-meta-table {
+    width: 100% !important;
+
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+
+    margin: 0 0 16pt 0 !important;
+
+    border: 1px solid #e2e8f0;
+
+    page-break-inside: avoid;
+    break-inside: avoid;
+
+    table-layout: fixed;
+  }
+
+  .cd-print-meta-table td {
+    padding: 5pt 8pt !important;
+
+    font-family: 'Inter', sans-serif !important;
+    font-size: 8.5pt !important;
+
+    line-height: 1.4 !important;
+
+    border: 1px solid #e2e8f0 !important;
+
+    vertical-align: top;
+  }
+
+  .cd-print-meta-label {
+    font-family: 'JetBrains Mono', monospace !important;
+
+    font-size: 7pt !important;
+
+    color: #64748b !important;
+
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    width: 12%;
+
+    background: #f8fafc !important;
+
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cd-print-meta-value {
+    font-family: 'Inter', sans-serif !important;
+
+    color: #0f172a !important;
+
+    font-weight: 500;
+  }
+
+  /* =========================================================
+     SECTION HEADINGS
+     ========================================================= */
+
+  .cd-print-section-heading {
+    font-family: 'Space Grotesk', sans-serif !important;
+
+    font-size: 11pt !important;
+    line-height: 1.3 !important;
+
+    font-weight: 600 !important;
+
+    color: #0f172a !important;
+
+    margin: 16pt 0 8pt 0 !important;
+
+    padding: 0 0 4pt 0 !important;
+
+    border-bottom: 2px solid #0891b2 !important;
+
+    page-break-after: avoid;
+    break-after: avoid;
+
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* =========================================================
+     BODY TEXT
+     ========================================================= */
+
+  .cd-print-body {
+    font-family: 'Inter', sans-serif !important;
+
+    font-size: 9pt !important;
+    line-height: 1.65 !important;
+
+    color: #1e293b !important;
+
+    margin: 0 0 10pt 0 !important;
+
+    text-align: justify;
+  }
+
+  /* =========================================================
+     DATA TABLES
+     ========================================================= */
+
+  .cd-print-data-table {
+    width: 100% !important;
+
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+
+    margin: 0 0 14pt 0 !important;
+
+    font-size: 8pt !important;
+
+    page-break-inside: auto;
+    break-inside: auto;
+
+    table-layout: fixed;
+  }
+
+  .cd-print-data-table thead {
+    display: table-header-group;
+  }
+
+  .cd-print-data-table tfoot {
+    display: table-footer-group;
+  }
+
+  .cd-print-data-table tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .cd-print-data-table th {
+    font-family: 'JetBrains Mono', monospace !important;
+
+    font-size: 7pt !important;
+    line-height: 1.3 !important;
+
+    font-weight: 600;
+
+    color: #475569 !important;
+
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+
+    padding: 5pt 6pt !important;
+
+    border-bottom: 2px solid #e2e8f0 !important;
+
+    text-align: left;
+
+    background: #f8fafc !important;
+
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cd-print-data-table td {
+    padding: 4pt 6pt !important;
+
+    border-bottom: 1px solid #e2e8f0 !important;
+
+    color: #1e293b !important;
+
+    font-family: 'Inter', sans-serif !important;
+
+    font-size: 8pt !important;
+    line-height: 1.4 !important;
+
+    vertical-align: top;
+  }
+
+  .cd-print-mono {
+    font-family: 'JetBrains Mono', monospace !important;
+
+    font-size: 7.5pt !important;
+  }
+
+  .cd-print-hash {
+    font-family: 'JetBrains Mono', monospace !important;
+
+    font-size: 6pt !important;
+
+    color: #64748b !important;
+
+    word-break: break-all;
+
+    overflow-wrap: anywhere;
+
+    max-width: 160px;
+  }
+
+  /* =========================================================
+     SIGNATURES
+     ========================================================= */
+
+  .cd-print-signatures {
+    display: flex !important;
+
+    justify-content: space-between;
+
+    gap: 20pt;
+
+    margin: 18pt 0 0 0 !important;
+
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .cd-print-sig-block {
+    flex: 1;
+  }
+
+  .cd-print-sig-label {
+    font-family: 'JetBrains Mono', monospace !important;
+
+    font-size: 6.5pt !important;
+
+    color: #64748b !important;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.06em;
+
+    font-weight: 600;
+  }
+
+  .cd-print-sig-name {
+    font-family: 'Inter', sans-serif !important;
+
+    font-size: 10pt !important;
+
+    color: #0f172a !important;
+
+    font-weight: 600;
+
+    margin-top: 3pt;
+  }
+
+  .cd-print-sig-detail {
+    font-family: 'JetBrains Mono', monospace !important;
+
+    font-size: 7.5pt !important;
+
+    color: #475569 !important;
+
+    margin-top: 1pt;
+  }
+
+  .cd-print-sig-line {
+    border-bottom: 1px solid #0f172a !important;
+
+    margin-top: 28pt;
+
+    width: 85%;
+  }
+
+  /* =========================================================
+     FOOTER
+     
+     IMPORTANT:
+     Do NOT use position: fixed here.
+     A fixed footer was overlapping the report content.
+     ========================================================= */
+
+  .cd-print-footer {
+    position: static !important;
+
+    width: 100% !important;
+
+    margin: 24pt 0 0 0 !important;
+
+    padding: 0 !important;
+
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .cd-print-footer-bar {
+    width: 100%;
+
+    height: 1px;
+
+    background: #e2e8f0 !important;
+
+    margin: 0 0 4pt 0;
+  }
+
+  .cd-print-footer-content {
+    display: flex !important;
+
+    justify-content: space-between;
+
+    gap: 10pt;
+
+    font-family: 'JetBrains Mono', monospace !important;
+
+    font-size: 6.5pt !important;
+
+    color: #64748b !important;
+  }
+
+  .cd-print-footer-legal {
+    font-family: 'Inter', sans-serif !important;
+
+    font-size: 6pt !important;
+
+    color: #94a3b8 !important;
+
+    text-align: center;
+
+    margin-top: 3pt;
+
+    font-style: italic;
+  }
+
+  /* =========================================================
+     PAGE BREAK CONTROL
+     ========================================================= */
+
+  .cd-print-section-heading {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  .cd-print-meta-table,
+  .cd-print-signatures {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .cd-print-data-table {
+    page-break-inside: auto !important;
+    break-inside: auto !important;
+  }
+
+  .cd-print-data-table tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Keep headings with the content immediately following them */
+  .cd-print-section-heading + * {
+    page-break-before: avoid;
+    break-before: avoid;
+  }
+
+  /* =========================================================
+     REMOVE SCREEN-ONLY DECORATION / WATERMARKS
+     ========================================================= */
+
+  .cd-print-report::before,
+  .cd-print-report::after,
+  .cd-print-footer::before,
+  .cd-print-footer::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  /* =========================================================
+     PRINT COLOUR CONTROL
+     ========================================================= */
+
+  .cd-print-report,
+  .cd-print-report * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

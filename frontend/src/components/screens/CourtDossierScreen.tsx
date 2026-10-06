@@ -1,85 +1,173 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useCase } from '../../context/CaseContext';
 import { 
   Printer, 
-  Download 
+  Download,
+  FileText,
+  Shield,
+  Hash,
+  Clock,
+  MapPin,
+  User,
+  AlertTriangle,
+  CheckCircle
 } from 'lucide-react';
 
 export const CourtDossierScreen: React.FC = () => {
-  const { metadata, evidence } = useCase();
+  const { metadata, evidence, merkleBlocks } = useCase();
+  const reportDate = new Date().toLocaleDateString('en-US', {
+    year: 'numeric', month: 'long', day: 'numeric'
+  });
+  const reportTime = new Date().toLocaleTimeString('en-US', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+  });
+
+  useEffect(() => {
+    document.body.classList.add('cd-print-ready');
+    return () => {
+      document.body.classList.remove('cd-print-ready');
+    };
+  }, []);
+
+  const handlePrint = () => {
+    window.print();
+  };
 
   return (
-    <div className="flex-1 bg-transparent min-h-[calc(100vh-3.5rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-5xl mx-auto w-full">
-      
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="text-xs font-mono text-[#00daf3] mb-1">OFFICIAL COURT SUBMISSION</div>
-          <h1 className="text-2xl font-bold text-[#f0f2f5] tracking-tight">
-            Sworn Court Dossier
-          </h1>
-          <p className="text-xs text-[#949ca8] mt-1">
-            Zero-hallucination evidentiary affidavit for Supreme Court of New York
-          </p>
+    <>
+      {/* ===== SCREEN VIEW ===== */}
+      <div className="court-dossier-screen flex-1 min-h-[calc(100vh-3.5rem)] p-6 lg:p-8 space-y-6 overflow-y-auto max-w-5xl mx-auto w-full">
+
+        {/* ── Header ── */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="cd-label-mono text-xs tracking-widest" style={{ color: 'var(--theme-cyan)', fontFamily: "'JetBrains Mono', monospace" }}>
+              COURT DOSSIER
+            </div>
+            <h1 className="text-2xl tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: 'var(--theme-text-primary)' }}>
+              Forensic Intelligence Report
+            </h1>
+            <p className="text-xs mt-1" style={{ color: 'var(--theme-text-muted)', fontFamily: "'Inter', sans-serif" }}>
+              Evidentiary affidavit — {metadata.jurisdiction || 'NYPD Special Investigations Division'}
+            </p>
+          </div>
+
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={handlePrint}
+              className="cd-btn-secondary"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>Print Dossier</span>
+            </button>
+
+            <button
+              onClick={handlePrint}
+              className="cd-btn-primary"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export Verified PDF</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center space-x-2">
-          <button
-            onClick={() => window.print()}
-            className="px-3.5 py-2 rounded-lg bg-[#14171f] hover:bg-[#1a1e28] text-[#e2e4e9] border border-[#232732] text-xs font-medium flex items-center space-x-1.5 transition-all"
-          >
-            <Printer className="w-3.5 h-3.5 text-[#949ca8]" />
-            <span>Print Dossier</span>
-          </button>
-
-          <button
-            onClick={() => window.print()}
-            className="px-3.5 py-2 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] font-semibold text-xs flex items-center space-x-1.5 transition-all"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export Verified PDF</span>
-          </button>
+        {/* ── Case Information Card ── */}
+        <div className="cd-card">
+          <div className="cd-card-header">
+            <FileText className="w-4 h-4" style={{ color: 'var(--theme-cyan)' }} />
+            <h2 className="cd-section-title">Case Information</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+            <div className="cd-field">
+              <div className="cd-field-label">Case ID</div>
+              <div className="cd-field-value-mono">{metadata.caseId}</div>
+            </div>
+            <div className="cd-field">
+              <div className="cd-field-label">Operation</div>
+              <div className="cd-field-value-mono">{metadata.codeName}</div>
+            </div>
+            <div className="cd-field">
+              <div className="cd-field-label">Status</div>
+              <div className="cd-field-value-mono">{metadata.status}</div>
+            </div>
+            <div className="cd-field">
+              <div className="cd-field-label">
+                <MapPin className="w-3 h-3 inline mr-1" />Location
+              </div>
+              <div className="cd-field-value">{metadata.incidentLocation}</div>
+            </div>
+            <div className="cd-field">
+              <div className="cd-field-label">
+                <User className="w-3 h-3 inline mr-1" />Lead Investigator
+              </div>
+              <div className="cd-field-value">{metadata.leadInvestigator}</div>
+            </div>
+            <div className="cd-field">
+              <div className="cd-field-label">
+                <Clock className="w-3 h-3 inline mr-1" />Incident Date
+              </div>
+              <div className="cd-field-value-mono">{metadata.incidentDate || '—'}</div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Affidavit Document Sheet */}
-      <div className="bg-[#121418]/65 backdrop-blur-xl border border-white/10 rounded-2xl p-8 lg:p-12 space-y-8 shadow-2xl text-xs text-[#949ca8]">
-        
-        {/* Header Block */}
-        <div className="text-center pb-6 border-b border-[#1e222b] space-y-1.5">
-          <div className="text-xs font-mono tracking-widest text-[#626a78]">SUPREME COURT OF THE STATE OF NEW YORK</div>
-          <h2 className="text-lg font-bold text-[#f0f2f5] tracking-tight">AFFIDAVIT OF FORENSIC INTELLIGENCE SYNTHESIS</h2>
-          <div className="text-xs font-mono text-[#00daf3]">CASE NO. {metadata.caseId} // {metadata.codeName}</div>
+        {/* ── Report Metadata Card ── */}
+        <div className="cd-card">
+          <div className="cd-card-header">
+            <Shield className="w-4 h-4" style={{ color: 'var(--theme-cyan)' }} />
+            <h2 className="cd-section-title">Report Metadata</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+            <div className="cd-field">
+              <div className="cd-field-label">Report Date</div>
+              <div className="cd-field-value">{reportDate}</div>
+            </div>
+            <div className="cd-field">
+              <div className="cd-field-label">Generated</div>
+              <div className="cd-field-value-mono">{reportTime}</div>
+            </div>
+            <div className="cd-field">
+              <div className="cd-field-label">Court Readiness</div>
+              <div className="cd-field-value" style={{ color: 'var(--theme-emerald)', fontWeight: 600 }}>
+                {metadata.courtReadinessScore}%
+              </div>
+            </div>
+            <div className="cd-field sm:col-span-2 lg:col-span-3">
+              <div className="cd-field-label">Jurisdiction</div>
+              <div className="cd-field-value">{metadata.jurisdiction}</div>
+            </div>
+          </div>
         </div>
 
-        {/* Section 1: Lead Investigator Declaration */}
-        <div className="space-y-2">
-          <h3 className="font-semibold text-sm text-[#f0f2f5]">I. INVESTIGATIVE SUMMARY & JURISDICTION</h3>
-          <p className="leading-relaxed">
+        {/* ── Investigative Summary ── */}
+        <div className="cd-card">
+          <h2 className="cd-section-title mb-3">I. Investigative Summary</h2>
+          <p className="cd-body-text">
             I, Detective Inspector Sarah Jenkins, sworn officer of the Major Case Squad, affirm under penalty of perjury that the evidentiary objects, biometric re-identification signatures, and temporal proofs documented herein have been compiled in strict accordance with the 4th Amendment of the United States Constitution and verified using zero-knowledge SHA-256 Merkle proofs.
           </p>
         </div>
 
-        {/* Section 2: Evidentiary Inventory */}
-        <div className="space-y-3">
-          <h3 className="font-semibold text-sm text-[#f0f2f5]">II. RECOVERED PHYSICAL & DIGITAL ARTIFACTS</h3>
-          <div className="border border-[#1e222b] rounded-xl overflow-hidden">
-            <table className="w-full text-left">
-              <thead className="bg-[#181b22] text-[#949ca8] font-mono text-[11px]">
+        {/* ── Recovered Artifacts Table ── */}
+        <div className="cd-card">
+          <h2 className="cd-section-title mb-3">II. Recovered Physical &amp; Digital Artifacts</h2>
+          <div className="cd-table-wrap">
+            <table className="cd-table">
+              <thead>
                 <tr>
-                  <th className="p-2.5">Tag</th>
-                  <th className="p-2.5">Item Description</th>
-                  <th className="p-2.5">Chain of Custody</th>
-                  <th className="p-2.5">Bitstream Hash</th>
+                  <th>Tag</th>
+                  <th>Item Description</th>
+                  <th>Chain of Custody</th>
+                  <th>Bitstream Hash</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1e222b] text-[11px]">
+              <tbody>
                 {evidence.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#161920]">
-                    <td className="p-2.5 font-mono text-[#00daf3]">{item.tagNumber}</td>
-                    <td className="p-2.5 text-[#f0f2f5] font-medium">{item.title}</td>
-                    <td className="p-2.5 text-[#949ca8]">{item.collector}</td>
-                    <td className="p-2.5 font-mono text-[#626a78] truncate max-w-[120px]">{item.hash}</td>
+                  <tr key={item.id}>
+                    <td className="cd-mono-cell" style={{ color: 'var(--theme-cyan)' }}>{item.tagNumber}</td>
+                    <td style={{ color: 'var(--theme-text-primary)', fontWeight: 500 }}>{item.title}</td>
+                    <td style={{ color: 'var(--theme-text-muted)' }}>{item.collector}</td>
+                    <td className="cd-mono-cell cd-hash-cell">{item.hash}</td>
                   </tr>
                 ))}
               </tbody>
@@ -87,29 +175,230 @@ export const CourtDossierScreen: React.FC = () => {
           </div>
         </div>
 
-        {/* Section 3: SMT Z3 Mathematical Contradiction */}
-        <div className="space-y-2">
-          <h3 className="font-semibold text-sm text-[#f0f2f5]">III. FORMAL TEMPORAL ALIBI REFUTATION</h3>
-          <p className="leading-relaxed">
+        {/* ── Temporal Alibi Refutation ── */}
+        <div className="cd-card">
+          <div className="cd-card-header">
+            <AlertTriangle className="w-4 h-4" style={{ color: 'var(--theme-amber)' }} />
+            <h2 className="cd-section-title">III. Formal Temporal Alibi Refutation</h2>
+          </div>
+          <p className="cd-body-text mt-3">
             Defendant Marcus Vance claims presence at Queens Blvd Diner at 23:42:00 EST. Forensic CCTV Cam-04 proves presence at Manhattan Vault Sub-Level 3 at 23:54:48 EST. Transit time (12.8 min) across 14.8 miles requires average ground velocity of 69.4 mph through downtown traffic, refuting the claimed alibi with zero residual uncertainty under Z3 Theorem Prover verification.
           </p>
         </div>
 
-        {/* Signatures */}
-        <div className="pt-6 border-t border-[#1e222b] grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
-          <div className="space-y-1">
-            <div className="text-[10px] font-mono text-[#626a78]">SWORN AFFIANT:</div>
-            <div className="font-semibold text-[#f0f2f5]">Det. Insp. Sarah Jenkins</div>
-            <div className="text-[11px] text-[#949ca8]">Shield #4829, NYPD Major Case</div>
+        {/* ── Chain of Custody / Merkle Blocks ── */}
+        {merkleBlocks && merkleBlocks.length > 0 && (
+          <div className="cd-card">
+            <div className="cd-card-header">
+              <Hash className="w-4 h-4" style={{ color: 'var(--theme-cyan)' }} />
+              <h2 className="cd-section-title">IV. Chain of Custody Ledger</h2>
+            </div>
+            <div className="cd-table-wrap mt-3">
+              <table className="cd-table">
+                <thead>
+                  <tr>
+                    <th>Block</th>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {merkleBlocks.map((block) => (
+                    <tr key={block.blockIndex}>
+                      <td className="cd-mono-cell" style={{ color: 'var(--theme-cyan)' }}>#{block.blockIndex}</td>
+                      <td className="cd-mono-cell">{block.timestamp}</td>
+                      <td style={{ color: 'var(--theme-text-secondary)' }}>{block.actor}</td>
+                      <td className="cd-mono-cell">{block.action}</td>
+                      <td>
+                        <span className={`cd-status-badge ${block.status === 'CRYPTOGRAPHICALLY_VERIFIED' ? 'cd-status-verified' : block.status === 'EXCLUSIONARY_TAINT' ? 'cd-status-excluded' : 'cd-status-pending'}`}>
+                          {block.status === 'CRYPTOGRAPHICALLY_VERIFIED' && <CheckCircle className="w-3 h-3" />}
+                          {block.status.replace(/_/g, ' ')}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div className="space-y-1 sm:text-right">
-            <div className="text-[10px] font-mono text-[#626a78]">ROOT CRYPTOGRAPHIC ANCHOR:</div>
-            <div className="font-mono text-[#00daf3] font-bold text-xs">{metadata.currentMerkleRoot}</div>
-            <div className="text-[11px] text-[#10b981]">SHA-256 Merkle-DAG Sealed</div>
+        )}
+
+        {/* ── Signatures / Cryptographic Anchor ── */}
+        <div className="cd-card">
+          <div className="cd-card-header mb-4">
+            <Shield className="w-4 h-4" style={{ color: 'var(--theme-cyan)' }} />
+            <h2 className="cd-section-title">V. Attestation &amp; Cryptographic Seal</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="cd-sub-panel">
+              <div className="cd-field-label">Sworn Affiant</div>
+              <div style={{ color: 'var(--theme-text-primary)', fontWeight: 600, fontSize: '0.875rem' }}>Det. Insp. Sarah Jenkins</div>
+              <div style={{ color: 'var(--theme-text-muted)', fontSize: '0.6875rem', fontFamily: "'JetBrains Mono', monospace" }}>Shield #4829, NYPD Major Case</div>
+            </div>
+            <div className="cd-sub-panel" style={{ textAlign: 'right' }}>
+              <div className="cd-field-label">Root Cryptographic Anchor</div>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", color: 'var(--theme-cyan)', fontWeight: 700, fontSize: '0.75rem', wordBreak: 'break-all' }}>
+                {metadata.currentMerkleRoot}
+              </div>
+              <div style={{ color: 'var(--theme-emerald)', fontSize: '0.6875rem', marginTop: '0.25rem' }}>
+                <CheckCircle className="w-3 h-3 inline mr-1" />
+                SHA-256 Merkle-DAG Sealed
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ===== PRINT-ONLY REPORT ===== */}
+      {createPortal(
+        <div className="cd-print-report">
+        {/* Print Header */}
+        <div className="cd-print-header">
+          <div className="cd-print-header-bar"></div>
+          <div className="cd-print-org">CHRONOS FORENSIC INTELLIGENCE PLATFORM</div>
+          <h1 className="cd-print-title">Court Dossier — Forensic Intelligence Report</h1>
+          <div className="cd-print-subtitle">
+            Sworn Evidentiary Affidavit
           </div>
         </div>
 
-      </div>
-    </div>
-  );
+        {/* Print Case Info */}
+        <table className="cd-print-meta-table">
+          <tbody>
+            <tr>
+              <td className="cd-print-meta-label">Case ID</td>
+              <td className="cd-print-meta-value cd-print-mono">{metadata.caseId}</td>
+              <td className="cd-print-meta-label">Operation</td>
+              <td className="cd-print-meta-value cd-print-mono">{metadata.codeName}</td>
+            </tr>
+            <tr>
+              <td className="cd-print-meta-label">Status</td>
+              <td className="cd-print-meta-value cd-print-mono">{metadata.status}</td>
+              <td className="cd-print-meta-label">Court Readiness</td>
+              <td className="cd-print-meta-value">{metadata.courtReadinessScore}%</td>
+            </tr>
+            <tr>
+              <td className="cd-print-meta-label">Location</td>
+              <td className="cd-print-meta-value" colSpan={3}>{metadata.incidentLocation}</td>
+            </tr>
+            <tr>
+              <td className="cd-print-meta-label">Lead Investigator</td>
+              <td className="cd-print-meta-value">{metadata.leadInvestigator}</td>
+              <td className="cd-print-meta-label">Jurisdiction</td>
+              <td className="cd-print-meta-value">{metadata.jurisdiction}</td>
+            </tr>
+            <tr>
+              <td className="cd-print-meta-label">Report Date</td>
+              <td className="cd-print-meta-value">{reportDate}</td>
+              <td className="cd-print-meta-label">Generated</td>
+              <td className="cd-print-meta-value cd-print-mono">{reportTime}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        {/* Section I */}
+        <h2 className="cd-print-section-heading">I. Investigative Summary</h2>
+        <p className="cd-print-body">
+          I, Detective Inspector Sarah Jenkins, sworn officer of the Major Case Squad, affirm under penalty of perjury that the evidentiary objects, biometric re-identification signatures, and temporal proofs documented herein have been compiled in strict accordance with the 4th Amendment of the United States Constitution and verified using zero-knowledge SHA-256 Merkle proofs.
+        </p>
+
+        {/* Section II */}
+        <h2 className="cd-print-section-heading">II. Recovered Physical &amp; Digital Artifacts</h2>
+        <table className="cd-print-data-table">
+          <thead>
+            <tr>
+              <th>Tag</th>
+              <th>Item Description</th>
+              <th>Chain of Custody</th>
+              <th>Bitstream Hash</th>
+            </tr>
+          </thead>
+          <tbody>
+            {evidence.map((item) => (
+              <tr key={item.id}>
+                <td className="cd-print-mono" style={{ color: '#0891b2' }}>{item.tagNumber}</td>
+                <td style={{ fontWeight: 500 }}>{item.title}</td>
+                <td>{item.collector}</td>
+                <td className="cd-print-mono cd-print-hash">{item.hash}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {/* Section III */}
+        <h2 className="cd-print-section-heading">III. Formal Temporal Alibi Refutation</h2>
+        <p className="cd-print-body">
+          Defendant Marcus Vance claims presence at Queens Blvd Diner at 23:42:00 EST. Forensic CCTV Cam-04 proves presence at Manhattan Vault Sub-Level 3 at 23:54:48 EST. Transit time (12.8 min) across 14.8 miles requires average ground velocity of 69.4 mph through downtown traffic, refuting the claimed alibi with zero residual uncertainty under Z3 Theorem Prover verification.
+        </p>
+
+        {/* Section IV - Chain of Custody */}
+        {merkleBlocks && merkleBlocks.length > 0 && (
+          <>
+            <h2 className="cd-print-section-heading">IV. Chain of Custody Ledger</h2>
+            <table className="cd-print-data-table">
+              <thead>
+                <tr>
+                  <th>Block</th>
+                  <th>Timestamp</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {merkleBlocks.map((block) => (
+                  <tr key={block.blockIndex}>
+                    <td className="cd-print-mono">#{block.blockIndex}</td>
+                    <td className="cd-print-mono">{block.timestamp}</td>
+                    <td>{block.actor}</td>
+                    <td className="cd-print-mono">{block.action}</td>
+                    <td>{block.status.replace(/_/g, ' ')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+
+        {/* Section V - Attestation */}
+        <h2 className="cd-print-section-heading">V. Attestation &amp; Cryptographic Seal</h2>
+        <div className="cd-print-signatures">
+          <div className="cd-print-sig-block">
+            <div className="cd-print-sig-label">SWORN AFFIANT</div>
+            <div className="cd-print-sig-name">Det. Insp. Sarah Jenkins</div>
+            <div className="cd-print-sig-detail">Shield #4829, NYPD Major Case</div>
+            <div className="cd-print-sig-line"></div>
+            <div className="cd-print-sig-label" style={{ marginTop: '4pt' }}>Signature</div>
+          </div>
+          <div className="cd-print-sig-block" style={{ textAlign: 'right' }}>
+            <div className="cd-print-sig-label">ROOT CRYPTOGRAPHIC ANCHOR</div>
+            <div className="cd-print-mono" style={{ fontSize: '7pt', wordBreak: 'break-all', color: '#0891b2', fontWeight: 700 }}>
+              {metadata.currentMerkleRoot}
+            </div>
+            <div style={{ fontSize: '8pt', color: '#059669', marginTop: '4pt' }}>
+              ✓ SHA-256 Merkle-DAG Sealed
+            </div>
+          </div>
+        </div>
+
+        {/* Print Footer */}
+        <div className="cd-print-footer">
+          <div className="cd-print-footer-bar"></div>
+          <div className="cd-print-footer-content">
+            <span>CHRONOS Forensic Intelligence Platform</span>
+            <span className="cd-print-mono">{metadata.caseId} — {metadata.codeName}</span>
+            <span>Generated: {reportDate} {reportTime}</span>
+          </div>
+          <div className="cd-print-footer-legal">
+            This document contains privileged forensic intelligence. Unauthorized distribution is prohibited.
+          </div>
+        </div>
+      </div>,
+      document.body
+    )}
+  </>
+);
 };
+
