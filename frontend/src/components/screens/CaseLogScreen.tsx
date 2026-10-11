@@ -26,30 +26,86 @@ export const CaseLogScreen: React.FC = () => {
   const [newLocation, setNewLocation] = useState<string>('');
   const [newLead, setNewLead] = useState<string>('');
   const [newDescription, setNewDescription] = useState<string>('');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [createdDocketNotice, setCreatedDocketNotice] = useState<{
+    caseId: string;
+    codeName: string;
+    lead: string;
+  } | null>(null);
   const navigate = useNavigate();
 
   const filteredCases = filterStatus === 'ALL'
     ? cases
     : cases.filter(c => c.status === filterStatus);
 
-  const handleCreateSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newCaseId.trim() || !newCodeName.trim()) return;
+  const hasDraftInput = Boolean(
+    newCaseId.trim() ||
+    newCodeName.trim() ||
+    newLocation.trim() ||
+    newLead.trim() ||
+    newDescription.trim()
+  );
 
-    createCase({
-      caseId: newCaseId,
-      codeName: newCodeName,
-      location: newLocation,
-      lead: newLead,
-      description: newDescription
-    });
-
-    setIsCreateModalOpen(false);
+  const resetDraftForm = () => {
     setNewCaseId('');
     setNewCodeName('');
     setNewLocation('');
     setNewLead('');
     setNewDescription('');
+    setFormError(null);
+  };
+
+  const handleCloseModal = () => {
+    setFormError(null);
+    setIsCreateModalOpen(false);
+  };
+
+  const handleCreateSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const normalizedCaseId = newCaseId.trim().toUpperCase();
+    const normalizedCodeName = newCodeName.trim().toUpperCase();
+    const trimmedLocation = newLocation.trim();
+    const trimmedLead = newLead.trim();
+    const trimmedDescription = newDescription.trim();
+
+    if (!normalizedCaseId || !normalizedCodeName || !trimmedLocation || !trimmedLead) {
+      setFormError('Case Identifier, Operation Code Name, Incident Location, and Lead Investigator are all required.');
+      return;
+    }
+
+    if (!/^[A-Z0-9][A-Z0-9-_]{2,23}$/.test(normalizedCaseId)) {
+      setFormError('Case Identifier must be 3–24 characters using letters, numbers, hyphens, or underscores (e.g., CASE-9104).');
+      return;
+    }
+
+    const duplicateCaseId = cases.some(c => c.caseId.trim().toUpperCase() === normalizedCaseId);
+    if (duplicateCaseId) {
+      setFormError(`A docket with Case Identifier "${normalizedCaseId}" already exists in the registry.`);
+      return;
+    }
+
+    const duplicateCodeName = cases.some(c => c.codeName.trim().toUpperCase() === normalizedCodeName);
+    if (duplicateCodeName) {
+      setFormError(`An operation with Code Name "${normalizedCodeName}" already exists in the registry.`);
+      return;
+    }
+
+    createCase({
+      caseId: normalizedCaseId,
+      codeName: normalizedCodeName,
+      location: trimmedLocation,
+      lead: trimmedLead,
+      description: trimmedDescription
+    });
+
+    setFilterStatus('ALL');
+    setCreatedDocketNotice({
+      caseId: normalizedCaseId,
+      codeName: normalizedCodeName,
+      lead: trimmedLead
+    });
+    resetDraftForm();
+    setIsCreateModalOpen(false);
   };
 
   const handleDelete = (e: React.MouseEvent, id: string, name: string) => {
@@ -115,7 +171,10 @@ export const CaseLogScreen: React.FC = () => {
         {/* Action Controls */}
         <div className="flex flex-wrap items-center gap-3">
           <button
-            onClick={() => setIsCreateModalOpen(true)}
+            onClick={() => {
+              setFormError(null);
+              setIsCreateModalOpen(true);
+            }}
             className="group relative px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00daf3] to-[#00b5cc] text-[#05282e] font-bold text-xs flex items-center space-x-2 transition-all shadow-[0_0_20px_rgba(0,218,243,0.25)] hover:shadow-[0_0_30px_rgba(0,218,243,0.4)] hover:-translate-y-0.5 overflow-hidden"
           >
             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
@@ -124,6 +183,48 @@ export const CaseLogScreen: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Created Docket Confirmation Banner */}
+      {createdDocketNotice && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-[#00daf3]/10 border border-[#00daf3]/30">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className="p-2 rounded-lg bg-[#00daf3]/20 text-[#00daf3] shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-mono font-bold text-[#00daf3]">
+                  {createdDocketNotice.caseId} // {createdDocketNotice.codeName}
+                </span>
+                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#00daf3]/15 text-[#00daf3]">
+                  Active Workspace Initialized
+                </span>
+              </div>
+              <p className="text-xs text-[var(--theme-text-secondary)] mt-0.5">
+                Local investigation docket assigned to <span className="font-semibold text-[var(--theme-text-primary)]">{createdDocketNotice.lead}</span> with Genesis Merkle block anchored. Ready for field evidence intake.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="px-3.5 py-2 rounded-lg bg-[#00daf3] text-[#05282e] font-bold text-xs flex items-center space-x-1.5 hover:bg-[#00b5cc] transition-colors"
+            >
+              <span>Open Workspace</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setCreatedDocketNotice(null)}
+              className="p-2 rounded-lg text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-elevated)] transition-colors"
+              title="Dismiss notice"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Filter Tabs & Stats Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -267,63 +368,91 @@ export const CaseLogScreen: React.FC = () => {
       {isCreateModalOpen && (
         <div
           onClick={(e) => {
-            if (e.target === e.currentTarget) setIsCreateModalOpen(false);
+            if (e.target === e.currentTarget) handleCloseModal();
           }}
           className="fixed inset-0 z-50 bg-[#0b0c0e]/80 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-200"
         >
-          <div className="case-modal-dialog bg-[#121418] border border-white/10 rounded-2xl p-6 sm:p-8 max-w-xl w-full space-y-6 shadow-[0_10px_50px_rgba(0,0,0,0.5)]">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <div className="case-modal-dialog bg-[#121418] border border-[var(--theme-border-subtle)] rounded-2xl p-6 sm:p-8 max-w-xl w-full space-y-5 shadow-[0_10px_50px_rgba(0,0,0,0.5)]">
+            <div className="flex items-center justify-between border-b border-[var(--theme-border-subtle)] pb-4">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-[#00daf3]/10 rounded-lg border border-[#00daf3]/20 text-[#00daf3]">
                   <FolderLock className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-base text-[#f0f2f5] tracking-tight">Initiate New Forensic Docket</h3>
-                  <div className="text-[10px] font-mono text-[#00daf3] uppercase tracking-widest mt-0.5">Merkle Chain: Ready</div>
+                  <h3 className="font-bold text-base text-[var(--theme-text-primary)] tracking-tight">Initiate New Forensic Docket</h3>
+                  <div className="text-[10px] font-mono text-[#00daf3] uppercase tracking-widest mt-0.5">
+                    Local Investigation Workspace // Genesis Block Intake
+                  </div>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setIsCreateModalOpen(false)}
-                className="case-modal-close-btn p-1.5 text-[#626a78] hover:text-[#f0f2f5] hover:bg-[#1a1d24] rounded-lg transition-colors border border-transparent hover:border-white/10"
+                onClick={handleCloseModal}
+                className="case-modal-close-btn p-1.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] hover:bg-[#1a1d24] rounded-lg transition-colors border border-transparent hover:border-[var(--theme-border-subtle)]"
+                title="Close modal (draft preserved)"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateSubmit} className="space-y-5 text-sm">
+            {formError && (
+              <div
+                role="alert"
+                className="flex items-start space-x-2.5 p-3 rounded-xl bg-[#ef4444]/10 border border-[#ef4444]/30 text-xs text-[#ef4444]"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{formError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleCreateSubmit} noValidate className="space-y-4 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] text-[#949ca8] font-mono uppercase tracking-wider block">Case Identifier</label>
+                  <label className="text-[11px] text-[var(--theme-text-muted)] font-mono uppercase tracking-wider block">
+                    Case Identifier <span className="text-[#00daf3]">*</span>
+                  </label>
                   <input
                     type="text"
                     value={newCaseId}
-                    onChange={(e) => setNewCaseId(e.target.value)}
+                    onChange={(e) => {
+                      setNewCaseId(e.target.value);
+                      if (formError) setFormError(null);
+                    }}
                     placeholder="e.g. CASE-9104"
-                    className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252] font-mono"
+                    className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252] font-mono uppercase"
                     required
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[11px] text-[#949ca8] font-mono uppercase tracking-wider block">Operation Code Name</label>
+                  <label className="text-[11px] text-[var(--theme-text-muted)] font-mono uppercase tracking-wider block">
+                    Operation Code Name <span className="text-[#00daf3]">*</span>
+                  </label>
                   <input
                     type="text"
                     value={newCodeName}
-                    onChange={(e) => setNewCodeName(e.target.value)}
+                    onChange={(e) => {
+                      setNewCodeName(e.target.value);
+                      if (formError) setFormError(null);
+                    }}
                     placeholder="e.g. OP MIDNIGHT"
-                    className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
+                    className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252] uppercase"
                     required
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] text-[#949ca8] font-mono uppercase tracking-wider block">Incident Location</label>
+                <label className="text-[11px] text-[var(--theme-text-muted)] font-mono uppercase tracking-wider block">
+                  Incident Location <span className="text-[#00daf3]">*</span>
+                </label>
                 <input
                   type="text"
                   value={newLocation}
-                  onChange={(e) => setNewLocation(e.target.value)}
+                  onChange={(e) => {
+                    setNewLocation(e.target.value);
+                    if (formError) setFormError(null);
+                  }}
                   placeholder="e.g. 520 Madison Ave Suite 400"
                   className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
                   required
@@ -331,11 +460,16 @@ export const CaseLogScreen: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] text-[#949ca8] font-mono uppercase tracking-wider block">Lead Investigator</label>
+                <label className="text-[11px] text-[var(--theme-text-muted)] font-mono uppercase tracking-wider block">
+                  Lead Investigator <span className="text-[#00daf3]">*</span>
+                </label>
                 <input
                   type="text"
                   value={newLead}
-                  onChange={(e) => setNewLead(e.target.value)}
+                  onChange={(e) => {
+                    setNewLead(e.target.value);
+                    if (formError) setFormError(null);
+                  }}
                   placeholder="e.g. Det. Insp. Sarah Jenkins"
                   className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
                   required
@@ -343,30 +477,48 @@ export const CaseLogScreen: React.FC = () => {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[11px] text-[#949ca8] font-mono uppercase tracking-wider block">Incident Brief & Preliminary Intelligence</label>
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] text-[var(--theme-text-muted)] font-mono uppercase tracking-wider block">
+                    Incident Brief & Preliminary Intelligence
+                  </label>
+                  <span className="text-[10px] font-mono text-[var(--theme-text-dim)] uppercase">Optional</span>
+                </div>
                 <textarea
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
-                  rows={4}
-                  placeholder="Summary of breach, initial evidence recovered, suspect details..."
+                  rows={3}
+                  placeholder="Summary of incident, initial dispatch context, or scope of investigation..."
                   className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-3 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252] resize-none"
                 />
               </div>
 
-              <div className="pt-4 mt-2 border-t border-white/5 flex items-center justify-end space-x-3">
-                <button
-                  type="button"
-                  onClick={() => setIsCreateModalOpen(false)}
-                  className="case-modal-cancel-btn px-4 py-2.5 rounded-xl bg-[#1a1d24] text-[#949ca8] hover:text-[#f0f2f5] hover:bg-[#20242e] border border-transparent hover:border-white/10 text-xs font-semibold transition-all"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#00daf3] to-[#00b5cc] hover:from-[#00b5cc] hover:to-[#00daf3] text-[#05282e] text-xs font-bold shadow-[0_0_15px_rgba(0,218,243,0.3)] transition-all"
-                >
-                  Create & Open Case
-                </button>
+              <div className="pt-4 mt-2 border-t border-[var(--theme-border-subtle)] flex items-center justify-between gap-3">
+                <div>
+                  {hasDraftInput && (
+                    <button
+                      type="button"
+                      onClick={resetDraftForm}
+                      className="text-[11px] font-mono text-[var(--theme-text-muted)] hover:text-[#ef4444] transition-colors"
+                    >
+                      Reset Form
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center space-x-3">
+                  <button
+                    type="button"
+                    onClick={handleCloseModal}
+                    className="case-modal-cancel-btn px-4 py-2.5 rounded-xl bg-[#1a1d24] text-[#949ca8] hover:text-[#f0f2f5] hover:bg-[#20242e] border border-transparent hover:border-white/10 text-xs font-semibold transition-all"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#00daf3] to-[#00b5cc] hover:from-[#00b5cc] hover:to-[#00daf3] text-[#05282e] text-xs font-bold shadow-[0_0_15px_rgba(0,218,243,0.3)] transition-all"
+                  >
+                    Initialize Local Docket
+                  </button>
+                </div>
               </div>
             </form>
           </div>

@@ -89,32 +89,39 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     lead: string;
     description: string;
   }) => {
+    const normalizedCaseId = caseId.trim().toUpperCase();
+    const normalizedCodeName = codeName.trim().toUpperCase();
+    const trimmedLocation = location.trim();
+    const trimmedLead = lead.trim();
+    const trimmedDescription = description.trim();
+    const genesisHash = Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+
     const newCase: CaseItem = {
       id: `case-${Date.now()}`,
-      caseId: caseId.trim().toUpperCase(),
-      codeName: codeName.trim().toUpperCase(),
+      caseId: normalizedCaseId,
+      codeName: normalizedCodeName,
       status: "ACTIVE_RECONSTRUCTION",
       incidentDate: new Date().toISOString().replace('T', ' ').substring(0, 16) + ' EST',
-      incidentLocation: location.trim(),
-      leadInvestigator: lead.trim(),
+      incidentLocation: trimmedLocation,
+      leadInvestigator: trimmedLead,
       jurisdiction: "NYPD SPECIAL INVESTIGATIONS DIVISION",
-      courtReadinessScore: 85.0,
-      currentMerkleRoot: "0x" + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
-      description: description.trim() || "New forensic investigation initiated via CHRONOS platform.",
+      courtReadinessScore: 0,
+      currentMerkleRoot: genesisHash,
+      description: trimmedDescription || "New forensic investigation docket initialized in local workspace. Awaiting evidence intake.",
       evidence: [],
       timeline: [
         {
           id: `TL-GENESIS-${Date.now()}`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           isoTime: new Date().toISOString(),
-          title: "Investigation Opened & Incident Logged",
+          title: "Investigation Docket Initialized",
           type: "DIGITAL",
-          source: "Dispatch Log",
-          hash: "0x" + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
+          source: "Case Registry",
+          hash: genesisHash.slice(0, 16),
           driftMs: 0,
           verified: true,
-          location: location.trim(),
-          description: `Case ${caseId} officially assigned to ${lead}.`
+          location: trimmedLocation,
+          description: `Local investigation docket ${normalizedCaseId} initialized and assigned to ${trimmedLead}.`
         }
       ],
       suspects: [],
@@ -122,10 +129,10 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
         {
           blockIndex: 1,
           timestamp: new Date().toLocaleString(),
-          actor: lead,
-          action: `GENESIS // ${codeName}`,
+          actor: trimmedLead,
+          action: `GENESIS // ${normalizedCodeName}`,
           previousHash: "0000000000000000000000000000000000000000000000000000000000000000",
-          blockHash: "0x" + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
+          blockHash: genesisHash,
           evidenceId: "GENESIS",
           signature: "ECDSA-secp256k1: autogen_case_genesis",
           status: "CRYPTOGRAPHICALLY_VERIFIED"
@@ -135,18 +142,29 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
         {
           id: `CONST-${Date.now()}`,
           amendment: "4TH AMENDMENT",
-          title: "Initial Probable Cause Assessment",
-          status: "COMPLIANT",
-          description: "Preliminary warrant threshold established.",
+          title: "Pending Warrant & Evidence Intake",
+          status: "WARNING",
+          description: "Local investigation docket initialized with 0 evidence items. Warrant references and custody attestations must be recorded as evidence is ingested.",
           evidenceId: "GENESIS",
-          mitigation: "Judicial oversight logged."
+          mitigation: "Attach warrant documentation and chain-of-custody records during field evidence intake."
         }
       ],
       debateTurns: []
     };
 
     setCases(prev => [newCase, ...prev]);
-    switchCase(newCase.id);
+    setActiveCaseId(newCase.id);
+    setSelectedEvidence(null);
+    setSelectedSuspect(null);
+    setCopilotMessages(prev => [
+      ...prev,
+      {
+        id: `msg-${Date.now()}`,
+        sender: "CHRONOS_AI",
+        text: `Initialized local investigation docket ${newCase.caseId} (${newCase.codeName}) assigned to ${newCase.leadInvestigator}. 0 evidence items loaded — ready for field intake.`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      }
+    ]);
   };
 
   const deleteCase = (caseId: string) => {
