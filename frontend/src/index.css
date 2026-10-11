@@ -596,6 +596,15 @@ html.light .bg-\[\#0D0D0D\] {
   color: #38bdf8 !important;
 }
 
+/* Light theme badge overrides for Debate Arena */
+html.light .text-\[\#949ca8\].bg-\[\#0a0b0d\] {
+  background-color: rgba(228, 236, 244, 0.85) !important;
+}
+html.light .text-\[\#00daf3\].bg-\[\#0a0b0d\]\/80 {
+  background-color: rgba(228, 236, 244, 0.70) !important;
+}
+
+
 /* Text Hierarchy */
 html.light h1,
 html.light h2,
