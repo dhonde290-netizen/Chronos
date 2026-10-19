@@ -11,6 +11,7 @@ from backend.app.vision.gait_engine import (
 )
 
 from backend.app.vision.photo_engine import PhotoForensicEngine, PhotoMetadata
+from backend.app.vision.video_engine import VideoForensicEngine, VideoMetadata, TrackedEntityTrajectory
 
 __all__ = [
     "VideoFrameExtractor",
@@ -22,4 +23,7 @@ __all__ = [
     "SkeletalKeypoints3D",
     "PhotoForensicEngine",
     "PhotoMetadata",
+    "VideoForensicEngine",
+    "VideoMetadata",
+    "TrackedEntityTrajectory",
 ]

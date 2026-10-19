@@ -17,6 +17,7 @@ from backend.app.api.deps import get_orchestrator, require_roles, get_db_session
 from backend.app.orchestration import MasterOrchestrator
 from backend.app.reasoning import CausalActionSequencer, GraphRAGPromptBuilder, SMTPhysicsSolver
 from backend.app.vision.photo_engine import PhotoForensicEngine
+from backend.app.vision.video_engine import VideoForensicEngine
 from backend.app.vision.frame_extractor import VideoFrameExtractor
 from backend.app.vision.detector import ForensicObjectDetector
 from backend.app.vision.gait_engine import BiometricGaitEngine, GaitKinematicProfile
@@ -187,7 +188,7 @@ async def ingest_video(
     user: dict[str, Any] = Depends(require_roles([SwornRoleEnum.FIRST_RESPONDER, SwornRoleEnum.LEAD_DETECTIVE, SwornRoleEnum.LAB_EXAMINER])),
     db: AsyncSession = Depends(get_db_session),
 ) -> dict[str, Any]:
-    """Ingests CCTV surveillance video, extracts uniform keyframes, and runs forensic detections."""
+    """Ingests CCTV surveillance video, extracts keyframes, detects objects, runs entity tracking & gait extraction."""
     case = orchestrator.cases.get(case_number)
     if not case:
         raise HTTPException(status_code=404, detail=f"Case #{case_number} not found.")
@@ -196,65 +197,61 @@ async def ingest_video(
     if not file_bytes:
         raise HTTPException(status_code=400, detail="Empty video file bitstream.")
 
-    suffix = f".{file.filename.split('.')[-1]}" if file.filename and "." in file.filename else ".mp4"
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
-        tmp.write(file_bytes)
-        tmp_path = tmp.name
-
-    try:
-        keyframes = VideoFrameExtractor.extract_keyframes(tmp_path, n_frames=n_keyframes)
-    finally:
-        try:
-            os.unlink(tmp_path)
-        except Exception:
-            pass
-
-    session = get_onnx_session()
-    all_sightings: list[dict[str, Any]] = []
+    filename = file.filename or "surveillance.mp4"
+    analysis = VideoForensicEngine.analyze_video(
+        video_bytes=file_bytes,
+        filename=filename,
+        n_keyframes=n_keyframes,
+        extract_gait=True,
+    )
 
     tag = f"CCTV-{uuid.uuid4().hex[:8].upper()}"
+    meta = analysis["metadata"]
+
     cctv_evidence = CCTVVideoEvidence(
         evidence_tag=tag,
         case_id=case.id,
-        description=f"{description} (Camera: {camera_id}, Keyframes: {len(keyframes)})",
+        description=f"{description} (Camera: {camera_id}, Keyframes: {analysis['total_keyframes']}, Tracks: {len(analysis['trajectories'])})",
         collected_by=user.get("sub", "OFFICER"),
         gps_latitude=0.0,
         gps_longitude=0.0,
         camera_id=camera_id,
-        duration_seconds=float(len(keyframes)),
-        frame_rate_fps=30.0,
-        resolution=f"{keyframes[0].width}x{keyframes[0].height}" if keyframes else "1920x1080",
-        file_format=suffix.lstrip("."),
+        duration_seconds=float(meta.get("duration_seconds", len(analysis["sightings"]))),
+        fps=float(meta.get("fps", 30.0)),
+        resolution=meta.get("resolution", "1920x1080"),
+        file_format=filename.split(".")[-1].lower() if "." in filename else "mp4",
         file_size_bytes=len(file_bytes),
         source_device=f"CCTV DVR [{camera_id}]",
+        sha256_hash=analysis["sha256_hash"],
+        metadata={
+            "analysis": analysis,
+            "filename": filename,
+            "location_name": location,
+        },
     )
 
-    for kf in keyframes:
-        if kf.image_bytes and session:
-            nparr = np.frombuffer(kf.image_bytes, np.uint8)
-            frame_bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-            if frame_bgr is not None:
-                dets = ForensicObjectDetector.detect_from_frame(frame_bgr, onnx_session=session)
-                for d in dets:
-                    sighting = cctv_evidence.add_sighting(
-                        timestamp_sec=kf.timestamp_sec,
-                        label=d.label,
-                        confidence=d.confidence,
-                        bounding_box=d.bounding_box,
-                        color_label=d.color_attribute,
-                        frame_index=kf.frame_index,
-                    )
-                    all_sightings.append(sighting.to_dict())
+    for s in analysis["sightings"]:
+        cctv_evidence.add_sighting(
+            timestamp_sec=s["timestamp_sec"],
+            label=s["label"],
+            confidence=s["confidence"],
+            bounding_box=tuple(s["bounding_box"]),
+            color_label=s.get("color_attribute"),
+            frame_index=s.get("frame_index"),
+        )
 
     ingest_res = await orchestrator.ingest_evidence(cctv_evidence, raw_file_bytes=file_bytes, db=db)
     return {
         "status": "INGESTED_AND_SEALED",
         "evidence_tag": tag,
         "camera_id": camera_id,
-        "total_keyframes": len(keyframes),
-        "total_sightings": len(all_sightings),
-        "sightings": all_sightings,
-        "sha256_hash": cctv_evidence.sha256_hash,
+        "total_keyframes": analysis["total_keyframes"],
+        "total_sightings": analysis["total_sightings"],
+        "sightings": analysis["sightings"],
+        "trajectories": analysis["trajectories"],
+        "gait_profile": analysis["gait_profile"],
+        "integrity": analysis["integrity"],
+        "sha256_hash": analysis["sha256_hash"],
         "merkle_root": ingest_res.get("merkle_root"),
     }
 

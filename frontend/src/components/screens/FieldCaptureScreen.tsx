@@ -351,7 +351,7 @@ export const FieldCaptureScreen: React.FC = () => {
                 </div>
               )}
 
-              {/* Video Keyframe Detections if available */}
+              {/* Video Keyframe Detections & Trajectories if available */}
               {videoAnalysis && (
                 <div className="p-3 rounded-lg bg-[#0b0c0e]/90 border border-white/10 space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-semibold text-[#f0f2f5]">
@@ -364,6 +364,14 @@ export const FieldCaptureScreen: React.FC = () => {
                   <div className="text-[10px] text-[#949ca8] font-mono space-y-1">
                     <div>Keyframes Sampled: <span className="text-[#f0f2f5]">{videoAnalysis.total_keyframes}</span></div>
                     <div>Camera ID: <span className="text-[#f0f2f5]">{videoAnalysis.camera_id}</span></div>
+                    {videoAnalysis.integrity && (
+                      <div>Stream Integrity: <span className={videoAnalysis.integrity.tampering_detected ? 'text-[#ef4444]' : 'text-[#10b981]'}>
+                        {videoAnalysis.integrity.tampering_detected ? 'TAMPER / DROP WARNING' : 'VERIFIED BITSTREAM'}
+                      </span></div>
+                    )}
+                    {videoAnalysis.trajectories && videoAnalysis.trajectories.length > 0 && (
+                      <div>Continuous Tracks: <span className="text-[#00daf3]">{videoAnalysis.trajectories.length} Trajectories</span></div>
+                    )}
                   </div>
                   {videoAnalysis.sightings.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">

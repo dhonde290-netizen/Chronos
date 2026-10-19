@@ -47,6 +47,23 @@ export interface VideoSighting {
   frame_index: number;
 }
 
+export interface EntityTrajectory {
+  track_id: number;
+  label: string;
+  dominant_color?: string;
+  start_time_sec: number;
+  end_time_sec: number;
+  sightings_count: number;
+  avg_confidence: number;
+  bounding_boxes: Array<{
+    frame_index: number;
+    timestamp_sec: number;
+    bounding_box: [number, number, number, number];
+    color?: string;
+  }>;
+  gait_profile?: Record<string, any>;
+}
+
 export interface VideoForensicResponse {
   status: string;
   evidence_tag: string;
@@ -54,6 +71,15 @@ export interface VideoForensicResponse {
   total_keyframes: number;
   total_sightings: number;
   sightings: VideoSighting[];
+  trajectories?: EntityTrajectory[];
+  integrity?: {
+    is_valid: boolean;
+    drop_frame_rate: number;
+    avg_frame_brightness: number;
+    avg_laplacian_sharpness: number;
+    tampering_detected: boolean;
+  };
+  gait_profile?: Record<string, any>;
   sha256_hash: string;
   merkle_root?: string;
 }
