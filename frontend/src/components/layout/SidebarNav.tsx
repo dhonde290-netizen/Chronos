@@ -35,10 +35,10 @@ export const SidebarNav: React.FC = () => {
     <aside 
       className={`${
         isCollapsed ? 'w-16' : 'w-60'
-      } bg-[#0b0c0e]/60 backdrop-blur-md border-r border-white/5 flex flex-col justify-between select-none z-20 shrink-0 h-[calc(100vh-4rem)] sticky top-16 shadow-[4px_0_24px_rgba(0,0,0,0.2)] transition-all duration-300`}
+      } bg-[#0b0c0e]/60 backdrop-blur-md border-r border-white/5 flex flex-col justify-between select-none z-20 shrink-0 h-full shadow-[4px_0_24px_rgba(0,0,0,0.2)] transition-all duration-300`}
     >
       {/* Navigation Links */}
-      <div className="py-5 px-3 space-y-1.5 overflow-y-auto overflow-x-hidden">
+      <div className="flex-1 min-h-0 py-5 px-3 space-y-1.5 overflow-y-auto overflow-x-hidden">
         <div className={`flex items-center ${isCollapsed ? 'justify-center pb-3' : 'justify-between px-3 pb-3'}`}>
           {!isCollapsed && (
             <span className="text-[10px] font-mono font-bold tracking-widest text-[#626a78] uppercase truncate">

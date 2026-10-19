@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { CaseProvider } from './context/CaseContext';
 import { TopHeader } from './components/layout/TopHeader';
@@ -18,38 +19,39 @@ import { DebateArenaScreen } from './components/screens/DebateArenaScreen';
 import { ProtectedRoute } from './components/guards/ProtectedRoute';
 
 const MainLayout = () => (
-  <>
+  <div className="flex-1 flex flex-col min-h-0 h-full overflow-hidden">
     <TopHeader />
 
     {/* Body with Left Navigation Drawer & Main Content Viewport */}
-    <div className="flex-1 flex flex-row min-w-0 relative z-10">
+    <div className="flex-1 flex flex-row min-w-0 min-h-0 relative z-10 overflow-hidden">
       <SidebarNav />
       
-      <main className="flex-1 flex flex-col min-w-0 relative">
+      <main className="flex-1 flex flex-col min-w-0 min-h-0 relative overflow-y-auto overflow-x-hidden">
         <Outlet />
       </main>
     </div>
 
     <CopilotHUD />
-  </>
+  </div>
 );
 
 export function App() {
   return (
-    <AuthProvider>
-      <CaseProvider>
-        <BrowserRouter>
-          <div className="min-h-screen bg-[#0e0e0e] text-[#e2e4e9] flex flex-col font-sans relative overflow-hidden">
-            {/* Stitch Atmospheric Background Layer */}
-            <div className="fixed inset-0 z-0 pointer-events-none">
-              <div 
-                className="absolute inset-0 bg-cover bg-center w-full h-full opacity-60 mix-blend-screen"
-                style={{
-                  backgroundImage: `url('https://lh3.googleusercontent.com/aida/AP1WRLvNh70lyc5oANTxovb14AjhH1vZpN6gfz2bLBgcaaiwl-_ODYqQhe-WcV08ECw3xHNh1zEz33SFwM79b_RLWRKj5ZmaOmM4yXz4VPCr4j7AwcJECELesm0zeNDXFfpGeBxb70oM6al_PbJJYO3fpOdKWLPdK6kkTuN4Vjbj6OVs1qS4PK4Jl_gKiCU5cSFdbPnOEtDR2wxAtsQmGThufSvRpNCcmZMWuEDkp7wqtdbJt5mVUUZ1u3swOhA')`
-                }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-br from-[#0b0c0e]/75 via-[#0e1015]/65 to-[#14171f]/75" />
-            </div>
+    <ThemeProvider>
+      <AuthProvider>
+        <CaseProvider>
+          <BrowserRouter>
+            <div className="h-screen bg-[#0e0e0e] text-[#e2e4e9] flex flex-col font-sans relative overflow-hidden">
+              {/* Stitch Atmospheric Background Layer */}
+              <div className="fixed inset-0 z-0 pointer-events-none">
+                <div 
+                  className="absolute inset-0 bg-cover bg-center w-full h-full opacity-60 mix-blend-screen stitch-atmospheric-bg"
+                  style={{
+                    backgroundImage: `url('https://lh3.googleusercontent.com/aida/AP1WRLvNh70lyc5oANTxovb14AjhH1vZpN6gfz2bLBgcaaiwl-_ODYqQhe-WcV08ECw3xHNh1zEz33SFwM79b_RLWRKj5ZmaOmM4yXz4VPCr4j7AwcJECELesm0zeNDXFfpGeBxb70oM6al_PbJJYO3fpOdKWLPdK6kkTuN4Vjbj6OVs1qS4PK4Jl_gKiCU5cSFdbPnOEtDR2wxAtsQmGThufSvRpNCcmZMWuEDkp7wqtdbJt5mVUUZ1u3swOhA')`
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#0b0c0e]/75 via-[#0e1015]/65 to-[#14171f]/75 stitch-atmospheric-gradient" />
+              </div>
 
             <Routes>
               {/* Public Routes */}
@@ -75,6 +77,7 @@ export function App() {
         </BrowserRouter>
       </CaseProvider>
     </AuthProvider>
+  </ThemeProvider>
   );
 }
 
