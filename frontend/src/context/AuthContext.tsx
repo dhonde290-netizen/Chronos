@@ -61,6 +61,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const logout = () => {
+    sessionStorage.removeItem('chronos_case_selected');
     authService.logout();
     setUser(null);
   };

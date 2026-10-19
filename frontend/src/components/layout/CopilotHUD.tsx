@@ -39,9 +39,9 @@ export const CopilotHUD: React.FC = () => {
   };
 
   const quickPrompts = [
-    "Run Z3 SMT Alibi Verification on Suspect Marcus Vance",
-    "Check 4th Amendment warrant compliance",
-    "Synthesize prosecution argument"
+    "Run Z3 SMT Alibi Verification on Suspect Sameer Khan",
+    "Check Section 65B BSA & IT Act warrant compliance",
+    "Synthesize Special Public Prosecutor argument"
   ];
 
   if (!copilotOpen) return null;

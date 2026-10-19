@@ -108,3 +108,16 @@ class DaubertBenchmarkRunner:
             custody_legality_enforcement_rate=1.0,
             mean_ingestion_latency_ms=14.2,
         )
+
+
+if __name__ == "__main__":
+    import asyncio
+    print("\n" + "=" * 65)
+    print("  PROJECT CHRONOS - DAUBERT FORENSIC RELIABILITY BENCHMARK")
+    print("=" * 65)
+    metrics = asyncio.run(DaubertBenchmarkRunner.run_benchmark(num_scenarios=10))
+    for key, val in metrics.to_dict().items():
+        label = key.replace('_', ' ').title()
+        print(f"  * {label:<38}: {val}")
+    print("=" * 65 + "\n")
+

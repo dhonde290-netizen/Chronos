@@ -49,4 +49,6 @@ Thumbs.db
 # YOLO11n ONNX model (auto-downloaded on first run)
 backend/models/*.onnx
 backend/models/*.pt
+models/*.onnx
+models/*.pt
 

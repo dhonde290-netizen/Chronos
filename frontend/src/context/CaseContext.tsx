@@ -37,6 +37,9 @@ interface CaseContextType {
   switchCase: (caseId: string) => void;
   createCase: (caseData: { caseId: string; codeName: string; location: string; lead: string; description: string }) => void;
   deleteCase: (caseId: string) => void;
+  isCaseSelected: boolean;
+  enterCase: (caseId: string) => void;
+  exitToArchives: () => void;
 }
 
 const CaseContext = createContext<CaseContextType | undefined>(undefined);
@@ -48,6 +51,9 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [selectedSuspect, setSelectedSuspect] = useState<Suspect | null>(INITIAL_CASES[0].suspects[0]);
   const [copilotOpen, setCopilotOpen] = useState<boolean>(false);
   const [isMerkleVerified, setIsMerkleVerified] = useState<boolean>(true);
+  const [isCaseSelected, setIsCaseSelected] = useState<boolean>(() => {
+    return sessionStorage.getItem('chronos_case_selected') === 'true';
+  });
 
   // Derive active case
   const activeCase = useMemo(() => {
@@ -82,6 +88,17 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const enterCase = (caseId: string) => {
+    switchCase(caseId);
+    setIsCaseSelected(true);
+    sessionStorage.setItem('chronos_case_selected', 'true');
+  };
+
+  const exitToArchives = () => {
+    setIsCaseSelected(false);
+    sessionStorage.removeItem('chronos_case_selected');
+  };
+
   const createCase = ({ caseId, codeName, location, lead, description }: {
     caseId: string;
     codeName: string;
@@ -101,10 +118,10 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       caseId: normalizedCaseId,
       codeName: normalizedCodeName,
       status: "ACTIVE_RECONSTRUCTION",
-      incidentDate: new Date().toISOString().replace('T', ' ').substring(0, 16) + ' EST',
+      incidentDate: new Date().toISOString().replace('T', ' ').substring(0, 16) + ' IST',
       incidentLocation: trimmedLocation,
       leadInvestigator: trimmedLead,
-      jurisdiction: "NYPD SPECIAL INVESTIGATIONS DIVISION",
+      jurisdiction: "MUMBAI POLICE // SPECIAL CYBER CRIME & FORENSICS WING",
       courtReadinessScore: 0,
       currentMerkleRoot: genesisHash,
       description: trimmedDescription || "New forensic investigation docket initialized in local workspace. Awaiting evidence intake.",
@@ -141,17 +158,19 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       constitutionalItems: [
         {
           id: `CONST-${Date.now()}`,
-          amendment: "4TH AMENDMENT",
-          title: "Pending Warrant & Evidence Intake",
+          amendment: "SEC 63 BSA / IEA 65B",
+          title: "Pending Warrant & Section 65B Evidence Intake",
           status: "WARNING",
-          description: "Local investigation docket initialized with 0 evidence items. Warrant references and custody attestations must be recorded as evidence is ingested.",
+          description: "Local investigation docket initialized with 0 evidence items. Panch witness attestations, statutory search warrants, and Sec 65B electronic certificates must be recorded as evidence is ingested.",
           evidenceId: "GENESIS",
-          mitigation: "Attach warrant documentation and chain-of-custody records during field evidence intake."
+          mitigation: "Attach Section 65B (BSA Sec 63) certificate and dual Panch witness custody records during field evidence intake."
         }
       ],
       debateTurns: []
     };
 
+    setIsCaseSelected(true);
+    sessionStorage.setItem('chronos_case_selected', 'true');
     setCases(prev => [newCase, ...prev]);
     setActiveCaseId(newCase.id);
     setSelectedEvidence(null);
@@ -194,17 +213,17 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       let hash = "a4f8d2e...91";
       const q = query.toLowerCase();
 
-      if (q.includes("alibi") || q.includes("speed") || q.includes("diner") || q.includes("queens")) {
-        reply = "⚡ SMT-Z3 Contradiction Verified: Suspect Marcus Vance swiped POS card at Queens diner at 23:42:10 EST. CCTV Alleyway Cam #04 captures his gait signature at 48 Wall St at 23:55:00 EST. Delta time: 12.8 minutes over 14.8 miles requires constant 69.4 mph through downtown Manhattan traffic grid (Speed Limit: 25 mph). Mathematically proven physically impossible under Z3 theorem prover.";
+      if (q.includes("alibi") || q.includes("speed") || q.includes("powai") || q.includes("diner") || q.includes("sameer") || q.includes("marcus")) {
+        reply = "⚡ SMT-Z3 Contradiction Verified: Suspect Sameer Khan initiated UPI transaction at Powai café at 23:42:10 IST. CCTV BKC Cam #04 captures his gait signature at BKC Vault at 23:55:00 IST. Delta time: 12.8 minutes over 18.2 km requires sustained 85.3 km/h through JVLR/SCLR congestion. Mathematically proven physically impossible under Z3 theorem prover.";
         hash = "98234fa...20";
       } else if (q.includes("gait") || q.includes("cctv") || q.includes("video") || q.includes("skeleton")) {
-        reply = "📹 Biometric Gait Analysis complete: 2D Pose estimation extracted 34.2° left knee flexion and 118 spm cadence. Correlates with Marcus Vance orthopedic surgery record (2024 left ACL repair) with 94.2% cosine similarity match.";
+        reply = "📹 Biometric Gait Analysis complete: 2D Pose estimation extracted 34.2° left knee flexion and 118 spm cadence. Correlates with Sameer Khan's orthopedic hospital record (left ACL reconstruction) with 94.2% cosine similarity match under Sec 65B certified CCTV stream.";
         hash = "c901284...ca";
       } else if (q.includes("dna") || q.includes("swab") || q.includes("fingerprint")) {
-        reply = "🧬 Epithelial DNA Swab from Keypad #7 yielded 16-locus CODIS STR profile matching Marcus Vance. Random Match Probability: 1 in 4.8 Billion. Chain of Custody signed by Tech Gomez (Block #3).";
+        reply = "🧬 Epithelial DNA Swab from Keypad #7 yielded 16-locus CFSL STR profile matching suspect Sameer Khan. Random Match Probability: 1 in 5.2 Billion. Chain of Custody signed by Tech Smita Jadhav with dual Panch witness attestation (Block #3).";
         hash = "3b927e1...02";
-      } else if (q.includes("warrant") || q.includes("4th") || q.includes("legal") || q.includes("admissible")) {
-        reply = "⚖️ Constitutional Audit: Exigent circumstances entry into Sub-Level 3 validated under Warrant #2026-CR-901. Zero Fruit-of-the-Poisonous-Tree taint detected. Daubert Standard satisfied for Z3 physics and gait neural network.";
+      } else if (q.includes("warrant") || q.includes("legal") || q.includes("admissible") || q.includes("65b") || q.includes("bsa") || q.includes("4th")) {
+        reply = "⚖️ Statutory & Constitutional Audit: Exigent entry into Sub-Level 2 validated under Warrant #CMM-MUM-2026-901. Section 65B IEA / Sec 63 BSA certificate verified for electronic bitstreams. Article 20(3) and 21 (Puttaswamy privacy doctrine) fully satisfied.";
         hash = "e3b0c44...55";
       } else {
         reply = `🔍 GraphRAG Subgraph Query: Cross-referencing "${query}" across active case (${activeCase.caseId}) evidence nodes and Merkle-DAG ledger entries.`;
@@ -276,7 +295,10 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       verifyMerkleChain,
       switchCase,
       createCase,
-      deleteCase
+      deleteCase,
+      isCaseSelected,
+      enterCase,
+      exitToArchives
     }}>
       {children}
     </CaseContext.Provider>

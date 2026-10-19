@@ -65,7 +65,8 @@ export const DashboardScreen: React.FC = () => {
           <button
             onClick={() => {
               setCopilotOpen(true);
-              sendCopilotQuery("Run Z3 SMT Alibi Verification on Suspect Marcus Vance");
+              const targetName = selectedSuspect?.name || suspects[0]?.name || 'Sameer Khan';
+              sendCopilotQuery(`Run Z3 SMT Alibi Verification on Suspect ${targetName}`);
             }}
             className="group relative px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00daf3] to-[#00b5cc] text-[#05282e] font-bold text-xs flex items-center space-x-2 transition-all shadow-[0_0_20px_rgba(0,218,243,0.25)] hover:shadow-[0_0_30px_rgba(0,218,243,0.4)] hover:-translate-y-0.5 overflow-hidden"
           >

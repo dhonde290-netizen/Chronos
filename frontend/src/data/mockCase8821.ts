@@ -1,11 +1,11 @@
 import type { EvidenceItem, TimelineEvent, Suspect, MerkleDAGBlock, ConstitutionalAuditItem, DebateTurn } from '../types/forensic';
 
 export const CASE_METADATA = {
-  caseId: "CASE-8821",
-  codeName: "OPERATION BROKEN LEDGER",
-  jurisdiction: "NYPD MAJOR CASE SQUAD // CYBER & FORENSIC DIVISION",
-  incidentLocation: "Manhattan Financial District // 48 Wall St Vault Sub-Level 3",
-  leadInvestigator: "Det. Insp. Marcus Cross (Badge #4902)",
+  caseId: "CASE-MH-8821",
+  codeName: "OPERATION TRISHUL HAWALA",
+  jurisdiction: "MUMBAI POLICE CRIME BRANCH // CYBER & ECONOMIC OFFENCES CELL",
+  incidentLocation: "Bandra Kurla Complex (BKC), Mumbai // Reserve Bank Clearing Vault Sub-Level 2",
+  leadInvestigator: "ACP Vikram Rathore, IPS (Badge #MH-4902)",
   currentMerkleRoot: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   status: "ACTIVE // SMT SOLVER VERIFIED",
   createdDate: "2026-08-19T21:30:00Z",
@@ -16,100 +16,100 @@ export const CASE_METADATA = {
 export const MOCK_SUSPECTS: Suspect[] = [
   {
     id: "SUSPECT-001",
-    name: "Marcus \"Cipher\" Vance",
+    name: "Sameer \"Cipher\" Khan",
     alias: "The Keymaster",
-    role: "Primary Suspect // Ex-Security Architect",
+    role: "Primary Suspect // Ex-Core Banking Systems Architect",
     threatLevel: "CRITICAL",
     gaitMatchConfidence: 94.2,
     alibiStatus: "BUSTED_SMT",
     avatarUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuArAMytL9bgRtmaP7qDwx32pPsXfrClLVi1xZm0LYdL5qptJFkUZy5gelhJmG-w0616Qtqmp0hPk9WWGpBmZ2zsrnDkReeHmyxlUI-CE6X81kmcZRbbXihEEv1T2RxccQZnngY1ISDuvx_86D_0_Z6Ym9NxU2V9UI1pAKZ2rbrAx8qtmNPjJk0oxe_p0wUP0SNghTXyqH8g0ZcDhHyIT4hQbwmgk2Xg6EmEoL0ANpMFHYy0AN5Isg2N",
-    knownLocation: "Astoria, Queens // Last ping 23:42:10",
-    vehicle: "2023 Black Audi S5 (Plate: NY-7X992)",
-    notes: "Alibi claimed diner attendance at 23:42. Z3 SMT solver proved physical impossibility to reach Manhattan vault by 23:55:00."
+    knownLocation: "Powai Hiranandani, Mumbai // Last ping 23:42:10 IST",
+    vehicle: "2023 Black Mahindra XUV700 (Plate: MH 02 FB 7091)",
+    notes: "Alibi claimed attendance at Powai café at 23:42 IST. Z3 SMT solver proved physical impossibility to reach BKC vault by 23:55:00 IST across JVLR / Western Express congestion."
   },
   {
     id: "SUSPECT-002",
-    name: "Elena Rostova",
+    name: "Riya Sen",
     alias: "Proxy-9",
-    role: "Co-Conspirator // Hardware Mule",
+    role: "Co-Conspirator // Hardware Implant Mule",
     threatLevel: "HIGH",
     gaitMatchConfidence: 61.8,
     alibiStatus: "CONTRADICTED",
     avatarUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuAWm_8Wp6wKa2LklynZ9PrwvGay1qEN8Mg_a9cuJuBZuNR-Z5psCoHuv4HQ9Py_8bzi4Xcbdve1OznMpuKxQx91UHmvtgyS4z-iNOIeVXKHXbx5qT0nofBeCdcS23lC8cf9kAucDEkHWwmEzKwHJZVe6VUnYok37qEuE5WJ_vR6Jhw1tc1OZAe74cwokvFGmwtu8B-POAGyuR9liu-BZZO7gbrIKlF4uRirQw1vNUKnbcON5CowIqLe",
-    knownLocation: "Long Island City Warehouse",
-    vehicle: "Unknown Rideshare",
-    notes: "Provided specialized BadUSB keylogger device. Bluetooth MAC address found in alleyway packet dump."
+    knownLocation: "Vashi Infotech Park, Navi Mumbai",
+    vehicle: "White Hyundai Creta (MH 43 BD 1920)",
+    notes: "Supplied customized BadUSB keystroke injector. Hardware MAC address detected in BKC lane Wi-Fi probe packet capture."
   }
 ];
 
 export const MOCK_EVIDENCE: EvidenceItem[] = [
   {
     id: "EV-8821-001",
-    tagNumber: "NYPD-TAG-99401",
-    title: "Sig Sauer P320 9mm Semi-Automatic",
+    tagNumber: "MH-POL-TAG-99401",
+    title: "OFB 9mm 1A Service Pistol (Ordnance Factory Board)",
     type: "BALLISTICS",
     status: "COURT_ADMISSIBLE",
     hash: "a4f8d2e68493019bcfe20108849bca019284fa92019842bf901284910284ab91",
-    location: "Alleyway Dumpster // 42 Wall St",
-    timestamp: "2026-08-20 01:14:22 EST",
-    collector: "Officer D. Miller (Badge #8831)",
-    description: "Fired 9mm casing recovered behind HVAC unit. Microscopic rifling marks 100% match test-fire casing recovered from suspect apartment.",
+    location: "BKC G-Block Storm Drain // Near NSE Complex",
+    timestamp: "2026-08-20 01:14:22 IST",
+    collector: "Inspector Ramesh Sawant (Badge #MH-8831)",
+    description: "Fired 9mm spent casing recovered behind HVAC compressor. Microscopic striation patterns 100% match CFSL Kalina ballistic test-fire casing recovered from suspect apartment.",
     pinX: 24,
     pinY: 38,
-    tags: ["BALLISTICS", "STRIATION MATCH", "RECOVERED WEAPON"],
+    tags: ["BALLISTICS", "STRIATION MATCH", "CFSL KALINA", "RECOVERED WEAPON"],
     confidenceScore: 99.8,
     dualSignatures: {
-      officer: "D. Miller",
-      custodian: "V. Sterling (Vault Keeper)",
-      timestamp: "2026-08-20 02:00:15 EST"
+      officer: "Insp. R. Sawant",
+      custodian: "Dr. S. Kulkarni (FSL Kalina Vault)",
+      timestamp: "2026-08-20 02:00:15 IST"
     }
   },
   {
     id: "EV-8821-002",
-    tagNumber: "NYPD-TAG-99402",
-    title: "Rubber Ducky Custom Hardware Keylogger",
+    tagNumber: "MH-POL-TAG-99402",
+    title: "Hak5 Rubber Ducky Custom Keystroke Injector",
     type: "DIGITAL",
     status: "COURT_ADMISSIBLE",
     hash: "7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
-    location: "Server Rack B-04 // Sub-Level 3",
-    timestamp: "2026-08-20 00:45:10 EST",
-    collector: "Forensic Analyst K. Singh (Cert #402)",
-    description: "Injected 42,000 keystrokes in 1.4 seconds bypassing MFA biometric lock. Extracted RAM firmware flash matches suspect's GitHub private repository fork.",
+    location: "Core Switch Rack B-04 // Sub-Level 2",
+    timestamp: "2026-08-20 00:45:10 IST",
+    collector: "Forensic Analyst Dr. Priya Venkat (Cert #CFSL-402)",
+    description: "Injected 42,000 keystrokes in 1.4 seconds bypassing RBI 2-Factor Biometric authentication. Extracted firmware payload matches suspect's GitLab private repository. Certified under Section 65B IEA / Sec 63 BSA.",
     pinX: 52,
     pinY: 20,
-    tags: ["HARDWARE INTRUSION", "MEMORY DUMP", "FIRMWARE MATCH"],
+    tags: ["HARDWARE INTRUSION", "SEC 65B CERTIFIED", "FIRMWARE MATCH"],
     confidenceScore: 97.4
   },
   {
     id: "EV-8821-003",
-    tagNumber: "NYPD-TAG-99403",
-    title: "Biological Epithelial DNA Swab",
+    tagNumber: "MH-POL-TAG-99403",
+    title: "Epithelial Touch DNA Swab (Vault Keypad)",
     type: "BIOMETRIC",
     status: "COURT_ADMISSIBLE",
     hash: "3b927e1084fae902bc910284acba891029482019842bf901284910284ab91402",
     location: "Vault Keypad Button #7",
-    timestamp: "2026-08-20 02:10:00 EST",
-    collector: "Crime Scene Tech S. Gomez",
-    description: "16-locus STR profile match against CODIS state database. Random match probability: 1 in 4.8 billion.",
+    timestamp: "2026-08-20 02:10:00 IST",
+    collector: "Crime Scene Tech Smita Jadhav",
+    description: "16-locus STR DNA profile match against State Forensic Science Laboratory (Kalina) database. Random match probability: 1 in 5.2 billion.",
     pinX: 74,
     pinY: 45,
-    tags: ["DNA STR", "CODIS HIT", "KEYPAD SWAB"],
+    tags: ["DNA STR", "CFSL KALINA", "KEYPAD SWAB", "ART 20(3) COMPLIANT"],
     confidenceScore: 99.9
   },
   {
     id: "EV-8821-004",
-    tagNumber: "NYPD-TAG-99404",
-    title: "CCTV Surveillance Feed (Alleyway Cam #04)",
+    tagNumber: "MH-POL-TAG-99404",
+    title: "Mumbai Smart City CCTV Feed (BKC Cam #04)",
     type: "DIGITAL",
     status: "COURT_ADMISSIBLE",
     hash: "c901284fa92019842bf901284910284ab91a4f8d2e68493019bcfe20108849bca",
-    location: "Pine St & Nassau St Intersection",
-    timestamp: "2026-08-19 23:55:00 EST",
-    collector: "Det. Insp. Marcus Cross",
-    description: "Captures masked subject fleeing alleyway with distinctive left-limp gait posture matching Marcus Vance's knee reconstruction telemetry.",
+    location: "BKC Avenue 3 & Platinum Junction",
+    timestamp: "2026-08-19 23:55:00 IST",
+    collector: "ACP Vikram Rathore",
+    description: "Captures masked subject fleeing alleyway with distinctive left-limp gait posture matching Sameer Khan's knee reconstruction telemetry (34.2° left knee flexion). Section 65B certified.",
     pinX: 35,
     pinY: 70,
-    tags: ["CCTV", "GAIT MATCH 94.2%", "SMT VIOLATION"],
+    tags: ["CCTV", "GAIT MATCH 94.2%", "SMT VIOLATION", "SEC 65B"],
     alibiViolation: true,
     confidenceScore: 94.2,
     imageSrc: "https://lh3.googleusercontent.com/aida-public/AB6AXuAsEiwQ4KEPEZC6gMqgNes7z-ldVYvNp3f44lME12ILqnL_-MccGWf7s4alcs9OV_r6PnFWvLX21E9GCXkljXC2ZuojLt1t1XKWfSSnVzmM1vnxwF2gQEgnbiQGl4Gw2e0btKLbrQ-g-8BQVh_9D_n05vdvad7sT_Ukuszf6taaBh9ixdt_CxPALNAO4LdBjU81tB8226_x5PyrYCYJtWQ_bKPMAuLbj411tgmqgh1L-9wGsibExZm5"
@@ -119,71 +119,71 @@ export const MOCK_EVIDENCE: EvidenceItem[] = [
 export const MOCK_TIMELINE_EVENTS: TimelineEvent[] = [
   {
     id: "TL-001",
-    timestamp: "23:15:00 EST",
+    timestamp: "23:15:00 IST",
     isoTime: "2026-08-19T23:15:00",
-    title: "Perimeter Security Heartbeat Drop",
+    title: "Perimeter SCADA Heartbeat Drop",
     type: "DIGITAL",
-    source: "Syslog (Firewall-01)",
+    source: "Syslog (MTNL/BSNL Gateway-01)",
     hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     driftMs: 0,
     verified: true,
-    location: "Wall St Vault Gateway",
-    description: "Optical fiber line severed at manhole #42. Failover link failed to engage due to spoofed ARP table."
+    location: "BKC G-Block Vault Gateway",
+    description: "Optical fiber trunk severed at manhole #42. Failover link failed to engage due to spoofed ARP table."
   },
   {
     id: "TL-002",
-    timestamp: "23:42:10 EST",
+    timestamp: "23:42:10 IST",
     isoTime: "2026-08-19T23:42:10",
-    title: "Alleged Alibi Check-in (Queens Diner)",
+    title: "Alleged Alibi Check-in (Powai Café)",
     type: "TESTIMONIAL",
-    source: "Suspect Sworn Statement & Pos Transaction",
+    source: "Suspect Sworn Statement & UPI Transaction",
     hash: "98234fa901284910284ab91a4f8d2e68493019bcfe20108849bca019284fa920",
     driftMs: 14,
     verified: false,
     alibiViolation: {
-      contradictionWith: "CCTV Alleyway Cam #04 at 23:55:00",
-      distanceMiles: 14.8,
+      contradictionWith: "CCTV BKC Cam #04 at 23:55:00 IST",
+      distanceMiles: 11.3,
       deltaMinutes: 12.8,
-      requiredSpeedMph: 69.4,
-      physicsSolver: "SMT-Z3: SPEED_LIMIT_EXCEEDED (Max Grid Speed: 28 mph -> Impossible)"
+      requiredSpeedMph: 53.0,
+      physicsSolver: "SMT-Z3: SPEED_LIMIT_EXCEEDED (Max JVLR/SCLR Congestion Speed: 25 km/h -> Impossible)"
     },
-    location: "Silver Spoon Diner // Astoria, Queens",
-    description: "Suspect card swiped for coffee. POS terminal time synchronized via NTP. Distance to Wall St: 14.8 miles."
+    location: "The Coffee House // Hiranandani, Powai",
+    description: "Suspect UPI payment recorded for beverage. Bank server NTP synchronized. Distance to BKC Vault: 18.2 km (11.3 miles)."
   },
   {
     id: "TL-003",
-    timestamp: "23:55:00 EST",
+    timestamp: "23:55:00 IST",
     isoTime: "2026-08-19T23:55:00",
-    title: "Vault Door Physical Breach & Alleyway Exit",
+    title: "Vault Door Physical Breach & Rear Exit",
     type: "BIOMETRIC",
     source: "CCTV Cam #04 + Biometric Keypad Swab",
     hash: "c901284fa92019842bf901284910284ab91a4f8d2e68493019bcfe20108849bca",
     driftMs: -2,
     verified: true,
-    location: "48 Wall St Rear Alleyway",
-    description: "Subject captured fleeing on CCTV with 94.2% gait signature match. Epithelial DNA left on keypad confirmed.",
+    location: "BKC Reserve Vault Rear Fire Corridor",
+    description: "Subject captured fleeing on Smart City CCTV with 94.2% gait signature match. Epithelial DNA left on keypad button #7 confirmed.",
     mediaUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuAsEiwQ4KEPEZC6gMqgNes7z-ldVYvNp3f44lME12ILqnL_-MccGWf7s4alcs9OV_r6PnFWvLX21E9GCXkljXC2ZuojLt1t1XKWfSSnVzmM1vnxwF2gQEgnbiQGl4Gw2e0btKLbrQ-g-8BQVh_9D_n05vdvad7sT_Ukuszf6taaBh9ixdt_CxPALNAO4LdBjU81tB8226_x5PyrYCYJtWQ_bKPMAuLbj411tgmqgh1L-9wGsibExZm5"
   },
   {
     id: "TL-004",
-    timestamp: "00:18:44 EST",
+    timestamp: "00:18:44 IST",
     isoTime: "2026-08-20T00:18:44",
-    title: "Offshore Ledger Transfer Executed",
+    title: "Offshore Hawala Crypto Transfer Executed",
     type: "DIGITAL",
-    source: "SWIFT Gateway Telemetry",
+    source: "RTGS Clearing / SWIFT Telemetry",
     hash: "4a82019842bf901284910284ab91a4f8d2e68493019bcfe20108849bca019284",
     driftMs: 0,
     verified: true,
-    location: "Zurich Hosting Node 14",
-    description: "$42.5M USDT smart contract drained to unhosted wallet 0x71C...9B1. PGP signature matches suspect's private key."
+    location: "Dubai-Zurich Hawala Node 14",
+    description: "₹480 Crore USDT equivalent smart contract drained to unhosted wallet 0x71C...9B1. PGP signature matches suspect's private key."
   }
 ];
 
 export const MOCK_MERKLE_BLOCKS: MerkleDAGBlock[] = [
   {
     blockIndex: 1,
-    timestamp: "2026-08-20 01:20:00 EST",
-    actor: "Officer D. Miller (Badge #8831)",
+    timestamp: "2026-08-20 01:20:00 IST",
+    actor: "Inspector Ramesh Sawant (Badge #MH-8831)",
     action: "PHYSICAL_INGESTION // Weapon & Casings",
     previousHash: "0000000000000000000000000000000000000000000000000000000000000000",
     blockHash: "a4f8d2e68493019bcfe20108849bca019284fa92019842bf901284910284ab91",
@@ -193,9 +193,9 @@ export const MOCK_MERKLE_BLOCKS: MerkleDAGBlock[] = [
   },
   {
     blockIndex: 2,
-    timestamp: "2026-08-20 01:45:00 EST",
-    actor: "Forensic Analyst K. Singh (Cert #402)",
-    action: "DIGITAL_MEMORY_DUMP // Rubber Ducky",
+    timestamp: "2026-08-20 01:45:00 IST",
+    actor: "Dr. Priya Venkat (Cert #CFSL-402)",
+    action: "DIGITAL_MEMORY_DUMP // Keystroke Injector",
     previousHash: "a4f8d2e68493019bcfe20108849bca019284fa92019842bf901284910284ab91",
     blockHash: "7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
     evidenceId: "EV-8821-002",
@@ -204,9 +204,9 @@ export const MOCK_MERKLE_BLOCKS: MerkleDAGBlock[] = [
   },
   {
     blockIndex: 3,
-    timestamp: "2026-08-20 02:25:00 EST",
-    actor: "Crime Scene Tech S. Gomez",
-    action: "CODIS_STR_EXTRACTION // Vault Keypad Swab",
+    timestamp: "2026-08-20 02:25:00 IST",
+    actor: "Tech Smita Jadhav (FSL Kalina)",
+    action: "CFSL_STR_EXTRACTION // Vault Keypad Swab",
     previousHash: "7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
     blockHash: "3b927e1084fae902bc910284acba891029482019842bf901284910284ab91402",
     evidenceId: "EV-8821-003",
@@ -215,9 +215,9 @@ export const MOCK_MERKLE_BLOCKS: MerkleDAGBlock[] = [
   },
   {
     blockIndex: 4,
-    timestamp: "2026-08-20 03:00:00 EST",
+    timestamp: "2026-08-20 03:00:00 IST",
     actor: "Z3 SMT Verification Engine",
-    action: "ALIBI_CONTRADICTION_PROOF // Space-Time Bound Proof",
+    action: "ALIBI_CONTRADICTION_PROOF // Space-Time Kinematic Bound Proof",
     previousHash: "3b927e1084fae902bc910284acba891029482019842bf901284910284ab91402",
     blockHash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     evidenceId: "EV-8821-004",
@@ -229,31 +229,31 @@ export const MOCK_MERKLE_BLOCKS: MerkleDAGBlock[] = [
 export const MOCK_CONSTITUTIONAL_AUDIT: ConstitutionalAuditItem[] = [
   {
     id: "CONST-001",
-    amendment: "4TH AMENDMENT",
-    title: "Server Room Physical Search & Seizure",
+    amendment: "SEC 63 BSA / IEA 65B",
+    title: "Server Room Bitstream Capture & 65B Electronic Certificate",
     status: "COMPLIANT",
-    description: "Emergency Exigent Circumstances invocation at 00:30 validated by Magistrate Judge R. Chen (Warrant #2026-CR-901 granted at 02:00 retroactive to scene preservation).",
-    warrantRef: "2026-CR-901",
+    description: "Emergency scene preservation executed under CrPC 100 / BNSS 105 in presence of two independent Panch witnesses. Warrant #CMM-MUM-2026-901 confirmed by Chief Metropolitan Magistrate Court, Esplanade.",
+    warrantRef: "CMM-MUM-2026-901",
     evidenceId: "EV-8821-002",
-    mitigation: "Strict bitstream image verified against original physical SSD prior to powering down."
+    mitigation: "Strict bitstream forensic clone verified against raw physical SSD prior to powering down. Sec 65B certificate attached."
   },
   {
     id: "CONST-002",
-    amendment: "5TH AMENDMENT",
-    title: "Miranda Rights & Preliminary Statements",
+    amendment: "ART 20(3) CONSTITUTION",
+    title: "Self-Incrimination Shield & Criminal Procedure Identification Act",
     status: "COMPLIANT",
-    description: "Audio statement recorded with clear timestamped Miranda waiver signed via digital tablet prior to questioning.",
-    evidenceId: "TL-002",
-    mitigation: "Continuous audio timestamp recorded on tamper-proof Merkle ledger."
+    description: "Touch DNA collected non-invasively from scene keypad. Reference comparison sample drawn pursuant to Magistrate order under Criminal Procedure (Identification) Act 2022 and Selvi v. State of Karnataka guidelines.",
+    evidenceId: "EV-8821-003",
+    mitigation: "Continuous audio-visual recording of seizure documented on tamper-proof Merkle ledger."
   },
   {
     id: "CONST-003",
-    amendment: "FRUIT_OF_POISONOUS_TREE",
-    title: "CCTV Public Feed Privacy Check",
+    amendment: "ART 21 PRIVACY",
+    title: "Public CCTV Surveillance Admissibility (Puttaswamy Doctrine)",
     status: "COMPLIANT",
-    description: "Pine & Nassau camera feed is municipal public-right-of-way. No reasonable expectation of privacy under Carpenter v. United States doctrine.",
+    description: "BKC Avenue 3 smart city camera is situated on public municipal thoroughfare. Zero expectation of privacy under Justice K.S. Puttaswamy v. Union of India privacy standard.",
     evidenceId: "EV-8821-004",
-    mitigation: "Public space exemption confirmed by Legal Compliance Agent."
+    mitigation: "Public space statutory exemption confirmed by Legal Compliance Agent."
   }
 ];
 
@@ -261,8 +261,8 @@ export const MOCK_DEBATE_TURNS: DebateTurn[] = [
   {
     id: "DB-001",
     speaker: "PROSECUTION_AGENT",
-    speakerTitle: "Crown Prosecution Intelligence AI",
-    argument: "The defendant's presence at the crime scene is established beyond reasonable doubt: 94.2% biometric gait match corroborated by DNA STR match (1 in 4.8B) on Keypad #7. The claimed Queens alibi is mathematically impossible under Z3 SMT speed limit constraints.",
+    speakerTitle: "Special Public Prosecutor AI",
+    argument: "The accused Sameer Khan's presence at the crime scene is established beyond reasonable doubt: 94.2% biometric gait match corroborated by CFSL 16-locus DNA profile on Keypad #7. The claimed Powai café alibi is mathematically impossible under Z3 SMT kinematic constraints on Mumbai's road network.",
     citationHash: "a4f8d2e...91",
     timestamp: "10:00:12",
     confidenceScore: 98.6,
@@ -271,8 +271,8 @@ export const MOCK_DEBATE_TURNS: DebateTurn[] = [
   {
     id: "DB-002",
     speaker: "DEFENSE_AGENT",
-    speakerTitle: "Adversarial Defense Counsel AI",
-    argument: "Objection to CCTV gait certainty: footage was recorded in low-light rain conditions with 15fps shutter speed, introducing potential joint estimation jitter. Keypad DNA swab is touch epithelial and could represent secondary transfer from previous authorized visits.",
+    speakerTitle: "Senior Defense Advocate AI",
+    argument: "Objection to CCTV gait certainty: footage was recorded in heavy monsoon conditions with 15fps shutter speed, introducing joint estimation jitter. Keypad DNA swab is touch epithelial and could represent secondary transfer from previous authorized maintenance access.",
     citationHash: "3b927e1...02",
     timestamp: "10:01:45",
     confidenceScore: 78.2,
@@ -281,36 +281,38 @@ export const MOCK_DEBATE_TURNS: DebateTurn[] = [
   {
     id: "DB-003",
     speaker: "CONSTITUTIONAL_AUDITOR",
-    speakerTitle: "Judicial Admissibility Compliance Auditor",
-    argument: "Audited chain of custody block #1 through #4. All hashes match raw bitstream SHA-256 with dual custodian sign-off. Warrant #2026-CR-901 covers exigent hardware dump. Evidence meets strict Daubert standard for scientific reliability.",
+    speakerTitle: "High Court Admissibility Compliance Auditor",
+    argument: "Audited chain of custody block #1 through #4. All hashes match raw bitstream SHA-256 with dual Panch witness sign-off. Warrant #CMM-MUM-2026-901 covers exigent hardware dump. Evidence satisfies Section 65B BSA 2023 and Arjun Panditrao electronic proof standards.",
     citationHash: "e3b0c44...55",
     timestamp: "10:03:10",
     confidenceScore: 99.4,
-    statusBadge: "DAUBERT STANDARD SATISFIED"
+    statusBadge: "STATUTORY STANDARD SATISFIED"
   },
   {
     id: "DB-004",
     speaker: "JUDGE_SYNTHESIZER",
-    speakerTitle: "Presiding Magistrate Synthesizer",
-    argument: "Finding: Defense transfer hypothesis is refuted by SMT physics proof of Impossible Alibi in conjunction with zero-drift Merkle timestamping. Case 8821 evidence package is formally approved for Grand Jury indictment.",
+    speakerTitle: "Presiding Sessions Judge Synthesizer",
+    argument: "Finding: Defense transfer hypothesis is refuted by SMT physics proof of Impossible Alibi in conjunction with zero-drift Merkle timestamping. Case MH-8821 evidence package is formally approved for charge-sheet filing before the Sessions Court.",
     citationHash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     timestamp: "10:04:00",
     confidenceScore: 98.9,
     statusBadge: "AFFIDAVIT APPROVED FOR TRIAL"
   }
-];export const INITIAL_CASES = [
+];
+
+export const INITIAL_CASES = [
   {
     id: "case-8821",
-    caseId: "CASE-8821",
-    codeName: "OPERATION BROKEN LEDGER",
+    caseId: "CASE-MH-8821",
+    codeName: "OPERATION TRISHUL HAWALA",
     status: "ACTIVE_RECONSTRUCTION" as const,
-    incidentDate: "2026-08-19 23:55 EST",
-    incidentLocation: "Manhattan Financial District // 48 Wall St Vault Sub-Level 3",
-    leadInvestigator: "Det. Insp. Marcus Cross (Badge #4902)",
-    jurisdiction: "NYPD MAJOR CASE SQUAD // CYBER & FORENSIC DIVISION",
+    incidentDate: "2026-08-19 23:55 IST",
+    incidentLocation: "Bandra Kurla Complex (BKC), Mumbai // Reserve Bank Clearing Vault Sub-Level 2",
+    leadInvestigator: "ACP Vikram Rathore, IPS (Badge #MH-4902)",
+    jurisdiction: "MUMBAI POLICE CRIME BRANCH // CYBER & ECONOMIC OFFENCES CELL",
     courtReadinessScore: 98.4,
     currentMerkleRoot: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    description: "Multi-million dollar encrypted bond reserve breach. Keypad DNA, gait re-identification, and SMT Z3 alibi violation proof against suspect Marcus Vance.",
+    description: "₹480 Crore RTGS clearing settlement breach & encrypted vault physical infiltration. Keypad epithelial touch DNA, biometric CCTV gait matching, and Z3 SMT space-time contradiction proving impossible alibi against suspect Sameer Khan.",
     evidence: MOCK_EVIDENCE,
     timeline: MOCK_TIMELINE_EVENTS,
     suspects: MOCK_SUSPECTS,
@@ -320,95 +322,95 @@ export const MOCK_DEBATE_TURNS: DebateTurn[] = [
   },
   {
     id: "case-9042",
-    caseId: "CASE-9042",
+    caseId: "CASE-DL-9042",
     codeName: "OPERATION CRIMSON CIPHER",
     status: "UNDER_REVIEW" as const,
-    incidentDate: "2026-08-15 03:20 EST",
-    incidentLocation: "Brooklyn Navy Yard // Submarine Fiber Terminal 7",
-    leadInvestigator: "Special Agent Dana Scully",
-    jurisdiction: "FEDERAL FORENSIC TASK FORCE // NY FIELD OFFICE",
+    incidentDate: "2026-08-15 03:20 IST",
+    incidentLocation: "Kochi International Subsea Cable Terminal // SMW-4 Landing Station, Kerala",
+    leadInvestigator: "SP Ananya Deshmukh, IPS (NIA Cyber Operations Cell)",
+    jurisdiction: "NATIONAL INVESTIGATION AGENCY (NIA) // CRITICAL INFRASTRUCTURE DEFENCE",
     courtReadinessScore: 89.2,
     currentMerkleRoot: "7f83b165284bca019842bf901284910284ab91a4f8d2e68493019bcfe2010884",
-    description: "Clandestine optical fiber tap on transatlantic banking backhaul. Fiber splitter physical artifact, laser spectrum logs, and encrypted firmware recovered.",
+    description: "Clandestine optical fiber tap on transatlantic SMW-4 banking subsea cable trunk. Micro-splitter hardware recovered, laser spectrum anomaly logs, and encrypted FPGA demodulator seized.",
     evidence: [
       {
         id: "EV-9042-001",
-        tagNumber: "FED-TAG-4019",
+        tagNumber: "NIA-TAG-4019",
         title: "Micro-Bending Optical Splice Coupler",
         type: "PHYSICAL" as const,
         status: "COURT_ADMISSIBLE" as const,
         hash: "7f83b165284bca019842bf901284910284ab91a4f8d2e68493019bcfe2010884",
-        location: "Terminal 7 Manhole #4B",
-        timestamp: "2026-08-15 04:12 EST",
-        collector: "SA Dana Scully",
+        location: "Kochi Marine Drive Conduit Manhole #4B",
+        timestamp: "2026-08-15 04:12 IST",
+        collector: "SP Ananya Deshmukh, IPS",
         description: "Precision micro-coupler attached directly to core glass fiber ribbon without cladding rupture.",
-        tags: ["PHYSICAL", "OPTICAL TAP", "HARDWARE"],
+        tags: ["PHYSICAL", "OPTICAL TAP", "HARDWARE", "SMW-4"],
         confidenceScore: 99.1
       },
       {
         id: "EV-9042-002",
-        tagNumber: "FED-TAG-4020",
+        tagNumber: "NIA-TAG-4020",
         title: "Embedded FPGA Signal Interceptor",
         type: "DIGITAL" as const,
         status: "LAB_ANALYSIS" as const,
         hash: "3b927e1f480291ba48c019284fa92019842bf901284910284ab91a4f8d2e6849",
-        location: "Conduit Junction Box 12",
-        timestamp: "2026-08-15 04:30 EST",
-        collector: "Cyber Tech Vance",
+        location: "BSNL Junction Box 12, Ernakulam",
+        timestamp: "2026-08-15 04:30 IST",
+        collector: "Scientist K. Murthy (CERT-In)",
         description: "Xilinx UltraScale FPGA board with custom bitstream configured for DWDM packet demodulation.",
-        tags: ["DIGITAL", "FPGA", "BITSTREAM"],
+        tags: ["DIGITAL", "FPGA", "BITSTREAM", "CERT-IN"],
         confidenceScore: 96.5
       }
     ],
     timeline: [
       {
         id: "TL-9042-001",
-        timestamp: "03:14:00 EST",
+        timestamp: "03:14:00 IST",
         isoTime: "2026-08-15T03:14:00Z",
         title: "Optical Power Level Drop (-1.8 dBm)",
         type: "DIGITAL" as const,
-        source: "NOC Telemetry Server",
+        source: "NOC Telemetry Server (BSNL Kochi)",
         hash: "847291a...02",
         driftMs: 0,
         verified: true,
-        location: "Brooklyn Fiber Hub",
+        location: "Kochi Cable Landing Station",
         description: "Automated alert triggered when line loss exceeded 0.5 dBm threshold."
       },
       {
         id: "TL-9042-002",
-        timestamp: "03:22:45 EST",
+        timestamp: "03:22:45 IST",
         isoTime: "2026-08-15T03:22:45Z",
-        title: "Motion Detection at Manhole 4B",
+        title: "Motion Detection at Marine Drive Manhole",
         type: "BIOMETRIC" as const,
-        source: "Perimeter IR Sensor",
+        source: "Kerala Police Smart City IR Camera",
         hash: "492810c...99",
         driftMs: 12,
         verified: true,
-        location: "Navy Yard Gate 3",
-        description: "Thermal silhouette observed entering restricted underground conduit."
+        location: "Marine Drive Walkway Gate 3",
+        description: "Thermal silhouette observed entering restricted underground telecom conduit."
       }
     ],
     suspects: [
       {
         id: "SUSPECT-9042-1",
-        name: "Viktor 'Ghost' Chen",
+        name: "Arjun 'Photon' Nair",
         alias: "Photon",
-        role: "Telecommunications Specialist",
+        role: "Telecommunications Hardware Specialist",
         threatLevel: "HIGH" as const,
         gaitMatchConfidence: 87.4,
         alibiStatus: "CONTRADICTED" as const,
         avatarUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuArAMytL9bgRtmaP7qDwx32pPsXfrClLVi1xZm0LYdL5qptJFkUZy5gelhJmG-w0616Qtqmp0hPk9WWGpBmZ2zsrnDkReeHmyxlUI-CE6X81kmcZRbbXihEEv1T2RxccQZnngY1ISDuvx_86D_0_Z6Ym9NxU2V9UI1pAKZ2rbrAx8qtmNPjJk0oxe_p0wUP0SNghTXyqH8g0ZcDhHyIT4hQbwmgk2Xg6EmEoL0ANpMFHYy0AN5Isg2N",
-        knownLocation: "DUMBO, Brooklyn",
-        vehicle: "White Ford Transit Van",
-        notes: "Former telecom contractor with root fiber access schematics."
+        knownLocation: "Kakkanad InfoPark, Kochi",
+        vehicle: "White Tata Nexon EV (KL 07 CD 8820)",
+        notes: "Former undersea telecom engineering contractor with root optical routing schematics."
       }
     ],
     merkleBlocks: [
       {
         blockIndex: 1,
-        timestamp: "2026-08-15 05:00:00 EST",
-        actor: "SA Dana Scully",
-        action: "GENESIS // Case 9042 Ingestion",
+        timestamp: "2026-08-15 05:00:00 IST",
+        actor: "SP Ananya Deshmukh, IPS",
+        action: "GENESIS // Case DL-9042 Intake",
         previousHash: "0000000000000000000000000000000000000000000000000000000000000000",
         blockHash: "7f83b165284bca019842bf901284910284ab91a4f8d2e68493019bcfe2010884",
         evidenceId: "EV-9042-001",
@@ -419,20 +421,20 @@ export const MOCK_DEBATE_TURNS: DebateTurn[] = [
     constitutionalItems: [
       {
         id: "CONST-9042-1",
-        amendment: "4TH AMENDMENT" as const,
-        title: "Federal Title III Wiretap Suppression Check",
+        amendment: "SEC 69 IT ACT 2000",
+        title: "Critical Information Infrastructure Interception Clearance",
         status: "COMPLIANT" as const,
-        description: "Physical splice seized on common-carrier infrastructure under emergency national defense authority.",
+        description: "Physical splice seized on national critical information infrastructure under emergency powers of Section 69, Information Technology Act.",
         evidenceId: "EV-9042-001",
-        mitigation: "Authorized by FISA Court Warrant #2026-TC-110."
+        mitigation: "Authorized by Ministry of Home Affairs Clearance #MHA-2026-TC-110."
       }
     ],
     debateTurns: [
       {
         id: "DB-9042-1",
         speaker: "PROSECUTION_AGENT" as const,
-        speakerTitle: "Federal Prosecutor AI",
-        argument: "The FPGA firmware cryptographic signature matches the private developer key found on Viktor Chen's laptop.",
+        speakerTitle: "NIA Special Prosecutor AI",
+        argument: "The FPGA firmware cryptographic signature matches the private developer key found on Arjun Nair's confiscated workstation in Kochi.",
         citationHash: "7f83b16...84",
         timestamp: "06:10:00",
         confidenceScore: 94.8,
@@ -442,68 +444,68 @@ export const MOCK_DEBATE_TURNS: DebateTurn[] = [
   },
   {
     id: "case-7130",
-    caseId: "CASE-7130",
+    caseId: "CASE-MH-7130",
     codeName: "PROJECT PHANTOM VAULT",
     status: "COLD_CASE" as const,
-    incidentDate: "2026-07-02 01:10 EST",
-    incidentLocation: "Midtown Diamond District // 47th St Safe Deposit Vault",
-    leadInvestigator: "Det. Raymond Holt",
-    jurisdiction: "NYPD JEWELRY & HEIST SPECIAL SQUAD",
+    incidentDate: "2026-07-02 01:10 IST",
+    incidentLocation: "Zaveri Bazaar, South Mumbai // Panchratna Bullion Depository Vault",
+    leadInvestigator: "Senior PI Hemant Patil (Mumbai Crime Branch Unit 2)",
+    jurisdiction: "MUMBAI POLICE CRIME BRANCH // ORGANIZED HEIST SPECIAL SQUAD",
     courtReadinessScore: 74.0,
     currentMerkleRoot: "c901284fa019284bcfe20108849bca019284fa92019842bf901284910284ca91",
-    description: "Thermal lance drill breach through 3-foot reinforced vault floor. Uncut raw diamonds seized ($18M). Suspect syndicate unidentified.",
+    description: "Thermal lance drill breach through 3-foot reinforced vault floor. ₹150 Crore uncut raw diamonds seized. Suspect interstate syndicate unidentified.",
     evidence: [
       {
         id: "EV-7130-001",
-        tagNumber: "NYPD-TAG-7102",
+        tagNumber: "MH-POL-TAG-7102",
         title: "Thermite Slag & Magnesium Oxide Residue",
         type: "PHYSICAL" as const,
         status: "COURT_ADMISSIBLE" as const,
         hash: "c901284fa019284bcfe20108849bca019284fa92019842bf901284910284ca91",
-        location: "Vault Basement Floor",
-        timestamp: "2026-07-02 02:30 EST",
-        collector: "Det. R. Holt",
-        description: "Chemical composition matches industrial demolition rods.",
-        tags: ["PHYSICAL", "THERMITE", "CHEMICAL ANALYSIS"],
+        location: "Panchratna Vault Basement Floor",
+        timestamp: "2026-07-02 02:30 IST",
+        collector: "PI Hemant Patil",
+        description: "Chemical composition analysis matches industrial thermite cutting rods from Kalina CFSL report.",
+        tags: ["PHYSICAL", "THERMITE", "CHEMICAL ANALYSIS", "CFSL"],
         confidenceScore: 98.2
       }
     ],
     timeline: [
       {
         id: "TL-7130-001",
-        timestamp: "01:08:12 EST",
+        timestamp: "01:08:12 IST",
         isoTime: "2026-07-02T01:08:12Z",
         title: "Seismic Vibration Sensor Tripped",
         type: "DIGITAL" as const,
-        source: "Vault Alarm Gateway",
+        source: "Vault Security Alarm Gateway",
         hash: "3184920...aa",
         driftMs: 0,
         verified: true,
-        location: "47th St Vault Room",
-        description: "Seismic pulse detected drill penetration from sewer conduit below."
+        location: "Zaveri Bazaar Vault Room",
+        description: "Seismic pulse detected drill penetration from storm drain conduit below Opera House."
       }
     ],
     suspects: [
       {
         id: "SUSPECT-7130-1",
-        name: "Unknown 'Spectre' Crew",
-        alias: "Subterranean Syndicate",
+        name: "Unknown 'D-Syndicate' Operatives",
+        alias: "Subterranean Crew",
         role: "Demolition & Safe Cracking Team",
         threatLevel: "CRITICAL" as const,
         gaitMatchConfidence: 45.0,
         alibiStatus: "VERIFYING" as const,
         avatarUrl: "https://lh3.googleusercontent.com/aida-public/AB6AXuAWm_8Wp6wKa2LklynZ9PrwvGay1qEN8Mg_a9cuJuBZuNR-Z5psCoHuv4HQ9Py_8bzi4Xcbdve1OznMpuKxQx91UHmvtgyS4z-iNOIeVXKHXbx5qT0nofBeCdcS23lC8cf9kAucDEkHWwmEzKwHJZVe6VUnYok37qEuE5WJ_vR6Jhw1tc1OZAe74cwokvFGmwtu8B-POAGyuR9liu-BZZO7gbrIKlF4uRirQw1vNUKnbcON5CowIqLe",
-        knownLocation: "Unknown Sub-level Grid",
-        vehicle: "Sewer Maintenance Bogie",
-        notes: "Entered via storm drainage trunk line."
+        knownLocation: "Unknown Sub-drainage Grid",
+        vehicle: "Drainage Utility Van",
+        notes: "Infiltrated via British-era South Mumbai storm drainage trunk line."
       }
     ],
     merkleBlocks: [
       {
         blockIndex: 1,
-        timestamp: "2026-07-02 03:00:00 EST",
-        actor: "Det. R. Holt",
-        action: "GENESIS // Case 7130 Intake",
+        timestamp: "2026-07-02 03:00:00 IST",
+        actor: "PI Hemant Patil",
+        action: "GENESIS // Case MH-7130 Intake",
         previousHash: "0000000000000000000000000000000000000000000000000000000000000000",
         blockHash: "c901284fa019284bcfe20108849bca019284fa92019842bf901284910284ca91",
         evidenceId: "EV-7130-001",
@@ -514,12 +516,12 @@ export const MOCK_DEBATE_TURNS: DebateTurn[] = [
     constitutionalItems: [
       {
         id: "CONST-7130-1",
-        amendment: "4TH AMENDMENT" as const,
-        title: "Commercial Safe Deposit Emergency Warrant",
+        amendment: "CRPC SEC 100 / BNSS 105",
+        title: "Commercial Safe Deposit Emergency Search & Panch Witness",
         status: "COMPLIANT" as const,
-        description: "Seizure of drill fragments authorized under emergency breach warrant.",
+        description: "Seizure of drill fragments and slag authorized under emergency breach warrant with dual Panch witnesses.",
         evidenceId: "EV-7130-001",
-        mitigation: "Warrant #2026-NW-881."
+        mitigation: "Sessions Court Emergency Search Warrant #2026-MUM-881."
       }
     ],
     debateTurns: [
@@ -527,7 +529,7 @@ export const MOCK_DEBATE_TURNS: DebateTurn[] = [
         id: "DB-7130-1",
         speaker: "PROSECUTION_AGENT" as const,
         speakerTitle: "Cold Case Inquest AI",
-        argument: "Thermite ignition method matches three prior un-solved European depository breaches.",
+        argument: "Thermite ignition method matches chemical signature of two prior unsolved depository breaches in Surat and Ahmedabad.",
         citationHash: "c901284...91",
         timestamp: "04:00:00",
         confidenceScore: 82.0,

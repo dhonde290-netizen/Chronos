@@ -1,7 +1,7 @@
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
-import { CaseProvider } from './context/CaseContext';
+import { CaseProvider, useCase } from './context/CaseContext';
 import { TopHeader } from './components/layout/TopHeader';
 import { SidebarNav } from './components/layout/SidebarNav';
 import { CopilotHUD } from './components/layout/CopilotHUD';
@@ -17,6 +17,18 @@ import { FieldCaptureScreen } from './components/screens/FieldCaptureScreen';
 import { KnowledgeGraphScreen } from './components/screens/KnowledgeGraphScreen';
 import { DebateArenaScreen } from './components/screens/DebateArenaScreen';
 import { ProtectedRoute } from './components/guards/ProtectedRoute';
+
+const CaseGuard = () => {
+  const { isCaseSelected } = useCase();
+  const location = useLocation();
+
+  // If no case is selected, lock down other sections and redirect to Case Archives
+  if (!isCaseSelected && location.pathname !== '/cases') {
+    return <Navigate to="/cases" replace />;
+  }
+
+  return <Outlet />;
+};
 
 const MainLayout = () => (
   <div className="flex-1 flex flex-col min-h-0 h-full overflow-hidden">
@@ -53,31 +65,36 @@ export function App() {
                 <div className="absolute inset-0 bg-gradient-to-br from-[#0b0c0e]/75 via-[#0e1015]/65 to-[#14171f]/75 stitch-atmospheric-gradient" />
               </div>
 
-            <Routes>
-              {/* Public Routes */}
-              <Route path="/login" element={<LoginScreen />} />
+              <Routes>
+                {/* Public Routes */}
+                <Route path="/login" element={<LoginScreen />} />
 
-              {/* Protected Routes */}
-              <Route element={<ProtectedRoute />}>
-                <Route element={<MainLayout />}>
-                  <Route path="/cases" element={<CaseLogScreen />} />
-                  <Route path="/" element={<DashboardScreen />} />
-                  <Route path="/timeline" element={<TimelineScreen />} />
-                  <Route path="/gait-analysis" element={<GaitAnalysisScreen />} />
-                  <Route path="/legal-audit" element={<LegalAuditScreen />} />
-                  <Route path="/court-dossier" element={<CourtDossierScreen />} />
-                  <Route path="/field-capture" element={<FieldCaptureScreen />} />
-                  <Route path="/knowledge-graph" element={<KnowledgeGraphScreen />} />
-                  <Route path="/debate-arena" element={<DebateArenaScreen />} />
-                  <Route path="*" element={<Navigate to="/" replace />} />
+                {/* Protected Routes */}
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<MainLayout />}>
+                    {/* Case Archives (Always accessible) */}
+                    <Route path="/cases" element={<CaseLogScreen />} />
+
+                    {/* Investigation Suite Routes (Locked until a case is entered) */}
+                    <Route element={<CaseGuard />}>
+                      <Route path="/" element={<DashboardScreen />} />
+                      <Route path="/timeline" element={<TimelineScreen />} />
+                      <Route path="/gait-analysis" element={<GaitAnalysisScreen />} />
+                      <Route path="/legal-audit" element={<LegalAuditScreen />} />
+                      <Route path="/court-dossier" element={<CourtDossierScreen />} />
+                      <Route path="/field-capture" element={<FieldCaptureScreen />} />
+                      <Route path="/knowledge-graph" element={<KnowledgeGraphScreen />} />
+                      <Route path="/debate-arena" element={<DebateArenaScreen />} />
+                      <Route path="*" element={<Navigate to="/" replace />} />
+                    </Route>
+                  </Route>
                 </Route>
-              </Route>
-            </Routes>
-          </div>
-        </BrowserRouter>
-      </CaseProvider>
-    </AuthProvider>
-  </ThemeProvider>
+              </Routes>
+            </div>
+          </BrowserRouter>
+        </CaseProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

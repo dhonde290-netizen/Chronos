@@ -30,7 +30,8 @@ export const LoginScreen: React.FC = () => {
         role: role,
         passcode: passcode,
       });
-      navigate('/');
+      sessionStorage.removeItem('chronos_case_selected');
+      navigate('/cases');
     } catch (err: any) {
       setError(err.detail || err.message || 'Authentication failed. Please verify credentials.');
     }

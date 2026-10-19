@@ -201,7 +201,7 @@ export const LegalAuditScreen: React.FC = () => {
             Legal & Cryptographic Audit
           </h1>
           <p className="text-xs text-[var(--theme-text-muted)] mt-1">
-            4th/5th Amendment suppression risk auditing and Merkle-DAG chain structural inspection
+            Statutory (BSA / IEA 65B, Art 20(3) & IT Act) compliance auditing and Merkle-DAG chain integrity
           </p>
         </div>
 
@@ -216,7 +216,7 @@ export const LegalAuditScreen: React.FC = () => {
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Constitutional Rules</span>
+            <span>Statutory Rules</span>
           </button>
           <button
             onClick={() => setActiveTab('MERKLE')}

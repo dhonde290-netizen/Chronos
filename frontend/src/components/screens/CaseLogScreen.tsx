@@ -18,7 +18,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 export const CaseLogScreen: React.FC = () => {
-  const { cases, activeCaseId, switchCase, createCase, deleteCase } = useCase();
+  const { cases, activeCaseId, enterCase, isCaseSelected, createCase, deleteCase } = useCase();
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [newCaseId, setNewCaseId] = useState<string>('');
@@ -262,17 +262,17 @@ export const CaseLogScreen: React.FC = () => {
             <div
               key={c.id}
               onClick={() => {
-                switchCase(c.id);
+                enterCase(c.id);
                 navigate('/');
               }}
               className={`group relative rounded-2xl p-6 transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-5 border backdrop-blur-xl ${
-                isActive
+                isActive && isCaseSelected
                   ? 'case-card-active bg-gradient-to-br from-[#121418] to-[#0b0c0e] border-[#00daf3]/50 shadow-[0_8px_32px_rgba(0,218,243,0.15)] scale-[1.02]'
                   : 'case-card-idle bg-[#121418]/60 border-white/10 hover:border-[#00daf3]/30 hover:bg-[#121418]/80 hover:shadow-xl hover:-translate-y-1'
               }`}
             >
               {/* Active Indicator Strip */}
-              {isActive && (
+              {isActive && isCaseSelected && (
                 <div className="absolute left-0 top-6 bottom-6 w-1 bg-[#00daf3] shadow-[0_0_12px_#00daf3] rounded-r-md" />
               )}
 
@@ -280,10 +280,10 @@ export const CaseLogScreen: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center space-x-3">
-                    <span className={`text-xs font-mono font-bold tracking-widest ${isActive ? 'text-[#00daf3]' : 'text-[#f0f2f5]'}`}>
+                    <span className={`text-xs font-mono font-bold tracking-widest ${isActive && isCaseSelected ? 'text-[#00daf3]' : 'text-[#f0f2f5]'}`}>
                       {c.caseId}
                     </span>
-                    {isActive && (
+                    {isActive && isCaseSelected && (
                       <span className="flex items-center space-x-1.5 px-2 py-0.5 rounded bg-[#00daf3]/20 text-[#00daf3] text-[9px] font-mono font-bold uppercase tracking-wider">
                         <Activity className="w-2.5 h-2.5 animate-pulse" />
                         <span>Active</span>
@@ -293,7 +293,7 @@ export const CaseLogScreen: React.FC = () => {
 
                   <div className="flex items-center space-x-2">
                     {getStatusBadge(c.status)}
-                    {cases.length > 1 && !isActive && (
+                    {cases.length > 1 && !(isActive && isCaseSelected) && (
                       <button
                         onClick={(e) => handleDelete(e, c.id, c.codeName)}
                         className="p-1.5 text-[#626a78] hover:text-[#ef4444] rounded-md hover:bg-[#ef4444]/10 transition-colors border border-transparent hover:border-[#ef4444]/20 opacity-0 group-hover:opacity-100"
@@ -305,7 +305,7 @@ export const CaseLogScreen: React.FC = () => {
                   </div>
                 </div>
 
-                <h3 className={`text-lg font-bold transition-colors leading-snug tracking-tight mb-2 ${isActive ? 'text-[#00daf3]' : 'text-[#f0f2f5] group-hover:text-[#00daf3]'}`}>
+                <h3 className={`text-lg font-bold transition-colors leading-snug tracking-tight mb-2 ${isActive && isCaseSelected ? 'text-[#00daf3]' : 'text-[#f0f2f5] group-hover:text-[#00daf3]'}`}>
                   {c.codeName}
                 </h3>
 
@@ -315,7 +315,7 @@ export const CaseLogScreen: React.FC = () => {
               </div>
 
               {/* Middle Metrics */}
-              <div className={`grid grid-cols-3 gap-3 py-4 border-y text-center text-xs font-mono transition-colors ${isActive ? 'border-[#00daf3]/20' : 'border-white/5'}`}>
+              <div className={`grid grid-cols-3 gap-3 py-4 border-y text-center text-xs font-mono transition-colors ${isActive && isCaseSelected ? 'border-[#00daf3]/20' : 'border-white/5'}`}>
                 <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
                   <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Evidence</span>
                   <span className="text-sm font-bold text-[#f0f2f5]">{c.evidence.length}</span>
@@ -346,16 +346,16 @@ export const CaseLogScreen: React.FC = () => {
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    switchCase(c.id);
+                    enterCase(c.id);
                     navigate('/');
                   }}
                   className={`w-full py-2.5 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition-all ${
-                    isActive
+                    isActive && isCaseSelected
                       ? 'bg-[#00daf3] text-[#05282e] shadow-[0_0_15px_rgba(0,218,243,0.3)]'
                       : 'case-action-btn-idle bg-[#1a1d24] text-[#949ca8] group-hover:text-[#00daf3] border border-white/10 group-hover:border-[#00daf3]/30 group-hover:bg-[#00daf3]/10'
                   }`}
                 >
-                  <span>{isActive ? 'Continue Investigation' : 'Load Workspace'}</span>
+                  <span>{isActive && isCaseSelected ? 'Continue Investigation' : 'Open Case Folder'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -453,7 +453,7 @@ export const CaseLogScreen: React.FC = () => {
                     setNewLocation(e.target.value);
                     if (formError) setFormError(null);
                   }}
-                  placeholder="e.g. 520 Madison Ave Suite 400"
+                  placeholder="e.g. Bandra Kurla Complex (BKC), Mumbai"
                   className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
                   required
                 />
@@ -470,7 +470,7 @@ export const CaseLogScreen: React.FC = () => {
                     setNewLead(e.target.value);
                     if (formError) setFormError(null);
                   }}
-                  placeholder="e.g. Det. Insp. Sarah Jenkins"
+                  placeholder="e.g. ACP Vikram Rathore, Crime Branch"
                   className="case-modal-input w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] focus:ring-1 focus:ring-[#00daf3]/30 rounded-xl px-4 py-2.5 text-xs text-[#e2e4e9] outline-none transition-all placeholder:text-[#3b4252]"
                   required
                 />
