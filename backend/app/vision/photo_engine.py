@@ -6,6 +6,7 @@ CLAHE low-light enhancement, and forensic object detection for still photographs
 from typing import Any, Optional
 from pathlib import Path
 import hashlib
+import base64
 from datetime import datetime
 import cv2
 import numpy as np
@@ -209,6 +210,7 @@ class PhotoForensicEngine:
                 "error": "Failed to decode image bitstream.",
                 "metadata": metadata.to_dict(),
                 "detections": [],
+                "thumbnail_base64": None,
             }
 
         if enhance_lighting:
@@ -223,10 +225,16 @@ class PhotoForensicEngine:
                 onnx_session=session,
             )
 
+        _, enc = cv2.imencode(".jpg", img_bgr)
+        thumbnail_b64: Optional[str] = None
+        if enc is not None:
+            thumbnail_b64 = f"data:image/jpeg;base64,{base64.b64encode(enc.tobytes()).decode('ascii')}"
+
         return {
             "success": True,
             "metadata": metadata.to_dict(),
             "enhanced_lighting_applied": enhance_lighting,
             "total_detections": len(detections),
             "detections": [d.to_dict() for d in detections],
+            "thumbnail_base64": thumbnail_b64,
         }

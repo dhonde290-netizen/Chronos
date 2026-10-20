@@ -10,10 +10,9 @@ import { LoginScreen } from './components/screens/LoginScreen';
 import { CaseLogScreen } from './components/screens/CaseLogScreen';
 import { DashboardScreen } from './components/screens/DashboardScreen';
 import { TimelineScreen } from './components/screens/TimelineScreen';
-import { GaitAnalysisScreen } from './components/screens/GaitAnalysisScreen';
+import { VisionGaitScreen } from './components/screens/VisionGaitScreen';
 import { LegalAuditScreen } from './components/screens/LegalAuditScreen';
 import { CourtDossierScreen } from './components/screens/CourtDossierScreen';
-import { FieldCaptureScreen } from './components/screens/FieldCaptureScreen';
 import { KnowledgeGraphScreen } from './components/screens/KnowledgeGraphScreen';
 import { DebateArenaScreen } from './components/screens/DebateArenaScreen';
 import { ProtectedRoute } from './components/guards/ProtectedRoute';
@@ -79,10 +78,12 @@ export function App() {
                     <Route element={<CaseGuard />}>
                       <Route path="/" element={<DashboardScreen />} />
                       <Route path="/timeline" element={<TimelineScreen />} />
-                      <Route path="/gait-analysis" element={<GaitAnalysisScreen />} />
+                      <Route path="/vision-gait" element={<VisionGaitScreen />} />
+                      {/* Backward compatibility redirects */}
+                      <Route path="/gait-analysis" element={<Navigate to="/vision-gait?tab=gait" replace />} />
+                      <Route path="/field-capture" element={<Navigate to="/vision-gait?tab=intake" replace />} />
                       <Route path="/legal-audit" element={<LegalAuditScreen />} />
                       <Route path="/court-dossier" element={<CourtDossierScreen />} />
-                      <Route path="/field-capture" element={<FieldCaptureScreen />} />
                       <Route path="/knowledge-graph" element={<KnowledgeGraphScreen />} />
                       <Route path="/debate-arena" element={<DebateArenaScreen />} />
                       <Route path="*" element={<Navigate to="/" replace />} />

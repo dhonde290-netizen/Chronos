@@ -35,6 +35,7 @@ export interface PhotoForensicResponse {
   metadata: PhotoForensicMetadata;
   detections: PhotoDetection[];
   total_detections: number;
+  thumbnail_base64?: string;
   merkle_root?: string;
 }
 
@@ -81,6 +82,7 @@ export interface VideoForensicResponse {
   };
   gait_profile?: Record<string, any>;
   sha256_hash: string;
+  thumbnail_base64?: string;
   merkle_root?: string;
 }
 
@@ -99,6 +101,21 @@ export interface GaitMatchResponse {
   cosine_similarity: number;
   confidence_percentage: number;
   match_verdict: 'POSITIVE_MATCH' | 'PROBABLE_MATCH' | 'INCONCLUSIVE';
+  components?: {
+    joint_dynamics_sim: number;
+    stride_sim: number;
+    torso_sim: number;
+    cadence_sim: number;
+    knee_flexion_delta: number;
+  };
+  corroborating_record?: {
+    suspect_name: string;
+    hospital_record_id: string;
+    medical_facility: string;
+    procedure: string;
+    diagnostic_flexion: string;
+    matching_rationale: string;
+  };
 }
 
 export const forensicService = {

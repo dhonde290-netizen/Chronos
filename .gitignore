@@ -34,6 +34,7 @@ yarn-error.log*
 .pnpm-debug.log*
 dist/
 .cache/
+.vite/
 
 # Databases & Local Evidence Storage
 *.sqlite3

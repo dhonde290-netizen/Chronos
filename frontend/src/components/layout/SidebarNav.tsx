@@ -7,7 +7,6 @@ import {
   Activity, 
   ShieldCheck, 
   FileText, 
-  Camera, 
   Network, 
   Scale,
   ChevronLeft,
@@ -26,10 +25,9 @@ export const SidebarNav: React.FC = () => {
   const investigationNavItems = [
     { path: '/', name: 'Cockpit Overview', icon: LayoutDashboard },
     { path: '/timeline', name: 'Timeline & Alibi', icon: Clock },
-    { path: '/gait-analysis', name: 'Gait & Video', icon: Activity },
+    { path: '/vision-gait', name: 'Vision & Gait', icon: Activity },
     { path: '/legal-audit', name: 'Legal & Merkle', icon: ShieldCheck },
     { path: '/court-dossier', name: 'Court Dossier', icon: FileText },
-    { path: '/field-capture', name: 'Field Intake', icon: Camera },
     { path: '/knowledge-graph', name: 'Case Graph', icon: Network },
     { path: '/debate-arena', name: 'Debate Arena', icon: Scale },
   ];

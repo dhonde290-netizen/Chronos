@@ -2,9 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { useCase } from '../../context/CaseContext';
 import { 
   AlertTriangle, 
-  Sliders, 
   MapPin, 
-  ArrowRight,
+  ArrowRight, 
   Activity,
   CheckCircle,
   ShieldAlert,
@@ -38,9 +37,6 @@ export const TimelineScreen: React.FC = () => {
   
   // Default to first event if any
   const [selectedEventId, setSelectedEventId] = useState<string | null>(timeline[0]?.id || null);
-  
-  // We're keeping driftAdjustment as state to not break anything, but not wiring it functionally.
-  const [driftAdjustment, setDriftAdjustment] = useState<number>(0);
 
   const filteredTimeline = useMemo(() => {
     return activeFilter === 'ALL'
@@ -74,7 +70,7 @@ export const TimelineScreen: React.FC = () => {
               <button
                 key={f}
                 onClick={() => setActiveFilter(f)}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-md transition-all ${
+                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-md transition-all cursor-pointer ${
                   isActive
                     ? 'bg-[#00daf3]/10 border border-[#00daf3]/30 text-[#00daf3] shadow-[0_0_10px_rgba(0,218,243,0.1)]'
                     : 'border border-transparent text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-elevated)]'
@@ -101,6 +97,7 @@ export const TimelineScreen: React.FC = () => {
               const isSelected = selectedEvent?.id === event.id;
               const isViolation = !!event.alibiViolation;
               const tConf = getTypeConfig(event.type);
+              const isVideoEvent = event.mediaUrl && (event.mediaUrl.startsWith('blob:') || event.mediaUrl.startsWith('data:video') || event.mediaUrl.endsWith('.mp4'));
 
               return (
                 <div
@@ -155,7 +152,26 @@ export const TimelineScreen: React.FC = () => {
                   {/* Media Snapshot Preview */}
                   {event.mediaUrl && (
                     <div className="mb-4 h-28 rounded-lg overflow-hidden border border-[var(--theme-border-subtle)] bg-[#0a0b0d] relative group/img">
-                      <img src={event.mediaUrl} alt={event.title} className="w-full h-full object-cover grayscale opacity-60 transition-all duration-500 group-hover/img:grayscale-0 group-hover/img:opacity-100" />
+                      {isVideoEvent ? (
+                        <video 
+                          src={event.mediaUrl} 
+                          muted 
+                          loop 
+                          playsInline 
+                          className="w-full h-full object-cover opacity-80 group-hover/img:opacity-100" 
+                        />
+                      ) : (
+                        <img 
+                          src={event.mediaUrl} 
+                          alt={event.title} 
+                          className="w-full h-full object-cover grayscale opacity-60 transition-all duration-500 group-hover/img:grayscale-0 group-hover/img:opacity-100" 
+                        />
+                      )}
+                      {isVideoEvent && (
+                        <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-mono text-[#00daf3] border border-[#00daf3]/30 pointer-events-none">
+                          CCTV VIDEO
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -238,7 +254,7 @@ export const TimelineScreen: React.FC = () => {
                         setCopilotOpen(true);
                         sendCopilotQuery(`Explain SMT solver proof for event ${selectedEvent.id}: ${selectedEvent.alibiViolation?.physicsSolver}`);
                       }}
-                      className="w-full px-4 py-2 bg-[#ef4444]/10 hover:bg-[#ef4444]/20 text-[#ef4444] border border-[#ef4444]/30 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center space-x-2"
+                      className="w-full px-4 py-2 bg-[#ef4444]/10 hover:bg-[#ef4444]/20 text-[#ef4444] border border-[#ef4444]/30 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center space-x-2 cursor-pointer"
                     >
                       <Activity className="w-3.5 h-3.5" />
                       <span>Inspect Proof</span>
@@ -264,8 +280,20 @@ export const TimelineScreen: React.FC = () => {
                 </div>
 
                 {selectedEvent.mediaUrl && (
-                  <div className="h-48 w-full bg-[#0a0b0d] relative group">
-                    <img src={selectedEvent.mediaUrl} alt="Event Media" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                  <div className="h-56 w-full bg-[#0a0b0d] relative group overflow-hidden">
+                    {(selectedEvent.mediaUrl.startsWith('blob:') || selectedEvent.mediaUrl.startsWith('data:video') || selectedEvent.mediaUrl.endsWith('.mp4')) ? (
+                      <video 
+                        src={selectedEvent.mediaUrl} 
+                        controls 
+                        className="w-full h-full object-cover" 
+                      />
+                    ) : (
+                      <img 
+                        src={selectedEvent.mediaUrl} 
+                        alt="Event Media" 
+                        className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" 
+                      />
+                    )}
                   </div>
                 )}
 
@@ -298,18 +326,14 @@ export const TimelineScreen: React.FC = () => {
                         </span>
                       ) : (
                         <span className="text-[#f59e0b] bg-[#f59e0b]/10 px-2 py-0.5 rounded border border-[#f59e0b]/20 font-medium">
-                          Unverified / Pending
+                          Unverified
                         </span>
                       )}
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-[var(--theme-text-dim)]">Telemetry Drift</span>
-                      <span className="font-mono text-[#00daf3]">{selectedEvent.driftMs > 0 ? `+${selectedEvent.driftMs}` : selectedEvent.driftMs} ms</span>
-                    </div>
-                    <div className="flex flex-col space-y-1.5 pt-2">
-                      <span className="text-[10px] font-bold text-[var(--theme-text-dim)] uppercase tracking-wider">Cryptographic Hash</span>
-                      <span className="timeline-hash-block font-mono text-[10px] text-[var(--theme-text-muted)] break-all bg-[#0a0b0d] p-2 rounded border border-[var(--theme-border-subtle)] selection:bg-[#00daf3]/30">
-                        {selectedEvent.hash}
+                      <span className="text-[var(--theme-text-dim)]">Cryptographic Hash</span>
+                      <span className="font-mono text-[10px] text-[var(--theme-text-muted)] truncate max-w-[200px]" title={selectedEvent.hash}>
+                        {selectedEvent.hash}...
                       </span>
                     </div>
                   </div>
@@ -317,33 +341,14 @@ export const TimelineScreen: React.FC = () => {
               </div>
             )
           ) : (
-            <div className="rounded-xl border border-dashed border-[var(--theme-border-grid)] p-8 text-center text-[var(--theme-text-dim)] bg-[var(--theme-bg-card)]">
-              Select an event to view forensic details
+            <div className="rounded-xl bg-[#121418]/50 border border-[var(--theme-border-subtle)] p-8 text-center text-xs text-[var(--theme-text-muted)]">
+              Select an event to view full forensic telemetry and SMT verification.
             </div>
           )}
 
-          {/* Clock Drift Slider (Preserved statically) */}
-          <div className="rounded-xl bg-[#121418]/60 backdrop-blur-md border border-[var(--theme-border-subtle)] p-4 space-y-3 shadow-lg clock-drift-panel">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[var(--theme-text-primary)] flex items-center space-x-1.5">
-                <Sliders className="w-3.5 h-3.5 text-[#00daf3]" />
-                <span>Clock Drift Calibration</span>
-              </span>
-              <span className="text-[10px] font-mono text-[var(--theme-text-muted)]">{driftAdjustment} ms</span>
-            </div>
-            <input
-              type="range"
-              min="-100"
-              max="100"
-              value={driftAdjustment}
-              onChange={(e) => setDriftAdjustment(parseInt(e.target.value))}
-              className="w-full accent-[#00daf3]"
-            />
-          </div>
-
         </div>
+
       </div>
     </div>
   );
 };
-

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Shield, Lock, User, Hash, AlertTriangle, Fingerprint, Eye, EyeOff } from 'lucide-react';
+import { Shield, Lock, User, Hash, AlertTriangle, Fingerprint, Eye, EyeOff, Sparkles } from 'lucide-react';
 
 export const LoginScreen: React.FC = () => {
   const { login, isLoading } = useAuth();
@@ -37,6 +37,27 @@ export const LoginScreen: React.FC = () => {
     }
   };
 
+  const handleQuickDemoLogin = async () => {
+    setOfficerId('OFF-8821');
+    setBadgeNumber('7749');
+    setRole('LEAD_DETECTIVE');
+    setPasscode('chronos2026');
+    setError(null);
+
+    try {
+      await login({
+        officer_id: 'OFF-8821',
+        badge_number: '7749',
+        role: 'LEAD_DETECTIVE',
+        passcode: 'chronos2026',
+      });
+      sessionStorage.removeItem('chronos_case_selected');
+      navigate('/cases');
+    } catch (err: any) {
+      setError(err.detail || err.message || 'Authentication failed. Please verify credentials.');
+    }
+  };
+
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-6 relative z-50 min-h-screen">
       
@@ -52,7 +73,7 @@ export const LoginScreen: React.FC = () => {
             CHRONOS
           </h1>
           <div className="text-xs font-mono text-[#00daf3] uppercase tracking-widest">
-            Restricted Access
+            Restricted Forensic Terminal
           </div>
         </div>
 
@@ -143,7 +164,7 @@ export const LoginScreen: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-2.5 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] font-bold text-sm transition-all shadow-[0_0_15px_rgba(0,218,243,0.3)] disabled:opacity-50 disabled:shadow-none flex items-center justify-center space-x-2"
+            className="w-full py-2.5 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] font-bold text-sm transition-all shadow-[0_0_15px_rgba(0,218,243,0.3)] disabled:opacity-50 disabled:shadow-none flex items-center justify-center space-x-2 cursor-pointer"
           >
             {isLoading ? (
               <div className="w-5 h-5 border-2 border-[#05282e]/20 border-t-[#05282e] rounded-full animate-spin" />
@@ -151,10 +172,21 @@ export const LoginScreen: React.FC = () => {
               <span>Authorize Access</span>
             )}
           </button>
+
+          {/* Quick 1-Click Demo Login Button */}
+          <button
+            type="button"
+            onClick={handleQuickDemoLogin}
+            disabled={isLoading}
+            className="w-full py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-[#00daf3]/30 text-[#00daf3] font-semibold text-xs transition-all flex items-center justify-center space-x-2 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>1-Click Detective Demo Login (OFF-8821)</span>
+          </button>
         </form>
 
         <div className="px-8 py-4 bg-[#0e1015]/80 text-[10px] text-center font-mono text-[#626a78] border-t border-white/5">
-          Unauthorized access is prohibited under Penal Code 502(c).
+          Authorized Sworn Personnel Terminal // Passcode: <span className="text-[#949ca8]">chronos2026</span>
         </div>
       </div>
     </div>

@@ -256,9 +256,26 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
           signature: "ECDSA-secp256k1: autogen_sig_field_pwa",
           status: "CRYPTOGRAPHICALLY_VERIFIED"
         };
+
+        const newTimelineEvent: TimelineEvent = {
+          id: `TL-${item.id}`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          isoTime: item.timestamp,
+          title: item.title,
+          type: item.type,
+          source: item.collector,
+          hash: item.hash.slice(0, 16),
+          driftMs: 0,
+          verified: true,
+          location: item.location,
+          description: item.description,
+          mediaUrl: item.imageSrc,
+        };
+
         return {
           ...c,
           evidence: [item, ...c.evidence],
+          timeline: [newTimelineEvent, ...c.timeline],
           merkleBlocks: [...c.merkleBlocks, newBlock]
         };
       }
