@@ -5,7 +5,7 @@ and TimelineEvents — replacing in-memory dictionaries.
 """
 import uuid
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Any, Optional
 from sqlalchemy import (
     String,
     Text,
@@ -16,9 +16,7 @@ from sqlalchemy import (
     JSON,
     Index,
     UniqueConstraint,
-    Enum as SAEnum,
 )
-from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.db.base import Base
 
@@ -26,7 +24,7 @@ from backend.app.db.base import Base
 # ---------------------------------------------------------------------------
 # Helper: portable UUID primary key (works for both SQLite & PostgreSQL)
 # ---------------------------------------------------------------------------
-def _uuid_pk() -> Mapped[uuid.UUID]:
+def _uuid_pk() -> Mapped[str]:
     return mapped_column(
         String(36),
         primary_key=True,
@@ -47,7 +45,7 @@ class CaseORM(Base):
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="OPEN")
     lead_investigator_id: Mapped[str] = mapped_column(String(128), nullable=False)
-    incident_location: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    incident_location: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON, nullable=True)
     incident_datetime: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     merkle_root_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     court_attestation_signature: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -75,7 +73,7 @@ class CaseORM(Base):
         "TimelineEventORM", back_populates="case", cascade="all, delete-orphan"
     )
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "case_number": self.case_number,
@@ -118,7 +116,7 @@ class EvidenceORM(Base):
     tamper_seal_broken: Mapped[bool] = mapped_column(Boolean, default=False)
     tamper_bag_barcode: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     # Flexible extra metadata stored as JSON (weapon caliber, DNA STR loci, etc.)
-    extra_metadata: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    extra_metadata: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON, nullable=True)
 
     # Relationships
     case: Mapped["CaseORM"] = relationship("CaseORM", back_populates="evidence_items")
@@ -130,7 +128,7 @@ class EvidenceORM(Base):
         UniqueConstraint("case_id", "evidence_tag", name="uq_case_evidence_tag"),
     )
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "evidence_tag": self.evidence_tag,
@@ -174,7 +172,7 @@ class CustodyTransferORM(Base):
     evidence: Mapped["EvidenceORM"] = relationship("EvidenceORM", back_populates="custody_transfers")
     case: Mapped["CaseORM"] = relationship("CaseORM", back_populates="custody_transfers")
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "evidence_id": self.evidence_id,
@@ -202,7 +200,7 @@ class TimelineEventORM(Base):
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     source_ref: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     sha256_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    location: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    location: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON, nullable=True)
     confidence: Mapped[float] = mapped_column(Float, default=1.0)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -216,7 +214,7 @@ class TimelineEventORM(Base):
         Index("ix_timeline_events_case_timestamp", "case_id", "timestamp_epoch"),
     )
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "case_id": self.case_id,

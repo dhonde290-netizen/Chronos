@@ -2,7 +2,7 @@
 Causal Action Trajectory Sequencer & Blind-Spot Interpolator Module.
 Synthesizes step-by-step movie-script trajectories and evaluates counterfactual hypotheses.
 """
-from typing import Any, Optional
+from typing import Any
 from backend.app.dsa import TimelineEvent
 from backend.app.reasoning.physics_solver import SMTPhysicsSolver
 

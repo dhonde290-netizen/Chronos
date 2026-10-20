@@ -2,15 +2,15 @@
 Integration Tests for FastAPI REST Endpoints & Authentication.
 Validates Token Login, Case Creation, Evidence Ingestion, Graph Retrieval, and Dossier Generation.
 """
+from typing import AsyncGenerator
 import pytest
 from httpx import AsyncClient, ASGITransport
 from backend.app.main import app
-from backend.app.domain.case import SwornRoleEnum
-from backend.app.db import create_all_tables, engine, Base
+from backend.app.db import engine, Base
 
 
 @pytest.fixture(autouse=True)
-async def setup_db() -> None:
+async def setup_db() -> AsyncGenerator[None, None]:
     """Creates all ORM tables in the shared SQLite test DB before each API test."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

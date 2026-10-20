@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useCase } from '../../context/CaseContext';
 import { 
   Scale, 
@@ -12,14 +12,12 @@ import type { DebateTurn } from '../../types/forensic';
 
 export const DebateArenaScreen: React.FC = () => {
   const { debateTurns, evidence } = useCase();
-  const [localTurns, setLocalTurns] = useState<DebateTurn[]>(debateTurns);
+  const [userTurns, setUserTurns] = useState<DebateTurn[]>([]);
   const [argumentInput, setArgumentInput] = useState<string>('');
   const [selectedRole, setSelectedRole] = useState<'PROSECUTION_AGENT' | 'DEFENSE_AGENT'>('PROSECUTION_AGENT');
   const [selectedEvidenceId, setSelectedEvidenceId] = useState<string>('');
 
-  useEffect(() => {
-    setLocalTurns(debateTurns);
-  }, [debateTurns]);
+  const allTurns = useMemo(() => [...debateTurns, ...userTurns], [debateTurns, userTurns]);
 
   const handlePostArgument = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,22 +36,22 @@ export const DebateArenaScreen: React.FC = () => {
       statusBadge: citedEvidence ? 'EVIDENCE_CITED' : 'ACTIVE_ARGUMENT'
     };
 
-    setLocalTurns(prev => [...prev, newTurn]);
+    setUserTurns(prev => [...prev, newTurn]);
     setArgumentInput('');
     setSelectedEvidenceId('');
   };
 
-  const relevantTurns = localTurns.filter(t => t.speaker === 'PROSECUTION_AGENT' || t.speaker === 'JUDGE_SYNTHESIZER');
+  const relevantTurns = allTurns.filter(t => t.speaker === 'PROSECUTION_AGENT' || t.speaker === 'JUDGE_SYNTHESIZER');
   const avgBurden = relevantTurns.length > 0
     ? relevantTurns.reduce((acc, t) => {
         const val = t.confidenceScore <= 1 && t.confidenceScore > 0 ? t.confidenceScore * 100 : t.confidenceScore;
         return acc + val;
       }, 0) / relevantTurns.length
-    : (localTurns.length > 0
-        ? localTurns.reduce((acc, t) => {
+    : (allTurns.length > 0
+        ? allTurns.reduce((acc, t) => {
             const val = t.confidenceScore <= 1 && t.confidenceScore > 0 ? t.confidenceScore * 100 : t.confidenceScore;
             return acc + val;
-          }, 0) / localTurns.length
+          }, 0) / allTurns.length
         : 0);
 
   const burdenScore = Math.round(avgBurden);
@@ -103,13 +101,16 @@ export const DebateArenaScreen: React.FC = () => {
     <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-5xl mx-auto w-full">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
         <div>
-          <div className="text-xs font-mono text-[#00daf3] mb-1">MULTI-AGENT ADVERSARIAL REASONING</div>
-          <h1 className="text-2xl font-bold text-[#f0f2f5] tracking-tight">
+          <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+            <span>Multi-Agent Adversarial Reasoning</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
             Debate Arena
           </h1>
-          <p className="text-xs text-[#949ca8] mt-1">
+          <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
             Prosecution vs. Defense vs. Constitutional Auditor stress-testing
           </p>
         </div>
@@ -122,7 +123,7 @@ export const DebateArenaScreen: React.FC = () => {
 
       {/* Debate Stream */}
       <div className="space-y-4">
-        {localTurns.map((turn) => {
+        {allTurns.map((turn) => {
           const roleCfg = getRoleConfig(turn.speaker);
           const formattedConfidence = turn.confidenceScore > 0 
             ? (turn.confidenceScore <= 1 ? (turn.confidenceScore * 100).toFixed(1) : turn.confidenceScore.toFixed(1))

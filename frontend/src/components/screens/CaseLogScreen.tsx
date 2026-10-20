@@ -8,18 +8,13 @@ import {
   MapPin, 
   User, 
   X,
-  Radio,
   ShieldCheck,
-  AlertTriangle,
-  Snowflake,
-  Activity,
-  Briefcase
+  AlertTriangle
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export const CaseLogScreen: React.FC = () => {
-  const { cases, activeCaseId, enterCase, isCaseSelected, createCase, deleteCase } = useCase();
-  const [filterStatus, setFilterStatus] = useState<string>('ALL');
+  const { cases, enterCase, createCase, deleteCase } = useCase();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [newCaseId, setNewCaseId] = useState<string>('');
   const [newCodeName, setNewCodeName] = useState<string>('');
@@ -34,9 +29,7 @@ export const CaseLogScreen: React.FC = () => {
   } | null>(null);
   const navigate = useNavigate();
 
-  const filteredCases = filterStatus === 'ALL'
-    ? cases
-    : cases.filter(c => c.status === filterStatus);
+
 
   const hasDraftInput = Boolean(
     newCaseId.trim() ||
@@ -98,7 +91,6 @@ export const CaseLogScreen: React.FC = () => {
       description: trimmedDescription
     });
 
-    setFilterStatus('ALL');
     setCreatedDocketNotice({
       caseId: normalizedCaseId,
       codeName: normalizedCodeName,
@@ -115,55 +107,22 @@ export const CaseLogScreen: React.FC = () => {
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'ACTIVE_RECONSTRUCTION':
-        return (
-          <span className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[#00daf3]/10 text-[#00daf3] border border-[#00daf3]/30 font-mono text-[9px] font-bold tracking-wider">
-            <Radio className="w-3 h-3 animate-pulse" />
-            <span>ACTIVE RECONSTRUCTION</span>
-          </span>
-        );
-      case 'COURT_ADMISSIBLE':
-        return (
-          <span className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/30 font-mono text-[9px] font-bold tracking-wider">
-            <ShieldCheck className="w-3 h-3" />
-            <span>COURT ADMISSIBLE</span>
-          </span>
-        );
-      case 'UNDER_REVIEW':
-        return (
-          <span className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[#f59e0b]/10 text-[#f59e0b] border border-[#f59e0b]/30 font-mono text-[9px] font-bold tracking-wider">
-            <AlertTriangle className="w-3 h-3" />
-            <span>UNDER REVIEW</span>
-          </span>
-        );
-      case 'COLD_CASE':
-        return (
-          <span className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[#626a78]/10 text-[#949ca8] border border-[#626a78]/30 font-mono text-[9px] font-bold tracking-wider">
-            <Snowflake className="w-3 h-3" />
-            <span>COLD CASE</span>
-          </span>
-        );
-      default:
-        return null;
-    }
-  };
+
 
   return (
     <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-4 md:p-6 lg:p-8 space-y-6 overflow-y-auto w-full">
       
       {/* Header Section */}
-      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 border-b border-white/5 pb-6">
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 pb-5 border-b border-[var(--theme-border-subtle)]">
         <div>
-          <div className="flex items-center space-x-2 text-[10px] font-mono text-[#00daf3] tracking-widest uppercase mb-2">
-            <Briefcase className="w-3.5 h-3.5" />
-            <span>FORENSIC REGISTRY & CASE ARCHIVES</span>
+          <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+            <span>Forensic Registry & Case Archives</span>
           </div>
-          <h1 className="text-3xl lg:text-4xl font-extrabold text-[#f0f2f5] tracking-tight mb-2">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
             Investigation Vaults
           </h1>
-          <p className="text-sm text-[#949ca8] max-w-2xl font-light">
+          <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
             Manage concurrent forensic cases, switch active investigations, or create new intake dockets. All records cryptographically hashed upon creation.
           </p>
         </div>
@@ -226,142 +185,95 @@ export const CaseLogScreen: React.FC = () => {
         </div>
       )}
 
-      {/* Filter Tabs & Stats Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center space-x-2">
-          <FolderLock className="w-4 h-4 text-[#00daf3]" />
-          <span className="text-[11px] font-mono tracking-widest uppercase text-[#949ca8]">
-            Registered Operations: <strong className="text-[#f0f2f5]">{cases.length} Total</strong>
-          </span>
-        </div>
-
-        {/* Premium Segmented Control */}
-        <div className="case-filter-track flex items-center p-1 bg-[#0b0c0e] rounded-lg border border-[#232732] shadow-inner text-[10px] font-mono tracking-wider font-bold overflow-x-auto hide-scrollbar">
-          {['ALL', 'ACTIVE_RECONSTRUCTION', 'UNDER_REVIEW', 'COLD_CASE'].map((status) => (
-            <button
-              key={status}
-              onClick={() => setFilterStatus(status)}
-              className={`px-4 py-1.5 rounded-md transition-all duration-200 shrink-0 ${
-                filterStatus === status
-                  ? 'case-filter-btn-active bg-[#1a1d24] text-[#00daf3] shadow-md border border-white/5'
-                  : 'case-filter-btn-idle text-[#626a78] hover:text-[#949ca8] hover:bg-[#121418]'
-              }`}
-            >
-              {status.replace('_', ' ')}
-            </button>
-          ))}
-        </div>
+      {/* Stats Bar */}
+      <div className="flex items-center space-x-2">
+        <FolderLock className="w-4 h-4 text-[#00daf3]" />
+        <span className="text-[11px] font-mono tracking-widest uppercase text-[#949ca8]">
+          Registered Operations: <strong className="text-[#f0f2f5]">{cases.length} Total</strong>
+        </span>
       </div>
 
       {/* Case Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-        {filteredCases.map((c) => {
-          const isActive = c.id === activeCaseId;
-
-          return (
-            <div
-              key={c.id}
-              onClick={() => {
-                enterCase(c.id);
-                navigate('/');
-              }}
-              className={`group relative rounded-2xl p-6 transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-5 border backdrop-blur-xl ${
-                isActive && isCaseSelected
-                  ? 'case-card-active bg-gradient-to-br from-[#121418] to-[#0b0c0e] border-[#00daf3]/50 shadow-[0_8px_32px_rgba(0,218,243,0.15)] scale-[1.02]'
-                  : 'case-card-idle bg-[#121418]/60 border-white/10 hover:border-[#00daf3]/30 hover:bg-[#121418]/80 hover:shadow-xl hover:-translate-y-1'
-              }`}
-            >
-              {/* Active Indicator Strip */}
-              {isActive && isCaseSelected && (
-                <div className="absolute left-0 top-6 bottom-6 w-1 bg-[#00daf3] shadow-[0_0_12px_#00daf3] rounded-r-md" />
-              )}
-
-              {/* Top Row: Case ID + Status + Delete */}
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center space-x-3">
-                    <span className={`text-xs font-mono font-bold tracking-widest ${isActive && isCaseSelected ? 'text-[#00daf3]' : 'text-[#f0f2f5]'}`}>
-                      {c.caseId}
-                    </span>
-                    {isActive && isCaseSelected && (
-                      <span className="flex items-center space-x-1.5 px-2 py-0.5 rounded bg-[#00daf3]/20 text-[#00daf3] text-[9px] font-mono font-bold uppercase tracking-wider">
-                        <Activity className="w-2.5 h-2.5 animate-pulse" />
-                        <span>Active</span>
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center space-x-2">
-                    {getStatusBadge(c.status)}
-                    {cases.length > 1 && !(isActive && isCaseSelected) && (
-                      <button
-                        onClick={(e) => handleDelete(e, c.id, c.codeName)}
-                        className="p-1.5 text-[#626a78] hover:text-[#ef4444] rounded-md hover:bg-[#ef4444]/10 transition-colors border border-transparent hover:border-[#ef4444]/20 opacity-0 group-hover:opacity-100"
-                        title="Delete Case"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
+        {cases.map((c) => (
+          <div
+            key={c.id}
+            onClick={() => {
+              enterCase(c.id);
+              navigate('/');
+            }}
+            className="group relative rounded-2xl p-6 transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-5 border backdrop-blur-xl case-card-idle bg-[#121418]/60 border-white/10 hover:border-[#00daf3]/30 hover:bg-[#121418]/80 hover:shadow-xl hover:-translate-y-1"
+          >
+            {/* Top Row: Case ID + Delete */}
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center space-x-3">
+                  <span className="text-xs font-mono font-bold tracking-widest text-[#f0f2f5]">
+                    {c.caseId}
+                  </span>
                 </div>
 
-                <h3 className={`text-lg font-bold transition-colors leading-snug tracking-tight mb-2 ${isActive && isCaseSelected ? 'text-[#00daf3]' : 'text-[#f0f2f5] group-hover:text-[#00daf3]'}`}>
-                  {c.codeName}
-                </h3>
-
-                <p className="text-xs text-[#949ca8] line-clamp-2 leading-relaxed">
-                  {c.description}
-                </p>
-              </div>
-
-              {/* Middle Metrics */}
-              <div className={`grid grid-cols-3 gap-3 py-4 border-y text-center text-xs font-mono transition-colors ${isActive && isCaseSelected ? 'border-[#00daf3]/20' : 'border-white/5'}`}>
-                <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
-                  <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Evidence</span>
-                  <span className="text-sm font-bold text-[#f0f2f5]">{c.evidence.length}</span>
-                </div>
-                <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
-                  <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Suspects</span>
-                  <span className="text-sm font-bold text-[#ef4444]">{c.suspects.length}</span>
-                </div>
-                <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
-                  <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Admissible</span>
-                  <span className="text-sm font-bold text-[#00daf3]">{c.courtReadinessScore}%</span>
+                <div className="flex items-center space-x-2">
+                  {cases.length > 1 && (
+                    <button
+                      onClick={(e) => handleDelete(e, c.id, c.codeName)}
+                      className="p-1.5 text-[#626a78] hover:text-[#ef4444] rounded-md hover:bg-[#ef4444]/10 transition-colors border border-transparent hover:border-[#ef4444]/20 opacity-0 group-hover:opacity-100"
+                      title="Delete Case"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* Bottom Metadata & Dive In Button */}
-              <div className="space-y-4 pt-1">
-                <div className="space-y-2 text-[11px] text-[#949ca8]">
-                  <div className="flex items-center space-x-2 truncate min-w-0">
-                    <MapPin className="w-3.5 h-3.5 text-[#00daf3]/70 shrink-0" />
-                    <span className="truncate">{c.incidentLocation}</span>
-                  </div>
-                  <div className="flex items-center space-x-2 truncate min-w-0">
-                    <User className="w-3.5 h-3.5 text-[#00daf3]/70 shrink-0" />
-                    <span className="truncate">{c.leadInvestigator}</span>
-                  </div>
-                </div>
+              <h3 className="text-lg font-bold transition-colors leading-snug tracking-tight text-[#f0f2f5] group-hover:text-[#00daf3]">
+                {c.codeName}
+              </h3>
+            </div>
 
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    enterCase(c.id);
-                    navigate('/');
-                  }}
-                  className={`w-full py-2.5 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition-all ${
-                    isActive && isCaseSelected
-                      ? 'bg-[#00daf3] text-[#05282e] shadow-[0_0_15px_rgba(0,218,243,0.3)]'
-                      : 'case-action-btn-idle bg-[#1a1d24] text-[#949ca8] group-hover:text-[#00daf3] border border-white/10 group-hover:border-[#00daf3]/30 group-hover:bg-[#00daf3]/10'
-                  }`}
-                >
-                  <span>{isActive && isCaseSelected ? 'Continue Investigation' : 'Open Case Folder'}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+            {/* Middle Metrics */}
+            <div className="grid grid-cols-3 gap-3 py-4 border-y text-center text-xs font-mono transition-colors border-white/5">
+              <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
+                <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Evidence</span>
+                <span className="text-sm font-bold text-[#f0f2f5]">{c.evidence.length}</span>
+              </div>
+              <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
+                <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Suspects</span>
+                <span className="text-sm font-bold text-[#ef4444]">{c.suspects.length}</span>
+              </div>
+              <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
+                <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Admissible</span>
+                <span className="text-sm font-bold text-[#00daf3]">{c.courtReadinessScore}%</span>
               </div>
             </div>
-          );
-        })}
+
+            {/* Bottom Metadata & Dive In Button */}
+            <div className="space-y-4 pt-1">
+              <div className="space-y-2 text-[11px] text-[#949ca8]">
+                <div className="flex items-center space-x-2 truncate min-w-0">
+                  <MapPin className="w-3.5 h-3.5 text-[#00daf3]/70 shrink-0" />
+                  <span className="truncate">{c.incidentLocation.split('//')[0].trim()}</span>
+                </div>
+                <div className="flex items-center space-x-2 truncate min-w-0">
+                  <User className="w-3.5 h-3.5 text-[#00daf3]/70 shrink-0" />
+                  <span className="truncate">{c.leadInvestigator}</span>
+                </div>
+              </div>
+
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  enterCase(c.id);
+                  navigate('/');
+                }}
+                className="w-full py-2.5 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition-all case-action-btn-idle bg-[#1a1d24] text-[#949ca8] group-hover:text-[#00daf3] border border-white/10 group-hover:border-[#00daf3]/30 group-hover:bg-[#00daf3]/10"
+              >
+                <span>Open Case Folder</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Create New Case Modal */}

@@ -40,15 +40,16 @@ export const CourtDossierScreen: React.FC = () => {
       <div className="court-dossier-screen flex-1 min-h-[calc(100vh-3.5rem)] p-6 lg:p-8 space-y-6 overflow-y-auto max-w-5xl mx-auto w-full">
 
         {/* ── Header ── */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
           <div>
-            <div className="cd-label-mono text-xs tracking-widest" style={{ color: 'var(--theme-cyan)', fontFamily: "'JetBrains Mono', monospace" }}>
-              COURT DOSSIER
+            <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+              <span>Court Dossier</span>
             </div>
-            <h1 className="text-2xl tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: 'var(--theme-text-primary)' }}>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
               Forensic Intelligence Report
             </h1>
-            <p className="text-xs mt-1" style={{ color: 'var(--theme-text-muted)', fontFamily: "'Inter', sans-serif" }}>
+            <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
               Evidentiary affidavit — {metadata.jurisdiction || 'Mumbai Police Crime Branch // Cyber & Forensics'}
             </p>
           </div>

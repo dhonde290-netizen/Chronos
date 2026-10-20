@@ -51,35 +51,79 @@ _COLOR_RANGES: list[tuple[str, tuple[int, int], tuple[int, int]]] = [
 ]
 
 
-def _dominant_color_from_bgr(bgr_crop: "Any") -> str:
+def _dominant_color_from_bgr(bgr_crop: "Any", label: Optional[str] = None) -> str:
     """
     Returns a human-readable dominant color string from a BGR numpy crop.
-    Uses HSV histogram analysis.
+    Uses HSV histogram peak bin analysis with foreground region weighting
+    to avoid circular hue averaging errors (where red wraps around 0/180)
+    and background color contamination.
     """
     try:
         import cv2
         import numpy as np
 
-        hsv = cv2.cvtColor(bgr_crop, cv2.COLOR_BGR2HSV)
+        if bgr_crop is None or bgr_crop.size == 0:
+            return "unknown"
+
+        h_crop, w_crop = bgr_crop.shape[:2]
+        if h_crop < 4 or w_crop < 4:
+            return "unknown"
+
+        # Region-of-interest focus:
+        # If detecting a person, sample upper-torso (20% to 55% of height, 20% to 80% of width)
+        # to isolate clothing rather than background, shoes, or road.
+        target_patch = bgr_crop
+        if label == "person" and h_crop >= 20 and w_crop >= 10:
+            roi = bgr_crop[int(0.20 * h_crop):int(0.55 * h_crop), int(0.20 * w_crop):int(0.80 * w_crop)]
+            if roi.size > 0:
+                target_patch = roi
+        elif h_crop >= 20 and w_crop >= 20:
+            # Sample central 60% for vehicles/objects to avoid border bleed
+            roi = bgr_crop[int(0.20 * h_crop):int(0.80 * h_crop), int(0.20 * w_crop):int(0.80 * w_crop)]
+            if roi.size > 0:
+                target_patch = roi
+
+        hsv = cv2.cvtColor(target_patch, cv2.COLOR_BGR2HSV)
         h, s, v = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
-        mean_s = float(np.mean(s))
-        mean_v = float(np.mean(v))
 
-        if mean_v < 50:
+        median_v = float(np.median(v))
+        median_s = float(np.median(s))
+
+        # Check achromatic extremes (black / white / gray)
+        if median_v < 45:
             return "black"
-        if mean_s < 40:
-            return "white" if mean_v > 180 else "gray"
+        if median_s < 38:
+            return "white" if median_v > 180 else "gray"
 
-        mean_h = float(np.mean(h))
-        if mean_h < 10 or mean_h > 160:
+        # Filter out unsaturated or dark background pixels for hue peak detection
+        chromatic_mask = (s > 35) & (v > 45)
+        valid_hues = h[chromatic_mask]
+
+        if len(valid_hues) < 10:
+            return "white" if median_v > 180 else ("black" if median_v < 55 else "gray")
+
+        # 18 bins of 10 degrees each (OpenCV hue is 0 to 180)
+        hist, bin_edges = np.histogram(valid_hues, bins=18, range=(0, 180))
+
+        # Wrap-around support for red: bin 0 (0-10 deg) and bin 17 (170-180 deg)
+        red_votes = int(hist[0] + hist[17])
+        inner_peak_bin = int(np.argmax(hist[1:17])) + 1
+        inner_peak_votes = int(hist[inner_peak_bin])
+
+        if red_votes > inner_peak_votes:
+            dominant_hue = 5.0
+        else:
+            dominant_hue = float((bin_edges[inner_peak_bin] + bin_edges[inner_peak_bin + 1]) / 2.0)
+
+        if dominant_hue < 10 or dominant_hue >= 165:
             return "red"
-        if mean_h < 25:
+        if dominant_hue < 25:
             return "orange"
-        if mean_h < 35:
+        if dominant_hue < 38:
             return "yellow"
-        if mean_h < 85:
+        if dominant_hue < 85:
             return "green"
-        if mean_h < 130:
+        if dominant_hue < 130:
             return "blue"
         return "purple"
     except Exception:
@@ -162,9 +206,17 @@ class ForensicObjectDetector:
 
             h_orig, w_orig = frame_bgr.shape[:2]
 
-            # --- Preprocess: letterbox to 640×640 ---
-            img = cv2.resize(frame_bgr, (640, 640))
-            img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+            # --- Preprocess: letterbox to 640×640 with aspect ratio preservation ---
+            scale = min(640.0 / w_orig, 640.0 / h_orig)
+            nw, nh = int(round(w_orig * scale)), int(round(h_orig * scale))
+            pad_w = (640 - nw) // 2
+            pad_h = (640 - nh) // 2
+
+            resized = cv2.resize(frame_bgr, (nw, nh), interpolation=cv2.INTER_LINEAR)
+            canvas = np.full((640, 640, 3), 114, dtype=np.uint8)
+            canvas[pad_h:pad_h + nh, pad_w:pad_w + nw] = resized
+
+            img_rgb = cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB)
             blob = img_rgb.astype(np.float32) / 255.0
             blob = np.transpose(blob, (2, 0, 1))[np.newaxis, ...]  # (1, 3, 640, 640)
 
@@ -209,23 +261,28 @@ class ForensicObjectDetector:
 
             detections: list[DetectedObject] = []
             for i in indices:
-                cx1, cy1, cx2, cy2 = (
-                    float(x1[i]) / 640, float(y1[i]) / 640,
-                    float(x2[i]) / 640, float(y2[i]) / 640,
-                )
-                # Clamp to [0, 1]
-                cx1, cy1 = max(0.0, cx1), max(0.0, cy1)
-                cx2, cy2 = min(1.0, cx2), min(1.0, cy2)
+                # Map coordinates from letterboxed canvas back to original image space
+                orig_x1 = (float(x1[i]) - pad_w) / scale
+                orig_y1 = (float(y1[i]) - pad_h) / scale
+                orig_x2 = (float(x2[i]) - pad_w) / scale
+                orig_y2 = (float(y2[i]) - pad_h) / scale
 
-                # Dominant color from original-resolution crop
+                # Normalize to [0.0, 1.0] relative to original image dimensions
+                cx1 = max(0.0, min(1.0, orig_x1 / w_orig))
+                cy1 = max(0.0, min(1.0, orig_y1 / h_orig))
+                cx2 = max(0.0, min(1.0, orig_x2 / w_orig))
+                cy2 = max(0.0, min(1.0, orig_y2 / h_orig))
+
+                # Extract dominant color from original-resolution crop
                 px1 = int(cx1 * w_orig)
                 py1 = int(cy1 * h_orig)
                 px2 = int(cx2 * w_orig)
                 py2 = int(cy2 * h_orig)
                 crop = frame_bgr[py1:py2, px1:px2]
-                color = _dominant_color_from_bgr(crop) if crop.size > 0 else "unknown"
 
                 label = _COCO_CLASSES[int(class_ids[i])] if int(class_ids[i]) < len(_COCO_CLASSES) else "object"
+                color = _dominant_color_from_bgr(crop, label=label) if crop.size > 0 else "unknown"
+
                 detections.append(DetectedObject(
                     label=label,
                     confidence=float(confidences[i]),

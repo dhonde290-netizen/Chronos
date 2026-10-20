@@ -4,7 +4,6 @@ Evidence Repository — Async CRUD for EvidenceORM, CustodyTransferORM, and Time
 from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 from backend.app.db.models import EvidenceORM, CustodyTransferORM, TimelineEventORM
 
 

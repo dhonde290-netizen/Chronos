@@ -5,7 +5,7 @@ custody state machine, and physical solver engines.
 """
 from typing import Any
 from backend.harness.scenario_generator import ScenarioGenerator
-from backend.app.domain import ChainOfCustodyManager, CustodyStateEnum
+from backend.app.domain import ChainOfCustodyManager
 from backend.app.security import EncryptedVault, VaultSecurityException, ECDSASigner
 from backend.app.reasoning import SMTPhysicsSolver
 
