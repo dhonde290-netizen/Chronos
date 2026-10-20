@@ -56,17 +56,17 @@ const radialPositions = (
 const truncate = (str: string, max: number) =>
   str.length > max ? str.slice(0, max) + '\u2026' : str;
 
+const SVG_W = 900;
+const SVG_H = 460;
+const CX = SVG_W / 2;
+const CY = SVG_H / 2;
+const R1 = 105; // suspects ring
+const R2 = 210; // evidence ring
+
 export const KnowledgeGraphScreen: React.FC = () => {
   const { suspects, evidence, metadata } = useCase();
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
-
-  const SVG_W = 900;
-  const SVG_H = 460;
-  const CX = SVG_W / 2;
-  const CY = SVG_H / 2;
-  const R1 = 105; // suspects ring
-  const R2 = 210; // evidence ring
 
   const { nodes, edges } = useMemo<{ nodes: GraphNode[]; edges: GraphEdge[] }>(() => {
     // Central case node

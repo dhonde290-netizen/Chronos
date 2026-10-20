@@ -4,19 +4,21 @@ import { useAuth } from '../../context/AuthContext';
 import { Shield, Lock, User, Hash, AlertTriangle, Fingerprint, Eye, EyeOff } from 'lucide-react';
 
 export const LoginScreen: React.FC = () => {
-  const { login, isLoading } = useAuth();
+  const { login, loginOffline, isLoading } = useAuth();
   const navigate = useNavigate();
 
-  const [officerId, setOfficerId] = useState('');
-  const [badgeNumber, setBadgeNumber] = useState('');
+  const [officerId, setOfficerId] = useState('OFF-8821');
+  const [badgeNumber, setBadgeNumber] = useState('7749');
   const [role, setRole] = useState('LEAD_DETECTIVE');
   const [showPassword, setShowPassword] = useState(false);
-  const [passcode, setPasscode] = useState('');
+  const [passcode, setPasscode] = useState('chronos2026');
   const [error, setError] = useState<string | null>(null);
+  const [isNetworkError, setIsNetworkError] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setIsNetworkError(false);
 
     if (!officerId || !badgeNumber || !role || !passcode) {
       setError('All fields are required to authenticate.');
@@ -33,8 +35,21 @@ export const LoginScreen: React.FC = () => {
       sessionStorage.removeItem('chronos_case_selected');
       navigate('/cases');
     } catch (err: any) {
-      setError(err.detail || err.message || 'Authentication failed. Please verify credentials.');
+      const msg = err.detail || err.message || '';
+      if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || !msg) {
+        setIsNetworkError(true);
+        setError('Cannot connect to CHRONOS backend (http://localhost:8000). The Python FastAPI server must be running.');
+      } else {
+        setIsNetworkError(false);
+        setError(msg || 'Authentication failed. Please verify credentials.');
+      }
     }
+  };
+
+  const handleOfflineEnter = () => {
+    loginOffline(role);
+    sessionStorage.removeItem('chronos_case_selected');
+    navigate('/cases');
   };
 
   return (
@@ -60,9 +75,20 @@ export const LoginScreen: React.FC = () => {
         <form onSubmit={handleSubmit} className="p-8 space-y-5">
           
           {error && (
-            <div className="flex items-start space-x-3 p-3 rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/20 text-[#ef4444] text-xs">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span className="leading-relaxed">{error}</span>
+            <div className="space-y-2 p-3 rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/20 text-[#ef4444] text-xs">
+              <div className="flex items-start space-x-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span className="leading-relaxed">{error}</span>
+              </div>
+              {isNetworkError && (
+                <button
+                  type="button"
+                  onClick={handleOfflineEnter}
+                  className="w-full mt-2 py-1.5 px-3 rounded bg-[#00daf3]/15 hover:bg-[#00daf3]/25 border border-[#00daf3]/40 text-[#00daf3] text-xs font-semibold transition-colors flex items-center justify-center space-x-1.5"
+                >
+                  <span>Continue in Standalone Demo Mode &rarr;</span>
+                </button>
+              )}
             </div>
           )}
 
@@ -135,6 +161,23 @@ export const LoginScreen: React.FC = () => {
                   className="absolute right-3 top-2.5 text-[#626a78] hover:text-[#00daf3] focus:outline-none"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-[#949ca8] font-mono mt-1.5">
+                <span>Passcode: <span className="text-[#00daf3] font-semibold">chronos2026</span></span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOfficerId('OFF-8821');
+                    setBadgeNumber('7749');
+                    setRole('LEAD_DETECTIVE');
+                    setPasscode('chronos2026');
+                    setError(null);
+                    setIsNetworkError(false);
+                  }}
+                  className="text-[#00daf3] hover:underline"
+                >
+                  Reset Defaults
                 </button>
               </div>
             </div>

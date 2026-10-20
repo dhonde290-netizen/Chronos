@@ -5,7 +5,7 @@ Provides O(log N) inclusion proofs, tamper verification, and immutable root gene
 conforming to ISO/IEC 27037 and court statutory admissibility standards (FRE 902).
 """
 import hashlib
-from typing import Any, Optional
+from typing import Optional
 
 
 class MerkleNode:

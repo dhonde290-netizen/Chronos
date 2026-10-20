@@ -6,9 +6,10 @@ Tests cover:
 - BiometricGaitEngine: real MediaPipe landmark extraction contract
 - model_loader: ensure_yolo_model and get_onnx_session behaviour
 """
+from pathlib import Path
+from unittest.mock import MagicMock, patch
 import numpy as np
 import pytest
-from unittest.mock import MagicMock, patch
 
 
 # ---------------------------------------------------------------------------
@@ -26,7 +27,7 @@ def test_extract_keyframes_fallback_on_bad_path() -> None:
     assert frames[0].frame_hash != ""
 
 
-def test_extract_keyframes_real_video(tmp_path) -> None:
+def test_extract_keyframes_real_video(tmp_path: Path) -> None:
     """Creates a tiny synthetic MP4 via cv2 and verifies real extraction."""
     try:
         import cv2
@@ -34,7 +35,8 @@ def test_extract_keyframes_real_video(tmp_path) -> None:
         pytest.skip("opencv not available")
 
     video_path = str(tmp_path / "test_video.mp4")
-    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+    fourcc_fn = getattr(cv2, "VideoWriter_fourcc", getattr(cv2.VideoWriter, "fourcc", None))
+    fourcc = fourcc_fn(*"mp4v") if fourcc_fn else 0
     writer = cv2.VideoWriter(video_path, fourcc, 30.0, (320, 240))
     for _ in range(90):  # 3 seconds @ 30fps
         frame = np.random.randint(0, 255, (240, 320, 3), dtype=np.uint8)
@@ -150,11 +152,6 @@ def test_extract_landmarks_contract_with_mock_mediapipe() -> None:
 
     # Patch mediapipe inside the gait_engine module's import namespace
     with patch.dict("sys.modules", {"mediapipe": mock_mp}):
-        # Force re-import of the module's local mediapipe reference
-        import importlib
-        import backend.app.vision.gait_engine as ge_mod
-        original_import = __builtins__.__import__ if hasattr(__builtins__, '__import__') else None
-
         result = BiometricGaitEngine.extract_landmarks_from_frame(dummy_frame)
 
     # The real mediapipe may or may not detect a pose in a black frame — 
@@ -166,7 +163,7 @@ def test_extract_landmarks_contract_with_mock_mediapipe() -> None:
 # model_loader — ensure_yolo_model and get_onnx_session
 # ---------------------------------------------------------------------------
 
-def test_get_onnx_session_returns_none_when_model_absent(tmp_path) -> None:
+def test_get_onnx_session_returns_none_when_model_absent(tmp_path: Path) -> None:
     """get_onnx_session returns None gracefully when model file is missing."""
     from backend.app.vision.model_loader import get_onnx_session, reset_session_cache
     reset_session_cache()
@@ -174,7 +171,7 @@ def test_get_onnx_session_returns_none_when_model_absent(tmp_path) -> None:
     assert result is None
 
 
-def test_ensure_yolo_model_skips_download_when_present(tmp_path) -> None:
+def test_ensure_yolo_model_skips_download_when_present(tmp_path: Path) -> None:
     """ensure_yolo_model returns model path without downloading if file already exists."""
     from backend.app.vision.model_loader import ensure_yolo_model
 

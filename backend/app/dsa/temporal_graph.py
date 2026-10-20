@@ -6,7 +6,6 @@ topological sorting, cycle detection, and k-hop subgraph extraction for GraphRAG
 """
 from collections import deque
 from typing import Any, Optional
-import json
 
 
 class GraphNode:

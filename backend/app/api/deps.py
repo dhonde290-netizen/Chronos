@@ -1,13 +1,19 @@
 """
 FastAPI Dependencies for Authentication & Sworn Role Access Control.
 """
-from typing import Annotated, Any, Callable
+from typing import Annotated, Any, Callable, Coroutine
 from fastapi import Depends, HTTPException, Header, status
 from backend.app.domain.case import SwornRoleEnum
 from backend.app.security.auth import AuthManager, AuthException
 from backend.app.orchestration.orchestrator import MasterOrchestrator
 from backend.app.db.session import get_db_session
-from sqlalchemy.ext.asyncio import AsyncSession
+
+__all__ = [
+    "get_orchestrator",
+    "get_current_user",
+    "require_roles",
+    "get_db_session",
+]
 
 # Global singleton orchestrator for application lifecycle
 _master_orchestrator = MasterOrchestrator()
@@ -38,7 +44,7 @@ async def get_current_user(authorization: Annotated[str | None, Header()] = None
         )
 
 
-def require_roles(allowed_roles: list[SwornRoleEnum]) -> Callable[..., dict[str, Any]]:
+def require_roles(allowed_roles: list[SwornRoleEnum]) -> Callable[..., Coroutine[Any, Any, dict[str, Any]]]:
     """
     Enforces that the current authenticated user has one of the allowed sworn roles.
     """

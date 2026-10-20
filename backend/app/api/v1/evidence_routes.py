@@ -5,14 +5,16 @@ from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from backend.app.domain import (
-    CustodyStateEnum, EvidenceTypeEnum,
-    PhysicalEvidence, WeaponEvidence, WeaponTypeEnum,
-    BiologicalEvidence, BiologicalSampleTypeEnum, DonorClassificationEnum,
-    CCTVVideoEvidence, SwornRoleEnum,
+    WeaponEvidence,
+    WeaponTypeEnum,
+    BiologicalEvidence,
+    BiologicalSampleTypeEnum,
+    DonorClassificationEnum,
+    SwornRoleEnum,
 )
 from backend.app.api.deps import get_orchestrator, require_roles, get_db_session
 from backend.app.orchestration import MasterOrchestrator
-from backend.app.reasoning import CausalActionSequencer, GraphRAGPromptBuilder, SMTPhysicsSolver
+from backend.app.reasoning import CausalActionSequencer, GraphRAGPromptBuilder
 from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useCase } from '../../context/CaseContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import { Terminal, Shield, LogOut, User, Sun, Moon } from 'lucide-react';
+import { BrainCircuit, Shield, LogOut, User, Sun, Moon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export const TopHeader: React.FC = () => {
@@ -90,13 +90,20 @@ export const TopHeader: React.FC = () => {
         {/* AI Copilot Button */}
         <button
           onClick={() => setCopilotOpen(!copilotOpen)}
-          className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          className={`relative group flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
             copilotOpen
-              ? 'bg-[#00daf3] text-[#05282e] shadow-[0_0_15px_rgba(0,218,243,0.3)]'
-              : 'bg-[#121418]/60 text-[#00daf3] border border-[#00daf3]/30 hover:bg-[#00daf3]/10 hover:shadow-[0_0_15px_rgba(0,218,243,0.15)]'
+              ? 'bg-gradient-to-r from-[#00daf3] to-[#00b5cc] text-[#05282e] shadow-[0_0_18px_rgba(0,218,243,0.35)] font-bold'
+              : 'bg-[#121418]/80 text-[#00daf3] border border-[#00daf3]/30 hover:bg-[#00daf3]/15 hover:border-[#00daf3]/60 hover:shadow-[0_0_15px_rgba(0,218,243,0.2)]'
           }`}
+          title="Toggle Neuro-Symbolic Forensic Copilot"
         >
-          <Terminal className="w-4 h-4" />
+          <div className="relative flex items-center justify-center">
+            <BrainCircuit className="w-4 h-4 transition-transform group-hover:scale-110" />
+            <span className="absolute -top-1 -right-1 flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00daf3] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00daf3]"></span>
+            </span>
+          </div>
           <span>Copilot</span>
         </button>
 

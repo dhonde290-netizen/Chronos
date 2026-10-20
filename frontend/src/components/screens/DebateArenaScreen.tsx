@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useCase } from '../../context/CaseContext';
 import { 
   Scale, 
@@ -12,14 +12,12 @@ import type { DebateTurn } from '../../types/forensic';
 
 export const DebateArenaScreen: React.FC = () => {
   const { debateTurns, evidence } = useCase();
-  const [localTurns, setLocalTurns] = useState<DebateTurn[]>(debateTurns);
+  const [userTurns, setUserTurns] = useState<DebateTurn[]>([]);
   const [argumentInput, setArgumentInput] = useState<string>('');
   const [selectedRole, setSelectedRole] = useState<'PROSECUTION_AGENT' | 'DEFENSE_AGENT'>('PROSECUTION_AGENT');
   const [selectedEvidenceId, setSelectedEvidenceId] = useState<string>('');
 
-  useEffect(() => {
-    setLocalTurns(debateTurns);
-  }, [debateTurns]);
+  const allTurns = useMemo(() => [...debateTurns, ...userTurns], [debateTurns, userTurns]);
 
   const handlePostArgument = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,22 +36,22 @@ export const DebateArenaScreen: React.FC = () => {
       statusBadge: citedEvidence ? 'EVIDENCE_CITED' : 'ACTIVE_ARGUMENT'
     };
 
-    setLocalTurns(prev => [...prev, newTurn]);
+    setUserTurns(prev => [...prev, newTurn]);
     setArgumentInput('');
     setSelectedEvidenceId('');
   };
 
-  const relevantTurns = localTurns.filter(t => t.speaker === 'PROSECUTION_AGENT' || t.speaker === 'JUDGE_SYNTHESIZER');
+  const relevantTurns = allTurns.filter(t => t.speaker === 'PROSECUTION_AGENT' || t.speaker === 'JUDGE_SYNTHESIZER');
   const avgBurden = relevantTurns.length > 0
     ? relevantTurns.reduce((acc, t) => {
         const val = t.confidenceScore <= 1 && t.confidenceScore > 0 ? t.confidenceScore * 100 : t.confidenceScore;
         return acc + val;
       }, 0) / relevantTurns.length
-    : (localTurns.length > 0
-        ? localTurns.reduce((acc, t) => {
+    : (allTurns.length > 0
+        ? allTurns.reduce((acc, t) => {
             const val = t.confidenceScore <= 1 && t.confidenceScore > 0 ? t.confidenceScore * 100 : t.confidenceScore;
             return acc + val;
-          }, 0) / localTurns.length
+          }, 0) / allTurns.length
         : 0);
 
   const burdenScore = Math.round(avgBurden);
@@ -122,7 +120,7 @@ export const DebateArenaScreen: React.FC = () => {
 
       {/* Debate Stream */}
       <div className="space-y-4">
-        {localTurns.map((turn) => {
+        {allTurns.map((turn) => {
           const roleCfg = getRoleConfig(turn.speaker);
           const formattedConfidence = turn.confidenceScore > 0 
             ? (turn.confidenceScore <= 1 ? (turn.confidenceScore * 100).toFixed(1) : turn.confidenceScore.toFixed(1))

@@ -2104,3 +2104,140 @@ html.light .cd-status-pending {
     print-color-adjust: exact !important;
   }
 }
+
+/* =========================================================
+   NEURO-SYMBOLIC COPILOT HUD & CHAT STYLING
+   ========================================================= */
+
+/* Dark Mode Defaults */
+.copilot-hud-panel {
+  background: rgba(11, 14, 20, 0.96);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: -15px 0 45px rgba(0, 0, 0, 0.7);
+}
+
+.copilot-hud-header {
+  background: rgba(18, 22, 31, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.copilot-hud-footer {
+  background: rgba(14, 18, 26, 0.98);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.copilot-badge-icon {
+  background: linear-gradient(135deg, rgba(0, 218, 243, 0.2) 0%, rgba(5, 38, 89, 0.4) 100%);
+  border: 1px solid rgba(0, 218, 243, 0.4);
+  color: #00daf3;
+  box-shadow: 0 0 16px rgba(0, 218, 243, 0.25);
+}
+
+.copilot-msg-ai {
+  background: #131722;
+  border: 1px solid #1e2538;
+  color: #e2e8f0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.copilot-msg-user {
+  background: linear-gradient(135deg, #024857 0%, #036979 100%);
+  border: 1px solid rgba(0, 218, 243, 0.4);
+  color: #f0fdf4;
+  box-shadow: 0 4px 16px rgba(0, 218, 243, 0.15);
+}
+
+.copilot-quick-chip {
+  background: #161b26;
+  border: 1px solid #232b3e;
+  color: #94a3b8;
+  transition: all 0.2s ease;
+}
+.copilot-quick-chip:hover {
+  background: #1e2638;
+  border-color: #00daf3;
+  color: #00daf3;
+  box-shadow: 0 2px 10px rgba(0, 218, 243, 0.15);
+  transform: translateY(-1px);
+}
+
+.copilot-citation-pill {
+  background: rgba(0, 218, 243, 0.08);
+  border: 1px solid rgba(0, 218, 243, 0.25);
+  color: #00daf3;
+}
+
+.copilot-input-container {
+  background: #121622;
+  border: 1px solid #232b3e;
+}
+.copilot-input-container:focus-within {
+  border-color: #00daf3;
+  box-shadow: 0 0 15px rgba(0, 218, 243, 0.25);
+}
+
+/* Light Mode Overrides (Pinterest Blue Palette) */
+html.light .copilot-hud-panel {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-left: 1px solid rgba(125, 160, 202, 0.35) !important;
+  box-shadow: -15px 0 45px rgba(5, 38, 89, 0.12) !important;
+}
+
+html.light .copilot-hud-header {
+  background: #ffffff !important;
+  border-bottom: 1px solid rgba(125, 160, 202, 0.3) !important;
+}
+
+html.light .copilot-hud-footer {
+  background: #f8fbfe !important;
+  border-top: 1px solid rgba(125, 160, 202, 0.25) !important;
+}
+
+html.light .copilot-badge-icon {
+  background: linear-gradient(135deg, #c1e8ff 0%, #eaf3fb 100%) !important;
+  border: 1px solid #7da0ca !important;
+  color: #052659 !important;
+  box-shadow: 0 2px 12px rgba(84, 131, 179, 0.25) !important;
+}
+
+html.light .copilot-msg-ai {
+  background: #ffffff !important;
+  border: 1px solid #dceaf7 !important;
+  color: #021024 !important;
+  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.06) !important;
+}
+
+html.light .copilot-msg-user {
+  background: linear-gradient(135deg, #052659 0%, #021024 100%) !important;
+  border: 1px solid #052659 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.22) !important;
+}
+
+html.light .copilot-quick-chip {
+  background: #eaf3fb !important;
+  border: 1px solid #c1e8ff !important;
+  color: #052659 !important;
+}
+html.light .copilot-quick-chip:hover {
+  background: #dceaf7 !important;
+  border-color: #5483b3 !important;
+  color: #021024 !important;
+  box-shadow: 0 2px 12px rgba(5, 38, 89, 0.1) !important;
+  transform: translateY(-1px);
+}
+
+html.light .copilot-citation-pill {
+  background: #c1e8ff !important;
+  border: 1px solid #7da0ca !important;
+  color: #052659 !important;
+}
+
+html.light .copilot-input-container {
+  background: #ffffff !important;
+  border: 1px solid #c1e8ff !important;
+}
+html.light .copilot-input-container:focus-within {
+  border-color: #5483b3 !important;
+  box-shadow: 0 0 15px rgba(84, 131, 179, 0.2) !important;
+}

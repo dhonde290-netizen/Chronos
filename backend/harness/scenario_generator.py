@@ -15,7 +15,6 @@ from backend.app.domain import (
     BiologicalSampleTypeEnum,
     DonorClassificationEnum,
     CCTVVideoEvidence,
-    DocumentEvidence,
 )
 
 

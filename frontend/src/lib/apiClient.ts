@@ -30,34 +30,29 @@ class ApiClient {
       headers,
     };
 
-    try {
-      const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
-      
-      if (!response.ok) {
-        let errorDetail = 'An unexpected error occurred';
-        try {
-          const errorData = await response.json();
-          errorDetail = errorData.detail || errorDetail;
-        } catch (e) {
-          // Response is not JSON or parsing failed
-        }
-        
-        const error = new Error(errorDetail) as any;
-        error.status = response.status;
-        error.detail = errorDetail;
-        throw error;
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+    
+    if (!response.ok) {
+      let errorDetail = 'An unexpected error occurred';
+      try {
+        const errorData = await response.json();
+        errorDetail = errorData.detail || errorDetail;
+      } catch {
+        // Response is not JSON or parsing failed
       }
       
-      // Handle empty responses
-      if (response.status === 204) {
-        return {} as T;
-      }
-
-      return await response.json() as T;
-    } catch (error) {
-      // Re-throw formatted error
+      const error = new Error(errorDetail) as any;
+      error.status = response.status;
+      error.detail = errorDetail;
       throw error;
     }
+    
+    // Handle empty responses
+    if (response.status === 204) {
+      return {} as T;
+    }
+
+    return await response.json() as T;
   }
 
   async get<T>(endpoint: string, options?: RequestInit) {
