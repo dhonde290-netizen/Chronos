@@ -10,18 +10,21 @@ import {
   CheckCircle2, 
   ArrowUpRight,
   Activity,
-  ShieldAlert,
   Database,
   Crosshair,
   X,
   AlertTriangle,
-  Image
+  Image,
+  Video,
+  FileText,
+  ShieldAlert
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { Suspect } from '../../types/forensic';
 
 export const DashboardScreen: React.FC = () => {
   const { 
+    metadata,
     timeline, 
     evidence, 
     suspects, 
@@ -41,21 +44,56 @@ export const DashboardScreen: React.FC = () => {
     ? evidence 
     : evidence.filter(e => e.type === filterType);
 
+  const isSelectedVideo = selectedEvidence?.imageSrc && (
+    selectedEvidence.imageSrc.startsWith('blob:') ||
+    selectedEvidence.imageSrc.startsWith('data:video') ||
+    selectedEvidence.imageSrc.endsWith('.mp4') ||
+    selectedEvidence.tags?.some(t => t.toUpperCase().includes('CCTV') || t.toUpperCase().includes('VIDEO'))
+  );
+
   return (
     <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-4 md:p-6 lg:p-8 space-y-6 overflow-y-auto w-full">
       
       {/* Header Section */}
-      <div className="border-b border-[var(--theme-border-subtle)] pb-5">
-        <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
-          <span>Evidentiary Synthesis</span>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
+        <div>
+          <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+            <span>Evidentiary Synthesis</span>
+            <span className="opacity-40">///</span>
+            <span>{metadata.codeName}</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
+            Investigation Cockpit
+          </h1>
+          <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
+            Tactical overview of physical & digital evidentiary synthesis. All intelligence updates are synchronized with the Merkle ledger in real-time.
+          </p>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
-          Investigation Cockpit
-        </h1>
-        <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
-          Tactical overview of physical & digital evidentiary synthesis. All intelligence updates are synchronized with the Merkle ledger in real-time.
-        </p>
+
+        {/* Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            onClick={() => {
+              setCopilotOpen(true);
+              const targetName = selectedSuspect?.name || suspects[0]?.name || 'Sameer Khan';
+              sendCopilotQuery(`Run Z3 SMT Alibi Verification on Suspect ${targetName}`);
+            }}
+            className="group relative px-4 py-2 rounded-xl bg-gradient-to-r from-[#00daf3] to-[#00b5cc] text-[#05282e] font-bold text-xs flex items-center space-x-2 transition-all shadow-[0_0_20px_rgba(0,218,243,0.25)] hover:shadow-[0_0_30px_rgba(0,218,243,0.4)] hover:-translate-y-0.5 overflow-hidden cursor-pointer"
+          >
+            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
+            <Cpu className="w-4 h-4 relative z-10" />
+            <span className="relative z-10">Z3 SMT Verification</span>
+          </button>
+          
+          <button
+            onClick={() => navigate('/court-dossier')}
+            className="court-dossier-btn px-4 py-2 rounded-xl border text-xs font-semibold flex items-center space-x-2 transition-all cursor-pointer"
+          >
+            <FileText className="w-4 h-4" />
+            <span>Court Dossier</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8">
@@ -106,47 +144,66 @@ export const DashboardScreen: React.FC = () => {
                     />
                     
                     <div className="flex-1 min-w-0">
-                      <h3 className={`font-semibold text-sm truncate ${isSelected ? 'text-[#00daf3]' : 'text-[var(--theme-text-primary)] group-hover:text-[#00daf3]'}`}>
-                        {suspect.name}
-                      </h3>
+                      <div className="flex items-center justify-between mb-1">
+                        <h3 className={`font-semibold text-sm truncate ${isSelected ? 'text-[#00daf3]' : 'text-[var(--theme-text-primary)] group-hover:text-[#00daf3]'}`}>
+                          {suspect.name}
+                        </h3>
+                        {suspect.threatLevel && (
+                          <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-bold tracking-wider shrink-0 ${
+                            suspect.threatLevel === 'HIGH' 
+                              ? 'bg-[#ef4444]/15 text-[#ef4444] border border-[#ef4444]/30' 
+                              : 'bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30'
+                          }`}>
+                            {suspect.threatLevel}
+                          </span>
+                        )}
+                      </div>
+                      
                       <div className="text-[11px] font-mono text-[var(--theme-text-muted)] truncate mt-0.5">
                         <span className="text-[var(--theme-text-dim)] mr-1">AKA</span>
-                        <span className="text-[var(--theme-text-secondary)]">{suspect.alias}</span>
+                        <span className="text-[var(--theme-text-secondary)]">"{suspect.alias}"</span>
                       </div>
-                      <div className="text-[10px] text-[var(--theme-text-dim)] uppercase tracking-wider truncate mt-0.5">
+                      
+                      <div className="text-[10px] text-[var(--theme-text-dim)] uppercase tracking-wider truncate mt-0.5 mb-2">
                         {suspect.role.split('//')[0].trim()}
                       </div>
+
+                      {/* Biometric Gait Match Progress Bar */}
+                      {suspect.gaitMatchConfidence !== undefined && (
+                        <div className="space-y-1 pt-1 border-t border-[var(--theme-border-subtle)]">
+                          <div className="flex items-center justify-between text-[10px] font-mono">
+                            <span className="text-[var(--theme-text-dim)] flex items-center space-x-1">
+                              <Activity className="w-3 h-3 text-[#00daf3]" />
+                              <span>Gait Similarity</span>
+                            </span>
+                            <span className={suspect.gaitMatchConfidence >= 90 ? 'text-[#00daf3] font-bold' : 'text-[#f59e0b]'}>
+                              {suspect.gaitMatchConfidence}%
+                            </span>
+                          </div>
+                          <div className="h-1 bg-[var(--theme-border-grid)] rounded-full overflow-hidden">
+                            <div 
+                              className={`h-full transition-all duration-500 rounded-full ${
+                                suspect.gaitMatchConfidence >= 90 ? 'bg-[#00daf3]' : 'bg-[#f59e0b]'
+                              }`}
+                              style={{ width: `${suspect.gaitMatchConfidence}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
               );
             })}
           </div>
-
-          {/* Quick Graph Link */}
-          <div className="crime-scene-graph-card p-5 rounded-xl border shadow-lg relative overflow-hidden group">
-            <div className="absolute right-0 top-0 opacity-5 group-hover:opacity-10 transition-opacity">
-              <Database className="w-32 h-32 -mt-4 -mr-4" />
-            </div>
-            <h3 className="text-sm font-bold text-[var(--theme-text-primary)] mb-2 relative z-10 uppercase tracking-wide">Crime Scene Graph</h3>
-            <p className="text-xs text-[var(--theme-text-muted)] leading-relaxed mb-4 relative z-10">
-              Multi-hop linkages verified between Marcus Vance, recovered Sig Sauer 9mm, and vault keypad DNA.
-            </p>
-            <button
-              onClick={() => navigate('/knowledge-graph')}
-              className="crime-scene-graph-btn w-full py-2 rounded-lg border text-xs font-semibold flex items-center justify-center space-x-2 transition-all relative z-10"
-            >
-              <span>Explore Neural Graph</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
-          </div>
         </div>
 
-        {/* Right Column: Evidence Gallery (8 cols) */}
+        {/* Right Column: Evidence Vault & Forensic Inspection Panel (8 cols) */}
         <div className="xl:col-span-8 flex flex-col space-y-6">
+          
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h2 className="text-sm font-bold text-[var(--theme-text-primary)] flex items-center space-x-2 uppercase tracking-wide">
-              <Layers className="w-4 h-4 text-[#00daf3]" />
+              <Database className="w-4 h-4 text-[#00daf3]" />
               <span>Evidence Vault</span>
             </h2>
 
@@ -158,7 +215,7 @@ export const DashboardScreen: React.FC = () => {
                   <button
                     key={tab}
                     onClick={() => setFilterType(tab)}
-                    className={`px-3 py-1.5 rounded-md transition-all duration-200 shrink-0 flex items-center space-x-1.5 ${
+                    className={`px-3 py-1.5 rounded-md transition-all duration-200 shrink-0 flex items-center space-x-1.5 cursor-pointer ${
                       filterType === tab
                         ? 'evidence-filter-tab-active shadow-md border'
                         : 'evidence-filter-tab-inactive'
@@ -221,7 +278,7 @@ export const DashboardScreen: React.FC = () => {
                   </div>
                   <button
                     onClick={() => setSelectedEvidence(null)}
-                    className="p-1.5 rounded-lg text-[var(--theme-text-dim)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-elevated)] border border-transparent hover:border-[var(--theme-border-strong)] transition-all"
+                    className="p-1.5 rounded-lg text-[var(--theme-text-dim)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-elevated)] border border-transparent hover:border-[var(--theme-border-strong)] transition-all cursor-pointer"
                     title="Close Inspection Panel"
                   >
                     <X className="w-4 h-4" />
@@ -229,21 +286,33 @@ export const DashboardScreen: React.FC = () => {
                 </div>
               </div>
 
-              {/* CCTV / image viewport */}
+              {/* CCTV / video / image viewport */}
               {selectedEvidence.imageSrc && (
-                <div className="relative h-48 w-full overflow-hidden border-b border-[var(--theme-border-subtle)] bg-[#0a0b0d] group">
-                  <img
-                    src={selectedEvidence.imageSrc}
-                    alt={selectedEvidence.title}
-                    className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
-                  />
+                <div className="relative h-56 w-full overflow-hidden border-b border-[var(--theme-border-subtle)] bg-[#0a0b0d] group">
+                  {isSelectedVideo && (selectedEvidence.imageSrc.startsWith('blob:') || selectedEvidence.imageSrc.startsWith('data:video') || selectedEvidence.imageSrc.endsWith('.mp4')) ? (
+                    <video
+                      src={selectedEvidence.imageSrc}
+                      controls
+                      autoPlay
+                      loop
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={selectedEvidence.imageSrc}
+                      alt={selectedEvidence.title}
+                      className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0a0b0d]/80 via-transparent to-transparent pointer-events-none" />
-                  <div className="absolute top-3 left-3 flex items-center space-x-1.5 px-2 py-1 bg-[#0a0b0d]/70 backdrop-blur-sm rounded border border-white/10">
-                    <Image className="w-3 h-3 text-[#00daf3]" />
-                    <span className="text-[9px] font-mono text-[#00daf3] tracking-widest font-bold uppercase">CCTV Feed</span>
+                  <div className="absolute top-3 left-3 flex items-center space-x-1.5 px-2 py-1 bg-[#0a0b0d]/70 backdrop-blur-sm rounded border border-white/10 z-10 pointer-events-none">
+                    {isSelectedVideo ? <Video className="w-3 h-3 text-[#00daf3]" /> : <Image className="w-3 h-3 text-[#00daf3]" />}
+                    <span className="text-[9px] font-mono text-[#00daf3] tracking-widest font-bold uppercase">
+                      {isSelectedVideo ? 'CCTV Video Stream' : 'Forensic Photo Feed'}
+                    </span>
                   </div>
                   {selectedEvidence.alibiViolation && (
-                    <div className="absolute top-3 right-3 flex items-center space-x-1.5 px-2 py-1 bg-[#ef4444]/20 backdrop-blur-sm rounded border border-[#ef4444]/40">
+                    <div className="absolute top-3 right-3 flex items-center space-x-1.5 px-2 py-1 bg-[#ef4444]/20 backdrop-blur-sm rounded border border-[#ef4444]/40 z-10">
                       <AlertTriangle className="w-3 h-3 text-[#ef4444]" />
                       <span className="text-[9px] font-mono text-[#ef4444] tracking-widest font-bold uppercase">Alibi Violation</span>
                     </div>
@@ -284,6 +353,77 @@ export const DashboardScreen: React.FC = () => {
                       (selectedEvidence.confidenceScore ?? 0) >= 95 ? 'text-[#10b981]' : 'text-[#00daf3]'
                     }`}>{selectedEvidence.confidenceScore ?? 99.0}%</span>
                   </div>
+                </div>
+
+                {/* Multimodal Forensic Provenance & Vision Intelligence */}
+                <div className="p-3.5 rounded-xl bg-[#0b0c0e]/90 border border-white/10 space-y-2.5 text-xs font-mono">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                    <span className="text-[#00daf3] flex items-center space-x-1.5 text-[11px] font-bold">
+                      <Crosshair className="w-3.5 h-3.5" />
+                      <span>CRYPTOGRAPHIC & OPTICAL PROVENANCE</span>
+                    </span>
+                    <span className="text-[9px] text-[#10b981] bg-[#10b981]/10 px-2 py-0.5 rounded border border-[#10b981]/30">
+                      SEC 65B SEALED
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
+                    <div className="space-y-0.5">
+                      <span className="text-[var(--theme-text-dim)] block">SHA-256 BITSTREAM HASH:</span>
+                      <span className="text-[#00daf3] truncate block select-all">{selectedEvidence.hash || '0x4f8a...e109'}</span>
+                    </div>
+                    <div className="space-y-0.5">
+                      <span className="text-[var(--theme-text-dim)] block">FOCUS ADMISSIBILITY (&sigma;&sup2; &ge; 100.0):</span>
+                      <span className="text-[#10b981] font-bold block">
+                        {selectedEvidence.description?.includes('Laplacian') ? 'Statutory Sharpness Confirmed' : 'Verified Optical Standard'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {selectedEvidence.tags && selectedEvidence.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {selectedEvidence.tags.map((tag, idx) => (
+                        <span key={idx} className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[9px] text-[#949ca8]">
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Quick Navigation Action Buttons */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {isSelectedVideo ? (
+                    <button
+                      onClick={() => navigate('/vision-gait?tab=gait')}
+                      className="py-2.5 px-4 rounded-xl bg-[#00daf3]/10 hover:bg-[#00daf3]/20 border border-[#00daf3]/30 text-[#00daf3] font-semibold text-xs flex items-center justify-between transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center space-x-2">
+                        <Activity className="w-4 h-4" />
+                        <span>Inspect Gait Kinematics</span>
+                      </span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => navigate('/vision-gait?tab=intake')}
+                      className="py-2.5 px-4 rounded-xl bg-[#00daf3]/10 hover:bg-[#00daf3]/20 border border-[#00daf3]/30 text-[#00daf3] font-semibold text-xs flex items-center justify-between transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center space-x-2">
+                        <Image className="w-4 h-4" />
+                        <span>Inspect Vision ML Bounding Boxes</span>
+                      </span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => navigate('/timeline')}
+                    className="py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[var(--theme-text-primary)] font-semibold text-xs flex items-center justify-between transition-colors cursor-pointer"
+                  >
+                    <span>Inspect in Min-Heap Timeline</span>
+                    <ArrowUpRight className="w-4 h-4 text-[var(--theme-text-dim)]" />
+                  </button>
                 </div>
 
                 {/* Dual-signature row */}
@@ -486,4 +626,3 @@ export const DashboardScreen: React.FC = () => {
     </div>
   );
 };
-

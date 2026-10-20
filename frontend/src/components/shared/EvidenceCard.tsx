@@ -44,6 +44,12 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
   };
 
   const typeConfig = getTypeConfig(item.type);
+  const isVideoMedia = item.imageSrc && (
+    item.imageSrc.startsWith('blob:') || 
+    item.imageSrc.startsWith('data:video') || 
+    item.imageSrc.endsWith('.mp4') ||
+    item.tags?.some(t => t.toUpperCase().includes('CCTV') || t.toUpperCase().includes('VIDEO'))
+  );
 
   return (
     <div
@@ -119,15 +125,32 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
           </div>
         )}
 
-        {/* Image if available */}
+        {/* Media (Video or Image) if available */}
         {item.imageSrc && (
           <div className="h-28 w-full overflow-hidden rounded-lg border border-[var(--theme-border-grid)] bg-[#0a0b0d] relative">
-            <img
-              src={item.imageSrc}
-              alt={item.title}
-              className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
-            />
+            {isVideoMedia && (item.imageSrc.startsWith('blob:') || item.imageSrc.startsWith('data:video') || item.imageSrc.endsWith('.mp4')) ? (
+              <video
+                src={item.imageSrc}
+                muted
+                loop
+                playsInline
+                onMouseOver={(e) => (e.currentTarget as HTMLVideoElement).play().catch(() => {})}
+                onMouseOut={(e) => (e.currentTarget as HTMLVideoElement).pause()}
+                className="w-full h-full object-cover opacity-75 group-hover:opacity-100 transition-all duration-300"
+              />
+            ) : (
+              <img
+                src={item.imageSrc}
+                alt={item.title}
+                className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-[#0a0b0d]/60 to-transparent pointer-events-none" />
+            {isVideoMedia && (
+              <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-mono text-[#00daf3] border border-[#00daf3]/30 pointer-events-none">
+                CCTV STREAM
+              </div>
+            )}
           </div>
         )}
       </div>
