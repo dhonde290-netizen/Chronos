@@ -56,17 +56,17 @@ const radialPositions = (
 const truncate = (str: string, max: number) =>
   str.length > max ? str.slice(0, max) + '\u2026' : str;
 
+const SVG_W = 900;
+const SVG_H = 460;
+const CX = SVG_W / 2;
+const CY = SVG_H / 2;
+const R1 = 105; // suspects ring
+const R2 = 210; // evidence ring
+
 export const KnowledgeGraphScreen: React.FC = () => {
   const { suspects, evidence, metadata } = useCase();
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
-
-  const SVG_W = 900;
-  const SVG_H = 460;
-  const CX = SVG_W / 2;
-  const CY = SVG_H / 2;
-  const R1 = 105; // suspects ring
-  const R2 = 210; // evidence ring
 
   const { nodes, edges } = useMemo<{ nodes: GraphNode[]; edges: GraphEdge[] }>(() => {
     // Central case node
@@ -262,11 +262,16 @@ export const KnowledgeGraphScreen: React.FC = () => {
     <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-7xl mx-auto w-full">
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
         <div>
-          <div className="text-xs font-mono text-[#00daf3] mb-1">HETERO-TEMPORAL CRIME GRAPH</div>
-          <h1 className="text-2xl font-bold text-[#f0f2f5] tracking-tight">Case Knowledge Graph</h1>
-          <p className="text-xs text-[#949ca8] mt-1">
+          <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+            <span>Hetero-Temporal Crime Graph</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
+            Case Knowledge Graph
+          </h1>
+          <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
             Multi-hop relational pathways between suspect, physical evidence, and digital logs
           </p>
         </div>

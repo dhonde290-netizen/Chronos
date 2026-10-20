@@ -13,10 +13,9 @@ Ingestion pipeline:
 8. Real-Time EventBus Notification Dispatch
 """
 import uuid
-from datetime import datetime, timezone
 from typing import Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
-from backend.app.domain import BaseEvidence, Case, CaseStatusEnum, IncidentTypeEnum
+from backend.app.domain import BaseEvidence, Case, IncidentTypeEnum
 from backend.app.dsa import (
     HeteroTemporalGraph,
     MerkleDAG,
@@ -25,7 +24,7 @@ from backend.app.dsa import (
     Trie,
     DisjointSetUnion,
 )
-from backend.app.security import BitstreamHasher, EncryptedVault
+from backend.app.security import EncryptedVault
 from backend.app.orchestration.event_bus import AsyncEventBus, EventMessage, EventTopic
 from backend.app.db.models import CaseORM, EvidenceORM, TimelineEventORM
 from backend.app.db.repositories import CaseRepository, EvidenceRepository
@@ -250,7 +249,7 @@ class MasterOrchestrator:
             "persisted_to_db": db is not None,
         }
 
-    def _extract_extra_metadata(self, evidence: BaseEvidence) -> dict:
+    def _extract_extra_metadata(self, evidence: BaseEvidence) -> dict[str, Any]:
         """Extracts type-specific fields into a JSON-serializable dict."""
         extra = {}
         for attr in [
@@ -279,12 +278,6 @@ class MasterOrchestrator:
         Loads all cases and evidence from the database back into in-memory DSA structures.
         Called on application startup to restore state after a restart.
         """
-        from backend.app.domain import (
-            CaseStatusEnum, IncidentTypeEnum, CustodyStateEnum,
-            WeaponEvidence, WeaponTypeEnum,
-            BiologicalEvidence, BiologicalSampleTypeEnum, DonorClassificationEnum,
-            CCTVVideoEvidence,
-        )
         case_repo = CaseRepository(db)
         ev_repo = EvidenceRepository(db)
 
@@ -319,8 +312,8 @@ class MasterOrchestrator:
                 event_type=ev_orm.event_type,
                 title=ev_orm.title,
                 description=ev_orm.description,
-                source_ref=ev_orm.source_ref,
-                location=ev_orm.location,
+                source_ref=ev_orm.source_ref or "",
+                location=ev_orm.location or {},
                 sha256_hash=ev_orm.sha256_hash or "",
             )
             self.timeline_heap.push(t_event)

@@ -1,30 +1,33 @@
-import os
-import tempfile
 import uuid
 from typing import Any, Optional
+import numpy as np
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form
 from pydantic import BaseModel
-import numpy as np
-import cv2
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.domain import (
-    CustodyStateEnum, EvidenceTypeEnum,
-    Case, IncidentTypeEnum,
-    PhysicalEvidence, WeaponEvidence, WeaponTypeEnum,
-    BiologicalEvidence, BiologicalSampleTypeEnum, DonorClassificationEnum,
-    CCTVVideoEvidence, DigitalEvidence, SwornRoleEnum,
+    Case,
+    IncidentTypeEnum,
+    CustodyStateEnum,
+    EvidenceTypeEnum,
+    PhysicalEvidence,
+    WeaponEvidence,
+    WeaponTypeEnum,
+    BiologicalEvidence,
+    BiologicalSampleTypeEnum,
+    DonorClassificationEnum,
+    CCTVVideoEvidence,
+    DigitalEvidence,
+    SwornRoleEnum,
 )
 from backend.app.api.deps import get_orchestrator, require_roles, get_db_session
 from backend.app.orchestration import MasterOrchestrator
-from backend.app.reasoning import CausalActionSequencer, GraphRAGPromptBuilder, SMTPhysicsSolver
+from backend.app.reasoning import CausalActionSequencer, GraphRAGPromptBuilder
 from backend.app.vision.photo_engine import PhotoForensicEngine
 from backend.app.vision.video_engine import VideoForensicEngine
-from backend.app.vision.frame_extractor import VideoFrameExtractor
-from backend.app.vision.detector import ForensicObjectDetector
 from backend.app.vision.gait_engine import BiometricGaitEngine, GaitKinematicProfile
 from backend.app.vision.model_loader import get_onnx_session
 from backend.app.db.repositories import CaseRepository
-from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
 

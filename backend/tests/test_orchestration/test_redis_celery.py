@@ -1,8 +1,7 @@
-﻿"""
+"""
 Integration tests for Improvement #4 — Redis EventBus + Celery Worker Pool.
 All tests use fakeredis — no real Redis server required.
 """
-import asyncio
 import pytest
 from unittest.mock import MagicMock, patch
 

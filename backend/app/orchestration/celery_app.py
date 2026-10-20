@@ -1,4 +1,4 @@
-﻿"""
+"""
 Celery Application Definition for Project CHRONOS.
 
 Provides a factory function that returns a configured Celery app using
@@ -10,7 +10,10 @@ Usage:
 The Celery app is intentionally NOT imported at module load time from config
 so that the backend can start without Redis present (in-memory fallback mode).
 """
-from typing import Optional
+from typing import Any, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from celery import Celery
 
 
 def make_celery_app(broker_url: str) -> "Celery":
@@ -53,7 +56,7 @@ def make_celery_app(broker_url: str) -> "Celery":
 # Registered task signatures (used by CeleryWorkerPool without importing app)
 # ---------------------------------------------------------------------------
 
-def make_generic_task(celery_app: "Celery"):
+def make_generic_task(celery_app: "Celery") -> Any:
     """
     Registers a generic async-to-sync shim task on the provided Celery app.
     Allows submitting arbitrary callables (JSON-serialisable args only).
@@ -61,7 +64,7 @@ def make_generic_task(celery_app: "Celery"):
     import asyncio  # noqa: PLC0415
 
     @celery_app.task(name="chronos.generic_task", bind=True, max_retries=3)
-    def generic_task(self, task_name: str, module_path: str, fn_name: str, args, kwargs):
+    def generic_task(self: Any, task_name: str, module_path: str, fn_name: str, args: Any, kwargs: Any) -> Any:
         """
         Generic shim: imports module_path.fn_name and calls it with args/kwargs.
         Supports both sync and async callables.

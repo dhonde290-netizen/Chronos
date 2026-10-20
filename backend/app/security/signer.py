@@ -3,10 +3,8 @@ ECDSA Asymmetric Digital Signer Module for Project CHRONOS.
 Implements NIST P-256 (SECP256R1) Elliptic Curve Digital Signatures
 for sworn forensic attestations, Daubert standard compliance, and Merkle root sealing.
 """
-from typing import Optional
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature, decode_dss_signature
 from cryptography.exceptions import InvalidSignature
 
 

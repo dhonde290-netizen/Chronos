@@ -3,7 +3,6 @@ Pytest configuration and shared fixtures for Project CHRONOS test suites.
 """
 import pytest
 from datetime import datetime, timezone
-from uuid import uuid4
 from backend.app.domain import (
     Case,
     IncidentTypeEnum,

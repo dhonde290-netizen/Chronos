@@ -1,4 +1,4 @@
-﻿# Project CHRONOS — Real World Scenario: Efficiency, Accuracy & Metrics
+# Project CHRONOS — Real World Scenario: Efficiency, Accuracy & Metrics
 
 > **Honest, no-fluff breakdown** — what's lab-proven, what's production-grade,
 > what's industry-comparable, and what still needs real-world validation.

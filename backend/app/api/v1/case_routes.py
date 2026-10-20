@@ -1,11 +1,10 @@
 """
 Case Management REST Endpoints.
 """
-from datetime import datetime, timezone
 from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
-from backend.app.domain import Case, CaseStatusEnum, IncidentTypeEnum, SwornRoleEnum
+from backend.app.domain import Case, IncidentTypeEnum, SwornRoleEnum
 from backend.app.api.deps import get_orchestrator, require_roles, get_db_session
 from backend.app.orchestration import MasterOrchestrator
 from backend.app.db import CaseRepository
@@ -118,4 +117,6 @@ async def seal_case_for_court(
             attestation_signature=req.attestation_signature,
             merkle_root=merkle_root,
         )
+    if not sealed:
+        raise HTTPException(status_code=404, detail="Case could not be sealed.")
     return sealed.to_dict()

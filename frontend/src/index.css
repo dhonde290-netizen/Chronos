@@ -345,6 +345,22 @@ html.light .evidence-filter-tab-active {
   box-shadow: 0 2px 8px rgba(5, 38, 89, 0.25) !important;
 }
 
+/* Gait Analysis Subject Selector Active States */
+.gait-subject-active {
+  background-color: rgba(0, 218, 243, 0.15) !important;
+  color: #00daf3 !important;
+  border-color: rgba(0, 218, 243, 0.35) !important;
+}
+html.light .gait-subject-active {
+  background-color: #052659 !important;
+  color: #ffffff !important;
+  border-color: #052659 !important;
+  box-shadow: 0 2px 6px rgba(5, 38, 89, 0.25) !important;
+}
+html.light .gait-subject-active * {
+  color: #ffffff !important;
+}
+
 .evidence-filter-tab-inactive {
   color: #626a78;
 }
@@ -722,25 +738,128 @@ html.light .bg-\[\#00daf3\]\/20 {
   color: #021024 !important;
 }
 
-/* Active navigation item styling in light mode */
-html.light aside a.bg-gradient-to-r.from-\[\#00daf3\]\/15 {
-  background: linear-gradient(90deg, #c1e8ff 0%, rgba(193, 232, 255, 0.40) 100%) !important;
+/* ==========================================================================
+   SIDEBAR NAVIGATION THEME STYLES (DARK & LIGHT)
+   ========================================================================== */
+
+.sidebar-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid transparent;
+  user-select: none;
+}
+
+/* Idle State (Dark Mode) */
+.sidebar-nav-item-idle {
+  color: #949ca8;
+  background-color: transparent;
+}
+.sidebar-nav-item-idle .nav-item-icon {
+  color: #626a78;
+  transition: color 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+}
+
+/* Hover State (Dark Mode) */
+.sidebar-nav-item-idle:hover {
+  color: #f0f2f5;
+  background: linear-gradient(90deg, rgba(0, 218, 243, 0.14) 0%, rgba(0, 218, 243, 0.02) 100%);
+  border-color: rgba(0, 218, 243, 0.28);
+  box-shadow: inset 3.5px 0 0 #00daf3, 0 0 16px rgba(0, 218, 243, 0.12);
+  transform: translateX(3px);
+}
+.sidebar-nav-item-idle:hover .nav-item-icon {
+  color: #00daf3;
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 6px rgba(0, 218, 243, 0.6));
+}
+
+/* Active State (Dark Mode) */
+.sidebar-nav-item-active {
+  color: #00daf3;
+  font-weight: 600;
+  background: linear-gradient(90deg, rgba(0, 218, 243, 0.18) 0%, rgba(0, 218, 243, 0.03) 100%);
+  border-color: rgba(0, 218, 243, 0.35);
+  box-shadow: inset 3.5px 0 0 #00daf3, 0 0 20px rgba(0, 218, 243, 0.16);
+}
+.sidebar-nav-item-active .nav-item-icon {
+  color: #00daf3;
+  filter: drop-shadow(0 0 8px rgba(0, 218, 243, 0.6));
+}
+
+/* Dedicated "All Case Folders" Button */
+.sidebar-back-btn {
+  background-color: rgba(0, 218, 243, 0.1);
+  color: #00daf3;
+  border: 1px solid rgba(0, 218, 243, 0.3);
+  box-shadow: 0 0 12px rgba(0, 218, 243, 0.12);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sidebar-back-btn:hover {
+  background-color: rgba(0, 218, 243, 0.2);
+  border-color: rgba(0, 218, 243, 0.5);
+  box-shadow: 0 0 18px rgba(0, 218, 243, 0.25);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   LIGHT MODE SIDEBAR OVERRIDES
+   ========================================================================== */
+
+html.light .sidebar-nav-item-idle {
+  color: #5483b3 !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+html.light .sidebar-nav-item-idle .nav-item-icon {
+  color: #5483b3 !important;
+}
+
+/* Light Mode Hover: Luminous periwinkle-ice gradient with ocean navy indicator */
+html.light .sidebar-nav-item-idle:hover {
+  color: #021024 !important;
+  font-weight: 600 !important;
+  background: linear-gradient(90deg, #c1e8ff 0%, #eaf3fb 100%) !important;
+  border-color: #7da0ca !important;
+  box-shadow: inset 3.5px 0 0 #052659, 0 4px 14px rgba(5, 38, 89, 0.10) !important;
+  transform: translateX(3px) !important;
+}
+html.light .sidebar-nav-item-idle:hover .nav-item-icon {
+  color: #052659 !important;
+  transform: scale(1.1) !important;
+  filter: drop-shadow(0 1px 3px rgba(5, 38, 89, 0.25)) !important;
+}
+
+/* Light Mode Active */
+html.light .sidebar-nav-item-active {
   color: #021024 !important;
   font-weight: 700 !important;
-  box-shadow: inset 3px 0 0 #052659, 0 2px 10px rgba(5, 38, 89, 0.08) !important;
+  background: linear-gradient(90deg, #c1e8ff 0%, #dceaf7 100%) !important;
+  border-color: #052659 !important;
+  box-shadow: inset 3.5px 0 0 #052659, 0 4px 16px rgba(5, 38, 89, 0.14) !important;
 }
-html.light aside a.bg-gradient-to-r.from-\[\#00daf3\]\/15 svg,
-html.light aside a.bg-gradient-to-r.from-\[\#00daf3\]\/15 span {
-  color: #021024 !important;
-}
-
-html.light .shadow-\[inset_2px_0_0_\#00daf3\] {
-  box-shadow: inset 3px 0 0 #052659 !important;
+html.light .sidebar-nav-item-active .nav-item-icon {
+  color: #052659 !important;
+  filter: drop-shadow(0 1px 3px rgba(5, 38, 89, 0.3)) !important;
 }
 
-html.light aside a:not(.font-semibold):hover {
+/* Light Mode Back Button */
+html.light .sidebar-back-btn {
   background-color: #eaf3fb !important;
+  color: #052659 !important;
+  border-color: #7da0ca !important;
+  box-shadow: 0 2px 8px rgba(5, 38, 89, 0.05) !important;
+}
+html.light .sidebar-back-btn:hover {
+  background-color: #c1e8ff !important;
+  border-color: #052659 !important;
   color: #021024 !important;
+  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.14) !important;
+  transform: translateY(-1px) !important;
 }
 
 /* Form inputs & interactive controls */
@@ -2103,4 +2222,141 @@ html.light .cd-status-pending {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+}
+
+/* =========================================================
+   NEURO-SYMBOLIC COPILOT HUD & CHAT STYLING
+   ========================================================= */
+
+/* Dark Mode Defaults */
+.copilot-hud-panel {
+  background: rgba(11, 14, 20, 0.96);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: -15px 0 45px rgba(0, 0, 0, 0.7);
+}
+
+.copilot-hud-header {
+  background: rgba(18, 22, 31, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.copilot-hud-footer {
+  background: rgba(14, 18, 26, 0.98);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.copilot-badge-icon {
+  background: linear-gradient(135deg, rgba(0, 218, 243, 0.2) 0%, rgba(5, 38, 89, 0.4) 100%);
+  border: 1px solid rgba(0, 218, 243, 0.4);
+  color: #00daf3;
+  box-shadow: 0 0 16px rgba(0, 218, 243, 0.25);
+}
+
+.copilot-msg-ai {
+  background: #131722;
+  border: 1px solid #1e2538;
+  color: #e2e8f0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.copilot-msg-user {
+  background: linear-gradient(135deg, #024857 0%, #036979 100%);
+  border: 1px solid rgba(0, 218, 243, 0.4);
+  color: #f0fdf4;
+  box-shadow: 0 4px 16px rgba(0, 218, 243, 0.15);
+}
+
+.copilot-quick-chip {
+  background: #161b26;
+  border: 1px solid #232b3e;
+  color: #94a3b8;
+  transition: all 0.2s ease;
+}
+.copilot-quick-chip:hover {
+  background: #1e2638;
+  border-color: #00daf3;
+  color: #00daf3;
+  box-shadow: 0 2px 10px rgba(0, 218, 243, 0.15);
+  transform: translateY(-1px);
+}
+
+.copilot-citation-pill {
+  background: rgba(0, 218, 243, 0.08);
+  border: 1px solid rgba(0, 218, 243, 0.25);
+  color: #00daf3;
+}
+
+.copilot-input-container {
+  background: #121622;
+  border: 1px solid #232b3e;
+}
+.copilot-input-container:focus-within {
+  border-color: #00daf3;
+  box-shadow: 0 0 15px rgba(0, 218, 243, 0.25);
+}
+
+/* Light Mode Overrides (Pinterest Blue Palette) */
+html.light .copilot-hud-panel {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-left: 1px solid rgba(125, 160, 202, 0.35) !important;
+  box-shadow: -15px 0 45px rgba(5, 38, 89, 0.12) !important;
+}
+
+html.light .copilot-hud-header {
+  background: #ffffff !important;
+  border-bottom: 1px solid rgba(125, 160, 202, 0.3) !important;
+}
+
+html.light .copilot-hud-footer {
+  background: #f8fbfe !important;
+  border-top: 1px solid rgba(125, 160, 202, 0.25) !important;
+}
+
+html.light .copilot-badge-icon {
+  background: linear-gradient(135deg, #c1e8ff 0%, #eaf3fb 100%) !important;
+  border: 1px solid #7da0ca !important;
+  color: #052659 !important;
+  box-shadow: 0 2px 12px rgba(84, 131, 179, 0.25) !important;
+}
+
+html.light .copilot-msg-ai {
+  background: #ffffff !important;
+  border: 1px solid #dceaf7 !important;
+  color: #021024 !important;
+  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.06) !important;
+}
+
+html.light .copilot-msg-user {
+  background: linear-gradient(135deg, #052659 0%, #021024 100%) !important;
+  border: 1px solid #052659 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.22) !important;
+}
+
+html.light .copilot-quick-chip {
+  background: #eaf3fb !important;
+  border: 1px solid #c1e8ff !important;
+  color: #052659 !important;
+}
+html.light .copilot-quick-chip:hover {
+  background: #dceaf7 !important;
+  border-color: #5483b3 !important;
+  color: #021024 !important;
+  box-shadow: 0 2px 12px rgba(5, 38, 89, 0.1) !important;
+  transform: translateY(-1px);
+}
+
+html.light .copilot-citation-pill {
+  background: #c1e8ff !important;
+  border: 1px solid #7da0ca !important;
+  color: #052659 !important;
+}
+
+html.light .copilot-input-container {
+  background: #ffffff !important;
+  border: 1px solid #c1e8ff !important;
+}
+html.light .copilot-input-container:focus-within {
+  border-color: #5483b3 !important;
+  box-shadow: 0 0 15px rgba(84, 131, 179, 0.2) !important;
 }

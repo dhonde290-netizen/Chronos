@@ -2,21 +2,20 @@
 Integration tests for SQLAlchemy async persistence layer.
 Uses in-memory SQLite via aiosqlite — no PostgreSQL server required for CI/CD.
 """
+from typing import AsyncGenerator
 import pytest
 import uuid
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from backend.app.db.base import Base
 from backend.app.db.models import CaseORM, EvidenceORM, TimelineEventORM
 from backend.app.db.repositories import CaseRepository, EvidenceRepository
-from backend.app.db.models import CustodyTransferORM
-from datetime import datetime, timezone
 
 
 # ---------------------------------------------------------------------------
 # Shared in-memory SQLite fixture
 # ---------------------------------------------------------------------------
 @pytest.fixture()
-async def db_session() -> AsyncSession:
+async def db_session() -> AsyncGenerator[AsyncSession, None]:
     engine = create_async_engine(
         "sqlite+aiosqlite:///:memory:",
         connect_args={"check_same_thread": False},

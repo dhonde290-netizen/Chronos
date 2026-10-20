@@ -31,6 +31,7 @@ interface CaseContextType {
   copilotOpen: boolean;
   setCopilotOpen: (open: boolean) => void;
   sendCopilotQuery: (query: string) => void;
+  clearCopilotMessages: () => void;
   addEvidenceItem: (item: EvidenceItem) => void;
   isMerkleVerified: boolean;
   verifyMerkleChain: () => boolean;
@@ -225,6 +226,9 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } else if (q.includes("warrant") || q.includes("legal") || q.includes("admissible") || q.includes("65b") || q.includes("bsa") || q.includes("4th")) {
         reply = "⚖️ Statutory & Constitutional Audit: Exigent entry into Sub-Level 2 validated under Warrant #CMM-MUM-2026-901. Section 65B IEA / Sec 63 BSA certificate verified for electronic bitstreams. Article 20(3) and 21 (Puttaswamy privacy doctrine) fully satisfied.";
         hash = "e3b0c44...55";
+      } else if (q.includes("prosecutor") || q.includes("argument") || q.includes("charge")) {
+        reply = "🏛️ Special Public Prosecutor Argument Synthesis:\n1. Direct Physical Link: Locus match on Keypad #7 DNA (RMP 1:5.2B) under dual Panch attestation.\n2. SMT Physical Contradiction: Powai cafe UPI timestamp to BKC vault entry refutes alibi beyond mathematical doubt (Z3 UNSAT).\n3. Statutory Admissibility: CCTV streams and Merkle hashes comply strictly with Sec 65B BSA & IT Act warrant #CMM-MUM-2026-901.\nRecommendation: File charges under Sections 303(2) & 336(3) BNS with forensic dossier as Exhibit P-1.";
+        hash = "b7194f0...38";
       } else {
         reply = `🔍 GraphRAG Subgraph Query: Cross-referencing "${query}" across active case (${activeCase.caseId}) evidence nodes and Merkle-DAG ledger entries.`;
         hash = "7f83b16...69";
@@ -240,6 +244,18 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       setCopilotMessages(prev => [...prev, aiMsg]);
     }, 500);
+  };
+
+  const clearCopilotMessages = () => {
+    setCopilotMessages([
+      {
+        id: `msg-${Date.now()}`,
+        sender: "CHRONOS_AI",
+        text: "CHRONOS Autonomous Forensic Copilot initialized. Active Case loaded. All cryptographic Merkle-DAG blocks verified. How can I assist your investigation?",
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        hashRef: "e3b0c44...55"
+      }
+    ]);
   };
 
   const addEvidenceItem = (item: EvidenceItem) => {
@@ -307,6 +323,7 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       copilotOpen,
       setCopilotOpen,
       sendCopilotQuery,
+      clearCopilotMessages,
       addEvidenceItem,
       isMerkleVerified,
       verifyMerkleChain,

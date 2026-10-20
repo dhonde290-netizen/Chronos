@@ -4,20 +4,12 @@ Validates hashing consistency, admissibility audits, DNA cold-chain compliance,
 and CCTV video object search query filters.
 """
 import pytest
-from datetime import datetime, timezone
-from uuid import uuid4
 from backend.app.domain import (
     Case,
     CaseStatusEnum,
-    CustodyStateEnum,
     EvidenceTypeEnum,
-    PhysicalEvidence,
     WeaponEvidence,
-    WeaponTypeEnum,
     BiologicalEvidence,
-    BiologicalSampleTypeEnum,
-    DonorClassificationEnum,
-    DigitalEvidence,
     CCTVVideoEvidence,
     DocumentEvidence,
 )
