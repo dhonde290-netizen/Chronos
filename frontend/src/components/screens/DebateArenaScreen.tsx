@@ -101,13 +101,16 @@ export const DebateArenaScreen: React.FC = () => {
     <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-5xl mx-auto w-full">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
         <div>
-          <div className="text-xs font-mono text-[#00daf3] mb-1">MULTI-AGENT ADVERSARIAL REASONING</div>
-          <h1 className="text-2xl font-bold text-[#f0f2f5] tracking-tight">
+          <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+            <span>Multi-Agent Adversarial Reasoning</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
             Debate Arena
           </h1>
-          <p className="text-xs text-[#949ca8] mt-1">
+          <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
             Prosecution vs. Defense vs. Constitutional Auditor stress-testing
           </p>
         </div>

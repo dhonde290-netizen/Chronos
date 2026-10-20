@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useCase } from '../../context/CaseContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -7,21 +7,10 @@ import { useNavigate } from 'react-router-dom';
 
 export const TopHeader: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
-  const { isCaseSelected, copilotOpen, setCopilotOpen, isMerkleVerified } = useCase();
+  const { isCaseSelected, copilotOpen, setCopilotOpen } = useCase();
   const { user, logout } = useAuth();
-  const [timeStr, setTimeStr] = useState<string>('');
   const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const update = () => {
-      const now = new Date();
-      setTimeStr(now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }));
-    };
-    update();
-    const interval = setInterval(update, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   const handleLogout = () => {
     logout();
@@ -53,13 +42,6 @@ export const TopHeader: React.FC = () => {
 
       {/* Right Telemetry, Copilot, & User */}
       <div className="flex items-center space-x-4">
-        {/* Merkle Status */}
-        <div className="hidden lg:flex items-center space-x-2 text-xs font-mono text-[#949ca8] px-3 py-1.5 rounded-lg bg-[#121418]/60 border border-white/5">
-          <span className={`w-1.5 h-1.5 rounded-full ${isMerkleVerified ? 'bg-[#10b981] shadow-[0_0_8px_#10b981]' : 'bg-[#ef4444] shadow-[0_0_8px_#ef4444]'}`} />
-          <span className="tracking-wide">LEDGER VERIFIED</span>
-          <span className="text-[#3b4252]">|</span>
-          <span className="text-[#f0f2f5]">{timeStr}</span>
-        </div>
 
         {/* Global Theme Toggle */}
         <button
@@ -68,21 +50,21 @@ export const TopHeader: React.FC = () => {
           onClick={toggleTheme}
           title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
           aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-          className={`flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium hover:transition-colors ${
+          className={`h-8 px-3 rounded-lg text-xs font-semibold flex items-center space-x-2 transition-all duration-200 ${
             theme === 'dark'
-              ? 'bg-[#121418]/60 text-[#949ca8] hover:text-[#f0f2f5] border border-white/5 hover:border-white/10'
-              : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 shadow-sm'
+              ? 'bg-[#121418]/80 text-[#949ca8] hover:text-[#f0f2f5] border border-white/10 hover:border-white/20 hover:bg-[#181b22]'
+              : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-sm'
           }`}
         >
           {theme === 'dark' ? (
             <>
-              <Moon className="w-3.5 h-3.5 text-[#00daf3]" />
-              <span className="hidden sm:inline">Dark</span>
+              <Moon className="w-3.5 h-3.5 text-[#00daf3] shrink-0" />
+              <span>Dark</span>
             </>
           ) : (
             <>
-              <Sun className="w-3.5 h-3.5 text-amber-500" />
-              <span className="hidden sm:inline">Light</span>
+              <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span>Light</span>
             </>
           )}
         </button>
@@ -90,20 +72,24 @@ export const TopHeader: React.FC = () => {
         {/* AI Copilot Button */}
         <button
           onClick={() => setCopilotOpen(!copilotOpen)}
-          className={`relative group flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
+          className={`group h-8 px-3 rounded-lg text-xs font-semibold flex items-center space-x-2 transition-all duration-200 ${
             copilotOpen
-              ? 'bg-gradient-to-r from-[#00daf3] to-[#00b5cc] text-[#05282e] shadow-[0_0_18px_rgba(0,218,243,0.35)] font-bold'
-              : 'bg-[#121418]/80 text-[#00daf3] border border-[#00daf3]/30 hover:bg-[#00daf3]/15 hover:border-[#00daf3]/60 hover:shadow-[0_0_15px_rgba(0,218,243,0.2)]'
+              ? 'bg-gradient-to-r from-[#00daf3] to-[#00b5cc] text-[#05282e] border border-transparent shadow-[0_0_18px_rgba(0,218,243,0.35)] font-bold'
+              : theme === 'dark'
+                ? 'bg-[#121418]/80 text-[#949ca8] hover:text-[#f0f2f5] border border-white/10 hover:border-white/20 hover:bg-[#181b22]'
+                : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-sm'
           }`}
           title="Toggle Neuro-Symbolic Forensic Copilot"
         >
-          <div className="relative flex items-center justify-center">
-            <BrainCircuit className="w-4 h-4 transition-transform group-hover:scale-110" />
-            <span className="absolute -top-1 -right-1 flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00daf3] opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00daf3]"></span>
-            </span>
-          </div>
+          <BrainCircuit
+            className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:scale-105 ${
+              copilotOpen
+                ? 'text-[#05282e]'
+                : theme === 'dark'
+                  ? 'text-[#00daf3]'
+                  : 'text-cyan-600'
+            }`}
+          />
           <span>Copilot</span>
         </button>
 
@@ -112,9 +98,13 @@ export const TopHeader: React.FC = () => {
           <div className="relative">
             <button
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-              className="flex items-center justify-center w-8 h-8 rounded-full bg-[#1a1d24] border border-white/10 hover:border-[#00daf3]/50 transition-colors"
+              className={`flex items-center justify-center w-8 h-8 rounded-full transition-colors ${
+                theme === 'dark'
+                  ? 'bg-[#1a1d24] border border-white/10 hover:border-[#00daf3]/50 text-[#949ca8] hover:text-[#f0f2f5]'
+                  : 'bg-white border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 shadow-sm'
+              }`}
             >
-              <User className="w-4 h-4 text-[#949ca8]" />
+              <User className="w-4 h-4" />
             </button>
             {isUserMenuOpen && (
               <div className="absolute right-0 mt-2 w-56 bg-[#0e1015]/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl py-2 z-50">

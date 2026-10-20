@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCase } from '../../context/CaseContext';
+import { useTheme } from '../../context/ThemeContext';
 import { 
   Play, 
   Pause, 
@@ -15,6 +16,7 @@ import type { GaitMatchResponse } from '../../services/forensicService';
 
 export const GaitAnalysisScreen: React.FC = () => {
   const { suspects, selectedSuspect, setSelectedSuspect, evidence, timeline } = useCase();
+  const { theme } = useTheme();
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [currentFrame, setCurrentFrame] = useState<number>(4928);
   const [showSkeleton, setShowSkeleton] = useState<boolean>(true);
@@ -34,14 +36,11 @@ export const GaitAnalysisScreen: React.FC = () => {
     ? backendMatchResult.confidence_percentage 
     : (activeSuspect?.gaitMatchConfidence ?? 0);
 
-  let matchLabel = 'INCONCLUSIVE';
-  let matchColor = 'text-[#ef4444] border-[#ef4444]/30 bg-[#ef4444]/10';
+  let matchLabel = 'Inconclusive';
   if (confidence >= 90) {
-    matchLabel = 'POSITIVE MATCH';
-    matchColor = 'text-[#00daf3] border-[#00daf3]/30 bg-[#00daf3]/10';
+    matchLabel = 'Positive Match';
   } else if (confidence >= 70) {
-    matchLabel = 'PROBABLE MATCH';
-    matchColor = 'text-[#f59e0b] border-[#f59e0b]/30 bg-[#f59e0b]/10';
+    matchLabel = 'Probable Match';
   }
 
   const cctvEvidence = evidence.find(
@@ -90,22 +89,31 @@ export const GaitAnalysisScreen: React.FC = () => {
     <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-7xl mx-auto w-full">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
         <div>
-          <div className="text-xs font-mono text-[#00daf3] mb-1">BIOMETRIC RE-IDENTIFICATION & ML MATCH</div>
-          <h1 className="text-2xl font-bold text-[#f0f2f5] tracking-tight">
+          <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+            <span>Biometric Re-Identification & ML Match</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
             Gait & Pose Analysis
           </h1>
-          <p className="text-xs text-[#949ca8] mt-1">
+          <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
             2D keypoint joint tracking, stride dynamics, and orthopedic profile matching via MediaPipe & ONNX
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex items-center gap-2.5 shrink-0">
           {/* Suspect Selector Pill Group */}
           {suspects.length > 0 && (
-            <div className="flex items-center space-x-1 bg-[#121418] p-1 rounded-lg border border-[#1e222b] text-xs">
-              <span className="text-[10px] font-mono text-[#626a78] px-2 uppercase">Subject:</span>
+            <div className={`h-8 flex items-center space-x-1 px-1 rounded-lg border text-xs shadow-sm transition-all ${
+              theme === 'light'
+                ? 'bg-white border-slate-200'
+                : 'bg-[#121418] border-[#1e222b]'
+            }`}>
+              <span className="text-[10px] font-mono text-[var(--theme-text-muted)] px-1.5 uppercase tracking-wider">
+                Subject:
+              </span>
               {suspects.map((s) => {
                 const isSelected = activeSuspect?.id === s.id;
                 return (
@@ -115,15 +123,19 @@ export const GaitAnalysisScreen: React.FC = () => {
                       setSelectedSuspect(s);
                       setBackendMatchResult(null);
                     }}
-                    className={`px-3 py-1.5 rounded-md transition-all flex items-center space-x-1.5 ${
+                    className={`h-6 px-2.5 rounded-md transition-all flex items-center space-x-1.5 text-xs font-semibold ${
                       isSelected
-                        ? 'bg-[#00daf3] text-[#05282e] font-semibold shadow-sm'
-                        : 'text-[#949ca8] hover:text-[#f0f2f5] hover:bg-white/5'
+                        ? 'gait-subject-active shadow-sm'
+                        : 'text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-elevated)]'
                     }`}
                   >
                     <span>{s.name.split(' ')[0]}</span>
                     <span className={`text-[9px] font-mono px-1 rounded ${
-                      isSelected ? 'bg-[#05282e]/20 text-[#05282e]' : 'bg-[#181b22] text-[#626a78]'
+                      isSelected
+                        ? 'bg-white/20'
+                        : theme === 'light'
+                          ? 'bg-slate-100 text-slate-500'
+                          : 'bg-[#181b22] text-[#626a78]'
                     }`}>
                       {s.gaitMatchConfidence}%
                     </span>
@@ -133,12 +145,36 @@ export const GaitAnalysisScreen: React.FC = () => {
             </div>
           )}
 
-          {/* Match Confidence Badge */}
-          <div className={`flex items-center space-x-2 border px-4 py-2 rounded-xl text-right ${matchColor}`}>
-            <div>
-              <span className="text-[10px] font-mono opacity-80 block tracking-wider">MATCH CONFIDENCE</span>
-              <span className="text-base font-bold font-mono">{confidence}% {matchLabel}</span>
+          {/* Minimalist Match Confidence Telemetry Pill */}
+          <div className={`h-8 flex items-center space-x-2.5 px-3 rounded-lg border text-xs shadow-sm transition-all ${
+            theme === 'light'
+              ? 'bg-white border-slate-200 text-slate-700'
+              : 'bg-[#121418] border-[#1e222b] text-[#f0f2f5]'
+          }`}>
+            <span className={`w-2 h-2 rounded-full shrink-0 ${
+              confidence >= 90
+                ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]'
+                : confidence >= 70
+                  ? 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.7)]'
+                  : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.7)]'
+            }`} />
+            <div className="flex items-center space-x-1.5">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">
+                Match:
+              </span>
+              <span className="font-bold font-mono text-xs text-[var(--theme-text-primary)]">
+                {confidence}%
+              </span>
             </div>
+            <span className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded tracking-wide ${
+              confidence >= 90
+                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                : confidence >= 70
+                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                  : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'
+            }`}>
+              {matchLabel}
+            </span>
           </div>
         </div>
       </div>

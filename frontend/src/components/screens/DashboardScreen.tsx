@@ -4,7 +4,8 @@ import { EvidenceCard } from '../shared/EvidenceCard';
 import { 
   Users, 
   Cpu, 
-  FileText, 
+  MapPin,
+  Car, 
   Layers, 
   CheckCircle2, 
   ArrowUpRight,
@@ -17,10 +18,11 @@ import {
   Image
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import type { Suspect } from '../../types/forensic';
 
 export const DashboardScreen: React.FC = () => {
   const { 
-    metadata, 
+    timeline, 
     evidence, 
     suspects, 
     selectedEvidence, 
@@ -30,6 +32,7 @@ export const DashboardScreen: React.FC = () => {
     setCopilotOpen,
     sendCopilotQuery
   } = useCase();
+  const [activeSuspectModal, setActiveSuspectModal] = useState<Suspect | null>(null);
 
   const [filterType, setFilterType] = useState<string>('ALL');
   const navigate = useNavigate();
@@ -42,47 +45,17 @@ export const DashboardScreen: React.FC = () => {
     <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-4 md:p-6 lg:p-8 space-y-6 overflow-y-auto w-full">
       
       {/* Header Section */}
-      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 border-b border-[var(--theme-border-subtle)] pb-6">
-        <div>
-          <div className="flex items-center space-x-3 text-[10px] font-mono text-[#00daf3] tracking-widest uppercase mb-2">
-            <span className="flex items-center space-x-1.5 bg-[#00daf3]/10 px-2 py-0.5 rounded border border-[#00daf3]/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00daf3] animate-pulse" />
-              <span>Active Operation</span>
-            </span>
-            <span className="opacity-50">///</span>
-            <span>{metadata.codeName}</span>
-          </div>
-          <h1 className="text-3xl lg:text-4xl font-extrabold text-[var(--theme-text-primary)] tracking-tight mb-2 shadow-sm flex items-center space-x-3">
-            <span>Investigation Cockpit</span>
-          </h1>
-          <p className="text-sm text-[var(--theme-text-muted)] max-w-2xl font-light">
-            Tactical overview of physical & digital evidentiary synthesis. All intelligence updates are synchronized with the Merkle ledger in real-time.
-          </p>
+      <div className="border-b border-[var(--theme-border-subtle)] pb-5">
+        <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+          <span>Evidentiary Synthesis</span>
         </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            onClick={() => {
-              setCopilotOpen(true);
-              const targetName = selectedSuspect?.name || suspects[0]?.name || 'Sameer Khan';
-              sendCopilotQuery(`Run Z3 SMT Alibi Verification on Suspect ${targetName}`);
-            }}
-            className="group relative px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00daf3] to-[#00b5cc] text-[#05282e] font-bold text-xs flex items-center space-x-2 transition-all shadow-[0_0_20px_rgba(0,218,243,0.25)] hover:shadow-[0_0_30px_rgba(0,218,243,0.4)] hover:-translate-y-0.5 overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
-            <Cpu className="w-4 h-4 relative z-10" />
-            <span className="relative z-10">Z3 SMT Verification</span>
-          </button>
-          
-          <button
-            onClick={() => navigate('/court-dossier')}
-            className="court-dossier-btn px-4 py-2.5 rounded-xl border text-xs font-semibold flex items-center space-x-2 transition-all"
-          >
-            <FileText className="w-4 h-4" />
-            <span>Court Dossier</span>
-          </button>
-        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
+          Investigation Cockpit
+        </h1>
+        <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
+          Tactical overview of physical & digital evidentiary synthesis. All intelligence updates are synchronized with the Merkle ledger in real-time.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8">
@@ -99,72 +72,49 @@ export const DashboardScreen: React.FC = () => {
             </span>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {suspects.map((suspect) => {
               const isSelected = selectedSuspect?.id === suspect.id;
 
               return (
                 <div
                   key={suspect.id}
-                  onClick={() => setSelectedSuspect(suspect)}
-                  className={`group relative p-4 rounded-xl border transition-all duration-200 cursor-pointer overflow-hidden ${
+                  onClick={() => {
+                    setSelectedSuspect(suspect);
+                    setActiveSuspectModal(suspect);
+                  }}
+                  className={`group relative p-3 rounded-xl border transition-all duration-200 cursor-pointer overflow-hidden ${
                     isSelected 
-                      ? 'suspect-card-selected scale-[1.02]' 
+                      ? 'suspect-card-selected' 
                       : 'suspect-card-idle'
                   }`}
+                  title="Click to view full criminal dossier"
                 >
                   {isSelected && (
-                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#00daf3] shadow-[0_0_10px_#00daf3]" />
+                    <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#00daf3] shadow-[0_0_8px_#00daf3]" />
                   )}
                   
-                  <div className="flex items-start space-x-4">
-                    <div className="relative shrink-0">
-                      <img
-                        src={suspect.avatarUrl}
-                        alt={suspect.name}
-                        className={`w-16 h-16 rounded-xl object-cover border-2 transition-all ${isSelected ? 'border-[#00daf3]/50 grayscale-0' : 'border-[var(--theme-border-grid)] grayscale group-hover:grayscale-[50%]'}`}
-                      />
-                      <div className="absolute -bottom-1.5 -right-1.5 bg-[var(--theme-bg-surface)] rounded-md p-0.5 border border-[var(--theme-border-grid)]">
-                        <Crosshair className="w-3 h-3 text-[#ef4444]" />
-                      </div>
-                    </div>
+                  <div className="flex items-center space-x-3">
+                    <img
+                      src={suspect.avatarUrl}
+                      alt={suspect.name}
+                      className={`w-12 h-12 rounded-xl object-cover shrink-0 border transition-all ${
+                        isSelected 
+                          ? 'border-[#00daf3]/60 grayscale-0' 
+                          : 'border-[var(--theme-border-grid)] grayscale group-hover:grayscale-0'
+                      }`}
+                    />
                     
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-1">
-                        <h3 className={`font-bold text-sm truncate ${isSelected ? 'text-[#00daf3]' : 'text-[var(--theme-text-primary)] group-hover:text-[var(--theme-text-secondary)]'}`}>
-                          {suspect.name}
-                        </h3>
-                        <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-bold tracking-wider ${
-                          suspect.threatLevel === 'HIGH' 
-                            ? 'bg-[#ef4444]/15 text-[#ef4444] border border-[#ef4444]/30' 
-                            : 'bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30'
-                        }`}>
-                          {suspect.threatLevel}
-                        </span>
-                      </div>
-                      <div className="text-[11px] font-mono text-[var(--theme-text-muted)] flex items-center space-x-1.5 mb-1.5">
-                        <span className="text-[var(--theme-text-dim)]">AKA</span>
+                      <h3 className={`font-semibold text-sm truncate ${isSelected ? 'text-[#00daf3]' : 'text-[var(--theme-text-primary)] group-hover:text-[#00daf3]'}`}>
+                        {suspect.name}
+                      </h3>
+                      <div className="text-[11px] font-mono text-[var(--theme-text-muted)] truncate mt-0.5">
+                        <span className="text-[var(--theme-text-dim)] mr-1">AKA</span>
                         <span className="text-[var(--theme-text-secondary)]">{suspect.alias}</span>
                       </div>
-                      <div className="text-[10px] text-[var(--theme-text-dim)] uppercase tracking-wide truncate">
-                        {suspect.role}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={`mt-4 pt-3 grid grid-cols-2 gap-2 text-xs font-mono transition-colors ${isSelected ? 'border-t border-[#00daf3]/20' : 'border-t border-[var(--theme-border-subtle)]'}`}>
-                    <div className="forensic-sub-card p-2 rounded-lg border flex flex-col space-y-1">
-                      <span className="text-[var(--theme-text-dim)] text-[9px] tracking-wider">GAIT MATCH</span>
-                      <div className="flex items-center space-x-1.5">
-                        <Activity className="w-3 h-3 text-[#00daf3]" />
-                        <span className="text-[#00daf3] font-bold">{suspect.gaitMatchConfidence}%</span>
-                      </div>
-                    </div>
-                    <div className="forensic-sub-card p-2 rounded-lg border flex flex-col space-y-1">
-                      <span className="text-[var(--theme-text-dim)] text-[9px] tracking-wider">ALIBI STATUS</span>
-                      <div className="flex items-center space-x-1.5">
-                        <ShieldAlert className="w-3 h-3 text-[#ef4444]" />
-                        <span className="text-[#ef4444] font-bold truncate">{suspect.alibiStatus}</span>
+                      <div className="text-[10px] text-[var(--theme-text-dim)] uppercase tracking-wider truncate mt-0.5">
+                        {suspect.role.split('//')[0].trim()}
                       </div>
                     </div>
                   </div>
@@ -198,9 +148,6 @@ export const DashboardScreen: React.FC = () => {
             <h2 className="text-sm font-bold text-[var(--theme-text-primary)] flex items-center space-x-2 uppercase tracking-wide">
               <Layers className="w-4 h-4 text-[#00daf3]" />
               <span>Evidence Vault</span>
-              <span className="text-[10px] font-mono text-[#00daf3] bg-[#00daf3]/10 px-2 py-0.5 rounded-md border border-[#00daf3]/20 normal-case tracking-wider ml-1">
-                {filteredEvidence.length} of {evidence.length} items
-              </span>
             </h2>
 
             {/* Premium Segmented Control with per-type counts */}
@@ -226,6 +173,26 @@ export const DashboardScreen: React.FC = () => {
               })}
             </div>
           </div>
+
+          {/* Evidence Grid */}
+          {filteredEvidence.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 content-start">
+              {filteredEvidence.map((item) => (
+                <EvidenceCard
+                  key={item.id}
+                  item={item}
+                  isSelected={selectedEvidence?.id === item.id}
+                  onClick={() => setSelectedEvidence(item)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-16 rounded-2xl border border-[var(--theme-border-subtle)] bg-[var(--theme-bg-card)] text-center shadow-sm">
+              <Layers className="w-8 h-8 text-[var(--theme-text-dim)] opacity-40 mb-3" />
+              <div className="text-sm font-semibold text-[var(--theme-text-primary)]">No evidence matches this filter</div>
+              <div className="text-xs text-[var(--theme-text-muted)] mt-1">Try selecting a different category above</div>
+            </div>
+          )}
 
           {/* Forensic Inspection Panel — Selected Evidence */}
           {selectedEvidence && (
@@ -340,28 +307,182 @@ export const DashboardScreen: React.FC = () => {
             </div>
           )}
 
-          {/* Evidence Grid */}
-          {filteredEvidence.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1 content-start">
-              {filteredEvidence.map((item) => (
-                <EvidenceCard
-                  key={item.id}
-                  item={item}
-                  isSelected={selectedEvidence?.id === item.id}
-                  onClick={() => setSelectedEvidence(item)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center py-16 rounded-2xl border border-[var(--theme-border-subtle)] bg-[var(--theme-bg-card)] text-center shadow-sm">
-              <Layers className="w-8 h-8 text-[var(--theme-text-dim)] opacity-40 mb-3" />
-              <div className="text-sm font-semibold text-[var(--theme-text-primary)]">No evidence matches this filter</div>
-              <div className="text-xs text-[var(--theme-text-muted)] mt-1">Try selecting a different category above</div>
-            </div>
-          )}
-
         </div>
       </div>
+
+      {/* Criminal / Suspect Dossier Modal Card */}
+      {activeSuspectModal && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveSuspectModal(null);
+          }}
+          className="fixed inset-0 z-50 bg-[#0b0c0e]/80 backdrop-blur-xl flex items-center justify-center p-4 animate-in fade-in duration-200"
+        >
+          <div className="case-modal-dialog bg-[#121418] border border-[var(--theme-border-subtle)] rounded-2xl p-6 sm:p-7 max-w-2xl w-full space-y-5 shadow-[0_20px_60px_rgba(0,0,0,0.6)] max-h-[90vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="flex items-start justify-between border-b border-[var(--theme-border-subtle)] pb-4">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 bg-[#00daf3]/10 rounded-xl border border-[#00daf3]/20 text-[#00daf3]">
+                  <Users className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-[10px] font-mono font-bold text-[#00daf3] uppercase tracking-widest">
+                      Criminal Intelligence Dossier
+                    </span>
+                    <span className="text-[10px] font-mono text-[var(--theme-text-dim)]">•</span>
+                    <span className="text-[10px] font-mono text-[var(--theme-text-dim)] uppercase">
+                      {activeSuspectModal.id}
+                    </span>
+                  </div>
+                  <h3 className="font-extrabold text-xl text-[var(--theme-text-primary)] tracking-tight mt-0.5">
+                    {activeSuspectModal.name}
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveSuspectModal(null)}
+                className="case-modal-close-btn p-1.5 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] hover:bg-[#1a1d24] rounded-lg transition-colors border border-transparent hover:border-[var(--theme-border-subtle)]"
+                title="Close Dossier Card"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Profile Overview Banner */}
+            <div className="flex flex-col sm:flex-row items-start gap-4 p-4 rounded-xl forensic-sub-card border">
+              <div className="relative shrink-0">
+                <img
+                  src={activeSuspectModal.avatarUrl}
+                  alt={activeSuspectModal.name}
+                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover border-2 border-[#00daf3]/40 shadow-md"
+                />
+                <div className="absolute -bottom-2 -right-2 bg-[var(--theme-bg-surface)] rounded-md p-1 border border-[var(--theme-border-grid)] shadow-sm">
+                  <Crosshair className="w-4 h-4 text-[#ef4444]" />
+                </div>
+              </div>
+              
+              <div className="flex-1 min-w-0 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-mono text-[var(--theme-text-muted)] flex items-center space-x-1.5">
+                      <span className="text-[var(--theme-text-dim)] uppercase">Alias / Moniker:</span>
+                      <span className="text-[#00daf3] font-bold">{activeSuspectModal.alias}</span>
+                    </div>
+                    <div className="text-xs font-semibold text-[var(--theme-text-secondary)] mt-0.5">
+                      {activeSuspectModal.role}
+                    </div>
+                  </div>
+                  <span className={`text-[10px] font-mono px-2.5 py-1 rounded-md font-bold tracking-wider ${
+                    activeSuspectModal.threatLevel === 'CRITICAL' || activeSuspectModal.threatLevel === 'HIGH'
+                      ? 'bg-[#ef4444]/15 text-[#ef4444] border border-[#ef4444]/30'
+                      : 'bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30'
+                  }`}>
+                    {activeSuspectModal.threatLevel} THREAT
+                  </span>
+                </div>
+
+                {/* Key Metrics row */}
+                <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-mono">
+                  <div className="p-2 rounded-lg bg-[var(--theme-bg-elevated)] border border-[var(--theme-border-subtle)] flex items-center justify-between">
+                    <span className="text-[10px] text-[var(--theme-text-dim)]">GAIT MATCH:</span>
+                    <span className="text-[#00daf3] font-bold flex items-center space-x-1">
+                      <Activity className="w-3 h-3" />
+                      <span>{activeSuspectModal.gaitMatchConfidence}%</span>
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[var(--theme-bg-elevated)] border border-[var(--theme-border-subtle)] flex items-center justify-between">
+                    <span className="text-[10px] text-[var(--theme-text-dim)]">ALIBI:</span>
+                    <span className="text-[#ef4444] font-bold flex items-center space-x-1 truncate ml-1">
+                      <ShieldAlert className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{activeSuspectModal.alibiStatus}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Information Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-xl forensic-sub-card border space-y-1">
+                <div className="flex items-center space-x-1.5 text-[10px] font-mono text-[var(--theme-text-dim)] uppercase tracking-wider">
+                  <MapPin className="w-3.5 h-3.5 text-[#00daf3]" />
+                  <span>Last Known Coordinates / Location</span>
+                </div>
+                <div className="font-medium text-[var(--theme-text-primary)] leading-snug">
+                  {activeSuspectModal.knownLocation}
+                </div>
+              </div>
+
+              <div className="p-3 rounded-xl forensic-sub-card border space-y-1">
+                <div className="flex items-center space-x-1.5 text-[10px] font-mono text-[var(--theme-text-dim)] uppercase tracking-wider">
+                  <Car className="w-3.5 h-3.5 text-[#00daf3]" />
+                  <span>Registered Vehicle / Transit</span>
+                </div>
+                <div className="font-medium text-[var(--theme-text-primary)] leading-snug">
+                  {activeSuspectModal.vehicle}
+                </div>
+              </div>
+            </div>
+
+            {/* Investigative Notes & SMT Solver Analysis */}
+            <div className="p-4 rounded-xl forensic-sub-card border space-y-2">
+              <div className="flex items-center space-x-2 text-[10px] font-mono text-[#ef4444] uppercase tracking-wider font-bold">
+                <AlertTriangle className="w-3.5 h-3.5" />
+                <span>Alibi Verification & SMT Space-Time Analysis</span>
+              </div>
+              <p className="text-xs text-[var(--theme-text-secondary)] leading-relaxed">
+                {activeSuspectModal.notes}
+              </p>
+            </div>
+
+            {/* Linked Timeline Events (if any) */}
+            {timeline.filter(t => t.suspectId === activeSuspectModal.id).length > 0 && (
+              <div className="space-y-2">
+                <div className="text-[10px] font-mono text-[var(--theme-text-dim)] uppercase tracking-wider">
+                  Linked Timeline Events ({timeline.filter(t => t.suspectId === activeSuspectModal.id).length})
+                </div>
+                <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                  {timeline.filter(t => t.suspectId === activeSuspectModal.id).map(event => (
+                    <div key={event.id} className="p-2.5 rounded-lg forensic-sub-card border text-xs flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[var(--theme-text-primary)] truncate">{event.title}</div>
+                        <div className="text-[10px] text-[var(--theme-text-muted)] truncate">{event.location}</div>
+                      </div>
+                      <span className="text-[10px] font-mono text-[#00daf3] shrink-0 font-bold">{event.timestamp}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Modal Actions */}
+            <div className="pt-2 border-t border-[var(--theme-border-subtle)] flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setCopilotOpen(true);
+                  sendCopilotQuery(`Run Z3 SMT Alibi Verification on Suspect ${activeSuspectModal.name}`);
+                  setActiveSuspectModal(null);
+                }}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#00daf3] to-[#00b5cc] text-[#05282e] font-bold text-xs flex items-center space-x-2 transition-all shadow-[0_0_15px_rgba(0,218,243,0.25)] hover:shadow-[0_0_25px_rgba(0,218,243,0.4)]"
+              >
+                <Cpu className="w-3.5 h-3.5" />
+                <span>Verify Alibi in Copilot</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveSuspectModal(null)}
+                className="case-modal-cancel-btn px-4 py-2 rounded-xl text-xs font-semibold transition-all"
+              >
+                Close Dossier
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

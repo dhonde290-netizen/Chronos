@@ -345,6 +345,22 @@ html.light .evidence-filter-tab-active {
   box-shadow: 0 2px 8px rgba(5, 38, 89, 0.25) !important;
 }
 
+/* Gait Analysis Subject Selector Active States */
+.gait-subject-active {
+  background-color: rgba(0, 218, 243, 0.15) !important;
+  color: #00daf3 !important;
+  border-color: rgba(0, 218, 243, 0.35) !important;
+}
+html.light .gait-subject-active {
+  background-color: #052659 !important;
+  color: #ffffff !important;
+  border-color: #052659 !important;
+  box-shadow: 0 2px 6px rgba(5, 38, 89, 0.25) !important;
+}
+html.light .gait-subject-active * {
+  color: #ffffff !important;
+}
+
 .evidence-filter-tab-inactive {
   color: #626a78;
 }
@@ -722,25 +738,128 @@ html.light .bg-\[\#00daf3\]\/20 {
   color: #021024 !important;
 }
 
-/* Active navigation item styling in light mode */
-html.light aside a.bg-gradient-to-r.from-\[\#00daf3\]\/15 {
-  background: linear-gradient(90deg, #c1e8ff 0%, rgba(193, 232, 255, 0.40) 100%) !important;
+/* ==========================================================================
+   SIDEBAR NAVIGATION THEME STYLES (DARK & LIGHT)
+   ========================================================================== */
+
+.sidebar-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid transparent;
+  user-select: none;
+}
+
+/* Idle State (Dark Mode) */
+.sidebar-nav-item-idle {
+  color: #949ca8;
+  background-color: transparent;
+}
+.sidebar-nav-item-idle .nav-item-icon {
+  color: #626a78;
+  transition: color 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+}
+
+/* Hover State (Dark Mode) */
+.sidebar-nav-item-idle:hover {
+  color: #f0f2f5;
+  background: linear-gradient(90deg, rgba(0, 218, 243, 0.14) 0%, rgba(0, 218, 243, 0.02) 100%);
+  border-color: rgba(0, 218, 243, 0.28);
+  box-shadow: inset 3.5px 0 0 #00daf3, 0 0 16px rgba(0, 218, 243, 0.12);
+  transform: translateX(3px);
+}
+.sidebar-nav-item-idle:hover .nav-item-icon {
+  color: #00daf3;
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 6px rgba(0, 218, 243, 0.6));
+}
+
+/* Active State (Dark Mode) */
+.sidebar-nav-item-active {
+  color: #00daf3;
+  font-weight: 600;
+  background: linear-gradient(90deg, rgba(0, 218, 243, 0.18) 0%, rgba(0, 218, 243, 0.03) 100%);
+  border-color: rgba(0, 218, 243, 0.35);
+  box-shadow: inset 3.5px 0 0 #00daf3, 0 0 20px rgba(0, 218, 243, 0.16);
+}
+.sidebar-nav-item-active .nav-item-icon {
+  color: #00daf3;
+  filter: drop-shadow(0 0 8px rgba(0, 218, 243, 0.6));
+}
+
+/* Dedicated "All Case Folders" Button */
+.sidebar-back-btn {
+  background-color: rgba(0, 218, 243, 0.1);
+  color: #00daf3;
+  border: 1px solid rgba(0, 218, 243, 0.3);
+  box-shadow: 0 0 12px rgba(0, 218, 243, 0.12);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sidebar-back-btn:hover {
+  background-color: rgba(0, 218, 243, 0.2);
+  border-color: rgba(0, 218, 243, 0.5);
+  box-shadow: 0 0 18px rgba(0, 218, 243, 0.25);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   LIGHT MODE SIDEBAR OVERRIDES
+   ========================================================================== */
+
+html.light .sidebar-nav-item-idle {
+  color: #5483b3 !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+html.light .sidebar-nav-item-idle .nav-item-icon {
+  color: #5483b3 !important;
+}
+
+/* Light Mode Hover: Luminous periwinkle-ice gradient with ocean navy indicator */
+html.light .sidebar-nav-item-idle:hover {
+  color: #021024 !important;
+  font-weight: 600 !important;
+  background: linear-gradient(90deg, #c1e8ff 0%, #eaf3fb 100%) !important;
+  border-color: #7da0ca !important;
+  box-shadow: inset 3.5px 0 0 #052659, 0 4px 14px rgba(5, 38, 89, 0.10) !important;
+  transform: translateX(3px) !important;
+}
+html.light .sidebar-nav-item-idle:hover .nav-item-icon {
+  color: #052659 !important;
+  transform: scale(1.1) !important;
+  filter: drop-shadow(0 1px 3px rgba(5, 38, 89, 0.25)) !important;
+}
+
+/* Light Mode Active */
+html.light .sidebar-nav-item-active {
   color: #021024 !important;
   font-weight: 700 !important;
-  box-shadow: inset 3px 0 0 #052659, 0 2px 10px rgba(5, 38, 89, 0.08) !important;
+  background: linear-gradient(90deg, #c1e8ff 0%, #dceaf7 100%) !important;
+  border-color: #052659 !important;
+  box-shadow: inset 3.5px 0 0 #052659, 0 4px 16px rgba(5, 38, 89, 0.14) !important;
 }
-html.light aside a.bg-gradient-to-r.from-\[\#00daf3\]\/15 svg,
-html.light aside a.bg-gradient-to-r.from-\[\#00daf3\]\/15 span {
-  color: #021024 !important;
-}
-
-html.light .shadow-\[inset_2px_0_0_\#00daf3\] {
-  box-shadow: inset 3px 0 0 #052659 !important;
+html.light .sidebar-nav-item-active .nav-item-icon {
+  color: #052659 !important;
+  filter: drop-shadow(0 1px 3px rgba(5, 38, 89, 0.3)) !important;
 }
 
-html.light aside a:not(.font-semibold):hover {
+/* Light Mode Back Button */
+html.light .sidebar-back-btn {
   background-color: #eaf3fb !important;
+  color: #052659 !important;
+  border-color: #7da0ca !important;
+  box-shadow: 0 2px 8px rgba(5, 38, 89, 0.05) !important;
+}
+html.light .sidebar-back-btn:hover {
+  background-color: #c1e8ff !important;
+  border-color: #052659 !important;
   color: #021024 !important;
+  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.14) !important;
+  transform: translateY(-1px) !important;
 }
 
 /* Form inputs & interactive controls */

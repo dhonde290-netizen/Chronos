@@ -194,13 +194,16 @@ export const LegalAuditScreen: React.FC = () => {
     <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-7xl mx-auto w-full">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
         <div>
-          <div className="text-xs font-mono text-[#00daf3] mb-1">CONSTITUTIONAL ADHERENCE & CUSTODY LEDGER</div>
-          <h1 className="text-2xl font-bold text-[var(--theme-text-primary)] tracking-tight">
+          <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+            <span>Constitutional Adherence & Custody Ledger</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
             Legal & Cryptographic Audit
           </h1>
-          <p className="text-xs text-[var(--theme-text-muted)] mt-1">
+          <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
             Statutory (BSA / IEA 65B, Art 20(3) & IT Act) compliance auditing and Merkle-DAG chain integrity
           </p>
         </div>

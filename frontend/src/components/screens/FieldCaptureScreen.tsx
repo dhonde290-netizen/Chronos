@@ -176,12 +176,15 @@ export const FieldCaptureScreen: React.FC = () => {
     <div className="flex-1 bg-transparent min-h-[calc(100vh-3.5rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-5xl mx-auto w-full">
       
       {/* Header */}
-      <div>
-        <div className="text-xs font-mono text-[#00daf3] mb-1">ON-SCENE FORENSIC PWA CAPTURE</div>
-        <h1 className="text-2xl font-bold text-[#f0f2f5] tracking-tight">
+      <div className="pb-5 border-b border-[var(--theme-border-subtle)]">
+        <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+          <span>On-Scene Forensic PWA Capture</span>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
           Field Evidence Intake & Vision ML Pipeline
         </h1>
-        <p className="text-xs text-[#949ca8] mt-1">
+        <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
           SHA-256 bitstream verification, EXIF parsing, CLAHE lighting enhancement, and YOLO11n object extraction
         </p>
       </div>
