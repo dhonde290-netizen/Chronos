@@ -545,11 +545,18 @@ html.light .bg-\[\#121418\] {
 
 html.light .bg-\[\#121418\]\/90,
 html.light .bg-\[\#121418\]\/80,
+html.light .bg-\[\#121418\]\/75,
+html.light .bg-\[\#121418\]\/70,
 html.light .bg-\[\#121418\]\/65,
 html.light .bg-\[\#121418\]\/60,
 html.light .bg-\[\#121418\]\/50,
 html.light .bg-\[\#121418\]\/40 {
   background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+html.light .bg-\[\#0b0c0e\]\/75,
+html.light .bg-\[\#0b0c0e\]\/70 {
+  background-color: rgba(255, 255, 255, 0.92) !important;
 }
 
 html.light .bg-\[\#121418\]\/30 {
@@ -704,7 +711,11 @@ html.light .text-\[\#3b4252\] {
 
 /* Subtle Borders & Dividers */
 html.light .border-white\/5,
-html.light .border-white\/10 {
+html.light .border-white\/10,
+html.light .border-white\/\[0\.06\],
+html.light .border-white\/\[0\.05\],
+html.light .border-white\/\[0\.04\],
+html.light .border-white\/\[0\.03\] {
   border-color: var(--theme-border-subtle) !important;
 }
 

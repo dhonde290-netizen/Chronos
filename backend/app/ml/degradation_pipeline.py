@@ -37,9 +37,11 @@ class VideoDegradationPipeline:
         low_res = cv2.resize(frame, (target_width, target_height), interpolation=cv2.INTER_LINEAR)
         
         # Compress
-        encode_param = [int(cv2.IMWRITE_JPEG_QUALITY), quality]
+        encode_param = [cv2.IMWRITE_JPEG_QUALITY, quality]
         _, encimg = cv2.imencode('.jpg', low_res, encode_param)
         decimg = cv2.imdecode(encimg, 1)
+        if decimg is None:
+            return frame
         
         # Upsample back to original to simulate viewing a low-res feed on a high-res monitor
         return cv2.resize(decimg, (w, h), interpolation=cv2.INTER_LINEAR)

@@ -221,26 +221,26 @@ export const VisionGaitScreen: React.FC = () => {
       {/* Top Combined Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-mono text-[#00daf3] mb-1 flex items-center space-x-1.5">
-            <Activity className="w-3.5 h-3.5 text-[#00daf3]" />
+          <div className="text-xs font-mono text-[#0284c7] dark:text-[#00daf3] mb-1 flex items-center space-x-1.5">
+            <Activity className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#00daf3]" />
             <span>MULTIMODAL VISION, VIDEO & BIOMETRIC SUITE</span>
           </div>
-          <h1 className="text-2xl font-bold text-[#f0f2f5] tracking-tight">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-[#f0f2f5] tracking-tight">
             Vision & Gait Forensics
           </h1>
-          <p className="text-xs text-[#949ca8] mt-1">
+          <p className="text-xs text-slate-600 dark:text-[#949ca8] mt-1">
             Unified computer vision intake, 3D kinematic pose reconstruction, and clinical orthopedic corroboration
           </p>
         </div>
 
         {/* Tab Selector & Navigation */}
-        <div className="flex items-center space-x-2 bg-[#121418] p-1.5 rounded-xl border border-white/10 self-start sm:self-auto shadow-md">
+        <div className="flex items-center space-x-2 bg-slate-100 dark:bg-[#121418] p-1.5 rounded-xl border border-slate-200 dark:border-white/10 self-start sm:self-auto shadow-sm">
           <button
             onClick={() => handleTabChange('gait')}
             className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-2 transition-all cursor-pointer ${
               activeTab === 'gait'
-                ? 'bg-[#00daf3] text-[#05282e] shadow-sm'
-                : 'text-[#949ca8] hover:text-[#f0f2f5] hover:bg-white/5'
+                ? 'bg-gradient-to-r from-[#052659] to-[#0a418f] dark:from-[#00daf3] dark:to-[#00b5cc] text-white dark:text-[#05282e] shadow-sm'
+                : 'text-slate-600 dark:text-[#949ca8] hover:text-slate-900 dark:hover:text-[#f0f2f5] hover:bg-white/60 dark:hover:bg-white/5'
             }`}
           >
             <Activity className="w-3.5 h-3.5" />
@@ -251,8 +251,8 @@ export const VisionGaitScreen: React.FC = () => {
             onClick={() => handleTabChange('intake')}
             className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-2 transition-all cursor-pointer ${
               activeTab === 'intake'
-                ? 'bg-[#00daf3] text-[#05282e] shadow-sm'
-                : 'text-[#949ca8] hover:text-[#f0f2f5] hover:bg-white/5'
+                ? 'bg-gradient-to-r from-[#052659] to-[#0a418f] dark:from-[#00daf3] dark:to-[#00b5cc] text-white dark:text-[#05282e] shadow-sm'
+                : 'text-slate-600 dark:text-[#949ca8] hover:text-slate-900 dark:hover:text-[#f0f2f5] hover:bg-white/60 dark:hover:bg-white/5'
             }`}
           >
             <Camera className="w-3.5 h-3.5" />
