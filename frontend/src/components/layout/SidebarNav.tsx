@@ -10,14 +10,13 @@ import {
   Scale,
   ChevronLeft,
   ChevronRight,
-  ArrowLeft,
-  Users
+  ArrowLeft
 } from 'lucide-react';
 import { useCase } from '../../context/CaseContext';
 import { useAuth } from '../../context/AuthContext';
 
 export const SidebarNav: React.FC = () => {
-  const { metadata, evidence, isCaseSelected, exitToArchives } = useCase();
+  const { metadata, isCaseSelected, exitToArchives } = useCase();
   const { user } = useAuth();
   const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
   const navigate = useNavigate();
@@ -49,7 +48,7 @@ export const SidebarNav: React.FC = () => {
     <aside 
       className={`${
         isCollapsed ? 'w-20' : 'w-64'
-      } bg-[#0b0c0e]/80 backdrop-blur-2xl border-r border-white/5 flex flex-col justify-between select-none z-20 shrink-0 h-full shadow-[4px_0_30px_rgba(0,0,0,0.3)] transition-all duration-300 relative`}
+      } bg-[#0b0c0e]/80 backdrop-blur-2xl border-r border-white/5 flex flex-col justify-start select-none z-20 shrink-0 h-full shadow-[4px_0_30px_rgba(0,0,0,0.3)] transition-all duration-300 relative`}
     >
       {/* Top Profile Header (Referenced from Screenshot: User avatar with golden accent ring) */}
       <div className="pt-5 pb-3 px-4 border-b border-white/5 shrink-0">
@@ -139,59 +138,6 @@ export const SidebarNav: React.FC = () => {
           </NavLink>
         ))}
       </div>
-
-      {/* Active Investigators & Vault Status Card (Referenced from Screenshot: Active Users + Network Map) */}
-      {!isCollapsed ? (
-        <div className="p-3.5 m-3 rounded-2xl bg-[#121418]/80 backdrop-blur-xl border border-white/5 shadow-lg relative overflow-hidden group">
-          <div className="flex items-center justify-between text-[10px] font-mono mb-2">
-            <span className="text-[#949ca8] font-bold tracking-wider uppercase flex items-center gap-1.5">
-              <Users className="w-3 h-3 text-[#f59e0b]" />
-              <span>Active Field Units</span>
-            </span>
-            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30">
-              SYNCED
-            </span>
-          </div>
-
-          {/* Overlapping Avatar Stack with +4 Chip */}
-          <div className="flex items-center space-x-1.5 mb-2.5">
-            <div className="flex -space-x-2 overflow-hidden">
-              <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#0b0c0e] object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100" alt="Inv 1" />
-              <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#0b0c0e] object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100" alt="Inv 2" />
-              <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#0b0c0e] object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100" alt="Inv 3" />
-            </div>
-            <span className="flex items-center justify-center h-6 px-1.5 rounded-full bg-[#f59e0b] text-[#1a0f00] font-mono text-[10px] font-bold shadow-xs">
-              +{evidence.length}
-            </span>
-          </div>
-
-          {/* Mini Interconnected Flight/Forensic Node Arc Illustration */}
-          <div className="relative h-11 w-full bg-[#0a0b0d]/70 rounded-xl border border-white/5 overflow-hidden flex items-center justify-center px-2">
-            <svg viewBox="0 0 160 40" className="w-full h-full opacity-80">
-              <path d="M 15 30 Q 50 5 85 25 T 145 15" fill="none" stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="3 3" />
-              <circle cx="15" cy="30" r="3" fill="#f59e0b" />
-              <circle cx="85" cy="25" r="3" fill="#00daf3" />
-              <circle cx="145" cy="15" r="3" fill="#10b981" />
-              <line x1="15" y1="30" x2="85" y2="25" stroke="#00daf3" strokeWidth="0.8" opacity="0.4" />
-            </svg>
-            <span className="absolute bottom-1 right-2 text-[8px] font-mono text-[#626a78]">
-              MERKLE-DAG // {metadata.caseId}
-            </span>
-          </div>
-        </div>
-      ) : (
-        <div 
-          className="p-2 m-2 rounded-xl bg-[#121418]/80 border border-white/5 text-center shadow-lg"
-          title={`${metadata.caseId}: ${evidence.length} items`}
-        >
-          <div className="text-[10px] font-mono text-[#f59e0b] font-bold">
-            +{evidence.length}
-          </div>
-          <div className="text-[7px] font-mono text-[#626a78] uppercase tracking-wider">
-            VAULT
-          </div>
-        </div>
-      )}
     </aside>
   );
 };
