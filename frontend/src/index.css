@@ -172,7 +172,7 @@ html.light {
   --pin-periwinkle: #7DA0CA;
   --pin-crystal-ice: #C1E8FF;
 
-  --color-surface: #f4f8fc;
+  --color-surface: #d1deea;
   --color-surface-card: #ffffff;
   --color-surface-hover: #eaf3fb;
   --color-surface-container: #dceaf7;
@@ -183,8 +183,8 @@ html.light {
   --color-text-secondary: #052659;
   --color-text-muted: #5483B3;
 
-  /* Luminous ice-tinted application background & surfaces */
-  --theme-bg-app: #f4f8fc;
+  /* Refined steel-ice application background: noticeably darker than white cards for high contrast and visible depth */
+  --theme-bg-app: #d1deea;
   --theme-bg-surface: #ffffff;
   --theme-bg-card: #ffffff;
   --theme-bg-elevated: #eaf3fb;
@@ -200,7 +200,7 @@ html.light {
   /* Structural borders with periwinkle and steel tones */
   --theme-border-subtle: rgba(125, 160, 202, 0.25);
   --theme-border-strong: rgba(84, 131, 179, 0.35);
-  --theme-border-grid: #dceaf7;
+  --theme-border-grid: #c4d6e6;
 
   /* Primary brand navy with crystal ice accents */
   --theme-cyan: #052659;
@@ -220,7 +220,7 @@ html.light {
   --theme-violet: #6d28d9;
   --theme-violet-dim: rgba(109, 40, 217, 0.12);
 
-  --theme-scrollbar-track: #f4f8fc;
+  --theme-scrollbar-track: #d1deea;
   --theme-scrollbar-thumb: #7DA0CA;
   --theme-scrollbar-hover: #5483B3;
 }
@@ -487,18 +487,39 @@ html.light body {
   color: var(--theme-text-secondary);
 }
 
-/* Atmospheric Layer in Light Mode - Luminous Ice-Sky Aura from Pinterest Scheme */
+/* Dark Mode Atmospheric Layer - Forensic Mesh Grid & Ambient Radiance */
+.stitch-atmospheric-bg {
+  opacity: 0.75;
+  mix-blend-mode: screen;
+  background-image: 
+    radial-gradient(rgba(0, 218, 243, 0.16) 1.5px, transparent 1.5px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    url('https://lh3.googleusercontent.com/aida/AP1WRLvNh70lyc5oANTxovb14AjhH1vZpN6gfz2bLBgcaaiwl-_ODYqQhe-WcV08ECw3xHNh1zEz33SFwM79b_RLWRKj5ZmaOmM4yXz4VPCr4j7AwcJECELesm0zeNDXFfpGeBxb70oM6al_PbJJYO3fpOdKWLPdK6kkTuN4Vjbj6OVs1qS4PK4Jl_gKiCU5cSFdbPnOEtDR2wxAtsQmGThufSvRpNCcmZMWuEDkp7wqtdbJt5mVUUZ1u3swOhA') !important;
+  background-size: 24px 24px, 48px 48px, 48px 48px, cover !important;
+}
+
+.stitch-atmospheric-gradient {
+  background: radial-gradient(circle at 50% 15%, rgba(0, 218, 243, 0.08) 0%, transparent 60%),
+              linear-gradient(135deg, rgba(11, 12, 14, 0.78) 0%, rgba(14, 16, 21, 0.68) 50%, rgba(20, 23, 31, 0.78) 100%) !important;
+}
+
+/* Atmospheric Layer in Light Mode - Prominently Visible Forensic Mesh & Ambient Depth */
 html.light .stitch-atmospheric-bg {
   opacity: 1 !important;
   mix-blend-mode: normal !important;
   background-image: 
-    radial-gradient(circle at 50% -12%, rgba(193, 232, 255, 0.75) 0%, rgba(193, 232, 255, 0.25) 45%, transparent 75%),
-    radial-gradient(circle at 85% 15%, rgba(125, 160, 202, 0.20) 0%, transparent 50%),
-    radial-gradient(circle at 10% 80%, rgba(84, 131, 179, 0.12) 0%, transparent 45%) !important;
+    radial-gradient(rgba(84, 131, 179, 0.35) 1.5px, transparent 1.5px),
+    linear-gradient(to right, rgba(125, 160, 202, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 160, 202, 0.16) 1px, transparent 1px),
+    radial-gradient(circle at 50% -5%, rgba(193, 232, 255, 0.95) 0%, rgba(125, 160, 202, 0.45) 40%, transparent 75%),
+    radial-gradient(circle at 85% 20%, rgba(84, 131, 179, 0.35) 0%, transparent 55%),
+    radial-gradient(circle at 12% 70%, rgba(125, 160, 202, 0.30) 0%, transparent 55%) !important;
+  background-size: 24px 24px, 48px 48px, 48px 48px, 100% 100%, 100% 100%, 100% 100% !important;
 }
 
 html.light .stitch-atmospheric-gradient {
-  background: linear-gradient(180deg, rgba(244, 248, 252, 0.88) 0%, rgba(240, 246, 252, 0.96) 100%) !important;
+  background: linear-gradient(180deg, rgba(209, 222, 234, 0.65) 0%, rgba(218, 229, 239, 0.78) 100%) !important;
 }
 
 /* App & Screen Viewport Backgrounds */
@@ -514,25 +535,25 @@ html.light .bg-\[\#0b0c0e\] {
 /* Light-Theme Top Navigation Bar: Frosted crystalline glass with periwinkle border */
 html.light header,
 html.light .bg-\[\#0b0c0e\]\/80 {
-  background-color: rgba(255, 255, 255, 0.90) !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
 }
 html.light header {
-  border-bottom-color: rgba(125, 160, 202, 0.30) !important;
-  box-shadow: 0 4px 25px -4px rgba(5, 38, 89, 0.06) !important;
+  border-bottom-color: rgba(125, 160, 202, 0.35) !important;
+  box-shadow: 0 4px 25px -4px rgba(5, 38, 89, 0.08) !important;
 }
 
-/* Light-Theme Left Sidebar: Subtle ice-tinted drawer with steel slate accents */
+/* Light-Theme Left Sidebar: Pure white container creating crisp contrast against darker app background */
 html.light aside,
 html.light .bg-\[\#0b0c0e\]\/60 {
-  background-color: rgba(246, 250, 254, 0.96) !important;
+  background-color: #ffffff !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
 }
 html.light aside {
-  border-right-color: rgba(125, 160, 202, 0.28) !important;
-  box-shadow: 4px 0 20px rgba(5, 38, 89, 0.03) !important;
+  border-right-color: rgba(125, 160, 202, 0.35) !important;
+  box-shadow: 4px 0 24px rgba(5, 38, 89, 0.05) !important;
 }
 
 html.light .bg-\[\#0b0c0e\]\/50 {
