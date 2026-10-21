@@ -10,12 +10,15 @@ import {
   Scale,
   ChevronLeft,
   ChevronRight,
-  ArrowLeft
+  ArrowLeft,
+  Users
 } from 'lucide-react';
 import { useCase } from '../../context/CaseContext';
+import { useAuth } from '../../context/AuthContext';
 
 export const SidebarNav: React.FC = () => {
   const { metadata, evidence, isCaseSelected, exitToArchives } = useCase();
+  const { user } = useAuth();
   const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -28,13 +31,13 @@ export const SidebarNav: React.FC = () => {
 
   // Active investigation sections (visible once a case folder is entered)
   const investigationNavItems = [
-    { path: '/', name: 'Cockpit Overview', icon: LayoutDashboard },
-    { path: '/timeline', name: 'Timeline & Alibi', icon: Clock },
-    { path: '/vision-gait', name: 'Vision & Gait', icon: Activity },
-    { path: '/legal-audit', name: 'Legal & Merkle', icon: ShieldCheck },
-    { path: '/court-dossier', name: 'Court Dossier', icon: FileText },
-    { path: '/knowledge-graph', name: 'Case Graph', icon: Network },
-    { path: '/debate-arena', name: 'Debate Arena', icon: Scale },
+    { path: '/', name: 'DASHBOARD', icon: LayoutDashboard },
+    { path: '/timeline', name: 'TIMELINE & ALIBI', icon: Clock },
+    { path: '/vision-gait', name: 'VISION & GAIT', icon: Activity },
+    { path: '/legal-audit', name: 'LEGAL & MERKLE', icon: ShieldCheck },
+    { path: '/court-dossier', name: 'COURT DOSSIER', icon: FileText },
+    { path: '/knowledge-graph', name: 'CASE GRAPH', icon: Network },
+    { path: '/debate-arena', name: 'DEBATE ARENA', icon: Scale },
   ];
 
   const handleReturnToFolders = () => {
@@ -45,14 +48,51 @@ export const SidebarNav: React.FC = () => {
   return (
     <aside 
       className={`${
-        isCollapsed ? 'w-16' : 'w-60'
-      } bg-[#0b0c0e]/60 backdrop-blur-md border-r border-white/5 flex flex-col justify-between select-none z-20 shrink-0 h-full shadow-[4px_0_24px_rgba(0,0,0,0.2)] transition-all duration-300`}
+        isCollapsed ? 'w-20' : 'w-64'
+      } bg-[#0b0c0e]/80 backdrop-blur-2xl border-r border-white/5 flex flex-col justify-between select-none z-20 shrink-0 h-full shadow-[4px_0_30px_rgba(0,0,0,0.3)] transition-all duration-300 relative`}
     >
-      {/* Navigation Links */}
-      <div className="flex-1 min-h-0 py-5 px-3 space-y-1.5 overflow-y-auto overflow-x-hidden">
-        <div className={`flex items-center ${isCollapsed ? 'justify-center pb-3' : 'justify-between px-3 pb-3'}`}>
+      {/* Top Profile Header (Referenced from Screenshot: User avatar with golden accent ring) */}
+      <div className="pt-5 pb-3 px-4 border-b border-white/5 shrink-0">
+        {!isCollapsed ? (
+          <div className="flex flex-col items-center text-center">
+            <div className="relative mb-2.5">
+              <div className="w-16 h-16 rounded-full p-0.5 border-2 border-[#f59e0b] shadow-[0_0_16px_rgba(245,158,11,0.25)]">
+                <img
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250"
+                  alt="Lead Investigator"
+                  className="w-full h-full rounded-full object-cover"
+                />
+              </div>
+              <div 
+                className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[#10b981] border-2 border-[#0b0c0e] shadow-xs" 
+                title="Officer Active / Key Certified"
+              />
+            </div>
+            <div className="font-extrabold text-sm text-[#f0f2f5] tracking-wider uppercase truncate max-w-[200px]">
+              {metadata?.leadInvestigator?.split(',')[0] || user?.officer_id || 'ALEX JOHNSON'}
+            </div>
+            <div className="text-[10px] font-mono text-[#949ca8] truncate max-w-[200px] mt-0.5">
+              {user?.role ? user.role.replace('_', ' ') : 'LEAD INVESTIGATOR'} • #{user?.badge_number || '8821'}
+            </div>
+          </div>
+        ) : (
+          <div className="flex justify-center" title={`${user?.officer_id || 'Investigator'} (Badge #${user?.badge_number || '8821'})`}>
+            <div className="w-11 h-11 rounded-full p-0.5 border-2 border-[#f59e0b]">
+              <img
+                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250"
+                alt="Lead Investigator"
+                className="w-full h-full rounded-full object-cover"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Navigation Links with Signature Curved Active Tab */}
+      <div className="flex-1 min-h-0 py-4 pl-3 pr-0 space-y-1 overflow-y-auto overflow-x-hidden smooth-scroll">
+        <div className={`flex items-center ${isCollapsed ? 'justify-center pb-2' : 'justify-between pl-3 pr-4 pb-2'}`}>
           {!isCollapsed && (
-            <span className="text-[10px] font-mono font-bold tracking-widest text-[#626a78] uppercase truncate">
+            <span className="text-[9px] font-mono font-bold tracking-widest text-[#626a78] uppercase truncate">
               Investigation Suite
             </span>
           )}
@@ -71,12 +111,12 @@ export const SidebarNav: React.FC = () => {
           type="button"
           onClick={handleReturnToFolders}
           title="Return to All Case Folders"
-          className={`sidebar-back-btn w-full flex items-center ${
-            isCollapsed ? 'justify-center px-0' : 'space-x-2 px-3'
-          } py-2 mb-3 rounded-xl text-xs font-semibold group`}
+          className={`w-full flex items-center ${
+            isCollapsed ? 'justify-center px-0' : 'space-x-2.5 pl-4 pr-3'
+          } py-2 mb-2 rounded-full text-xs font-semibold text-[#949ca8] hover:text-[#f0f2f5] hover:bg-white/5 transition-all group interactive-press`}
         >
           <ArrowLeft className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:-translate-x-1" />
-          {!isCollapsed && <span className="tracking-wide truncate">All Case Folders</span>}
+          {!isCollapsed && <span className="tracking-wide uppercase text-[11px] truncate">All Case Folders</span>}
         </button>
 
         {investigationNavItems.map((item) => (
@@ -85,37 +125,69 @@ export const SidebarNav: React.FC = () => {
             to={item.path}
             title={isCollapsed ? item.name : undefined}
             className={({ isActive }) =>
-              `sidebar-nav-item ${
-                isCollapsed ? 'justify-center px-0 py-2.5' : 'space-x-3 px-3.5 py-2.5'
-              } ${isActive ? 'sidebar-nav-item-active' : 'sidebar-nav-item-idle'}`
+              `sidebar-curve-nav-item py-2.5 ${
+                isCollapsed ? 'justify-center px-0' : 'space-x-3.5 pl-4 pr-3'
+              } ${isActive ? 'sidebar-curve-nav-item-active' : 'sidebar-curve-nav-item-idle'}`
             }
           >
             <item.icon className="w-4 h-4 shrink-0 nav-item-icon" />
-            {!isCollapsed && <span className="tracking-wide truncate">{item.name}</span>}
+            {!isCollapsed && (
+              <span className="tracking-wider text-[11px] uppercase font-bold truncate">
+                {item.name}
+              </span>
+            )}
           </NavLink>
         ))}
       </div>
 
-      {/* Vault Status Footer */}
+      {/* Active Investigators & Vault Status Card (Referenced from Screenshot: Active Users + Network Map) */}
       {!isCollapsed ? (
-        <div className="p-4 m-4 rounded-xl bg-gradient-to-b from-[#121418]/80 to-[#0e1015]/80 backdrop-blur-xl border border-white/5 text-xs font-mono space-y-1.5 shadow-lg relative overflow-hidden group">
-          <div className="absolute inset-0 bg-[#00daf3]/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-          
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="text-[#f0f2f5] font-semibold tracking-wide">{metadata.caseId}</span>
-            <span className="text-[#00daf3] font-bold px-1.5 py-0.5 rounded bg-[#00daf3]/10">{evidence.length} ITEMS</span>
+        <div className="p-3.5 m-3 rounded-2xl bg-[#121418]/80 backdrop-blur-xl border border-white/5 shadow-lg relative overflow-hidden group">
+          <div className="flex items-center justify-between text-[10px] font-mono mb-2">
+            <span className="text-[#949ca8] font-bold tracking-wider uppercase flex items-center gap-1.5">
+              <Users className="w-3 h-3 text-[#f59e0b]" />
+              <span>Active Field Units</span>
+            </span>
+            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30">
+              SYNCED
+            </span>
           </div>
-          <div className="text-[10px] text-[#626a78] truncate tracking-wide">{metadata.codeName}</div>
+
+          {/* Overlapping Avatar Stack with +4 Chip */}
+          <div className="flex items-center space-x-1.5 mb-2.5">
+            <div className="flex -space-x-2 overflow-hidden">
+              <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#0b0c0e] object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100" alt="Inv 1" />
+              <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#0b0c0e] object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100" alt="Inv 2" />
+              <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#0b0c0e] object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100" alt="Inv 3" />
+            </div>
+            <span className="flex items-center justify-center h-6 px-1.5 rounded-full bg-[#f59e0b] text-[#1a0f00] font-mono text-[10px] font-bold shadow-xs">
+              +{evidence.length}
+            </span>
+          </div>
+
+          {/* Mini Interconnected Flight/Forensic Node Arc Illustration */}
+          <div className="relative h-11 w-full bg-[#0a0b0d]/70 rounded-xl border border-white/5 overflow-hidden flex items-center justify-center px-2">
+            <svg viewBox="0 0 160 40" className="w-full h-full opacity-80">
+              <path d="M 15 30 Q 50 5 85 25 T 145 15" fill="none" stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="3 3" />
+              <circle cx="15" cy="30" r="3" fill="#f59e0b" />
+              <circle cx="85" cy="25" r="3" fill="#00daf3" />
+              <circle cx="145" cy="15" r="3" fill="#10b981" />
+              <line x1="15" y1="30" x2="85" y2="25" stroke="#00daf3" strokeWidth="0.8" opacity="0.4" />
+            </svg>
+            <span className="absolute bottom-1 right-2 text-[8px] font-mono text-[#626a78]">
+              MERKLE-DAG // {metadata.caseId}
+            </span>
+          </div>
         </div>
       ) : (
         <div 
-          className="p-2.5 m-2 rounded-xl bg-gradient-to-b from-[#121418]/80 to-[#0e1015]/80 backdrop-blur-xl border border-white/5 text-center shadow-lg relative overflow-hidden group"
-          title={`${metadata.caseId} (${metadata.codeName}): ${evidence.length} items`}
+          className="p-2 m-2 rounded-xl bg-[#121418]/80 border border-white/5 text-center shadow-lg"
+          title={`${metadata.caseId}: ${evidence.length} items`}
         >
-          <div className="text-[10px] font-mono text-[#00daf3] font-bold">
-            {evidence.length}
+          <div className="text-[10px] font-mono text-[#f59e0b] font-bold">
+            +{evidence.length}
           </div>
-          <div className="text-[8px] font-mono text-[#626a78] uppercase tracking-wider">
+          <div className="text-[7px] font-mono text-[#626a78] uppercase tracking-wider">
             VAULT
           </div>
         </div>

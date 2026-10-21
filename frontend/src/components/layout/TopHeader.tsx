@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useCase } from '../../context/CaseContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -10,7 +10,23 @@ export const TopHeader: React.FC = () => {
   const { isCaseSelected, copilotOpen, setCopilotOpen } = useCase();
   const { user, logout } = useAuth();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState<boolean>(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+    if (isUserMenuOpen) {
+      document.addEventListener('mousedown', handleOutsideClick);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, [isUserMenuOpen]);
 
   const handleLogout = () => {
     logout();
@@ -43,16 +59,16 @@ export const TopHeader: React.FC = () => {
       {/* Right Telemetry, Copilot, & User */}
       <div className="flex items-center space-x-4">
 
-        {/* Global Theme Toggle */}
+        {/* Global Theme Toggle (Pill style) */}
         <button
           type="button"
           data-theme-toggle="true"
           onClick={toggleTheme}
           title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
           aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-          className={`h-8 px-3 rounded-lg text-xs font-semibold flex items-center space-x-2 transition-all duration-200 ${
+          className={`h-8 px-3.5 rounded-full text-xs font-semibold flex items-center space-x-2 transition-all duration-200 interactive-press ${
             theme === 'dark'
-              ? 'bg-[#121418]/80 text-[#949ca8] hover:text-[#f0f2f5] border border-white/10 hover:border-white/20 hover:bg-[#181b22]'
+              ? 'bg-[#121418]/90 text-[#949ca8] hover:text-[#f0f2f5] border border-white/10 hover:border-white/25 hover:bg-[#181b22]'
               : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-sm'
           }`}
         >
@@ -69,14 +85,14 @@ export const TopHeader: React.FC = () => {
           )}
         </button>
 
-        {/* AI Copilot Button */}
+        {/* AI Copilot Button (Pill style) */}
         <button
           onClick={() => setCopilotOpen(!copilotOpen)}
-          className={`group h-8 px-3 rounded-lg text-xs font-semibold flex items-center space-x-2 transition-all duration-200 ${
+          className={`group h-8 px-4 rounded-full text-xs font-semibold flex items-center space-x-2 transition-all duration-200 interactive-press ${
             copilotOpen
               ? 'bg-gradient-to-r from-[#00daf3] to-[#00b5cc] text-[#05282e] border border-transparent shadow-[0_0_18px_rgba(0,218,243,0.35)] font-bold'
               : theme === 'dark'
-                ? 'bg-[#121418]/80 text-[#949ca8] hover:text-[#f0f2f5] border border-white/10 hover:border-white/20 hover:bg-[#181b22]'
+                ? 'bg-[#121418]/90 text-[#949ca8] hover:text-[#f0f2f5] border border-white/10 hover:border-[#00daf3]/30 hover:bg-[#181b22]'
                 : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 shadow-sm'
           }`}
           title="Toggle Neuro-Symbolic Forensic Copilot"
@@ -95,19 +111,19 @@ export const TopHeader: React.FC = () => {
 
         {/* User Profile Dropdown */}
         {user && (
-          <div className="relative">
+          <div ref={userMenuRef} className="relative">
             <button
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-              className={`flex items-center justify-center w-8 h-8 rounded-full transition-colors ${
+              className={`flex items-center justify-center w-8 h-8 rounded-full transition-transform active:scale-95 duration-200 ${
                 theme === 'dark'
-                  ? 'bg-[#1a1d24] border border-white/10 hover:border-[#00daf3]/50 text-[#949ca8] hover:text-[#f0f2f5]'
-                  : 'bg-white border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 shadow-sm'
+                  ? 'bg-[#1a1d24] border-2 border-[#f59e0b]/60 hover:border-[#f59e0b] text-[#949ca8] hover:text-[#f0f2f5] shadow-[0_0_10px_rgba(245,158,11,0.2)]'
+                  : 'bg-white border-2 border-[#5483B3]/60 hover:border-[#052659] text-slate-600 hover:text-slate-900 shadow-sm'
               }`}
             >
               <User className="w-4 h-4" />
             </button>
             {isUserMenuOpen && (
-              <div className="absolute right-0 mt-2 w-56 bg-[#0e1015]/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl py-2 z-50">
+              <div className="absolute right-0 mt-2 w-56 bg-[#0e1015]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl py-2 z-50 animate-scale-in origin-top-right">
                 <div className="px-4 py-2 border-b border-white/5 mb-1">
                   <div className="text-xs font-bold text-[#f0f2f5]">{user.officer_id}</div>
                   <div className="text-[10px] font-mono text-[#626a78] mt-0.5 uppercase tracking-wide flex justify-between">

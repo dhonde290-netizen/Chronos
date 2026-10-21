@@ -660,7 +660,7 @@ export const Panel: React.FC<{ className?: string; children: React.ReactNode }> 
   children,
 }) => (
   <div
-    className={`relative rounded-2xl bg-white dark:bg-[#121418]/70 backdrop-blur-md border border-slate-200/90 dark:border-white/[0.06] shadow-[0_10px_30px_-5px_rgba(5,38,89,0.06),0_2px_10px_rgba(5,38,89,0.03)] dark:shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)] transition-all duration-200 ${className}`}
+    className={`relative rounded-2xl bg-white dark:bg-[#121418]/70 backdrop-blur-md border border-slate-200/90 dark:border-white/[0.06] shadow-[0_10px_30px_-5px_rgba(5,38,89,0.06),0_2px_10px_rgba(5,38,89,0.03)] dark:shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)] transition-all duration-300 ease-out hover-lift ${className}`}
   >
     {children}
   </div>

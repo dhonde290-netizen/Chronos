@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
@@ -29,22 +30,39 @@ const CaseGuard = () => {
   return <Outlet />;
 };
 
-const MainLayout = () => (
-  <div className="flex-1 flex flex-col min-h-0 h-full overflow-hidden">
-    <TopHeader />
+const MainLayout = () => {
+  const location = useLocation();
+  const mainViewportRef = useRef<HTMLElement>(null);
 
-    {/* Body with Left Navigation Drawer & Main Content Viewport */}
-    <div className="flex-1 flex flex-row min-w-0 min-h-0 relative z-10 overflow-hidden">
-      <SidebarNav />
-      
-      <main className="flex-1 flex flex-col min-w-0 min-h-0 relative overflow-y-auto overflow-x-hidden">
-        <Outlet />
-      </main>
+  // Smoothly scroll main viewport to top on route change
+  useEffect(() => {
+    if (mainViewportRef.current) {
+      mainViewportRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [location.pathname]);
+
+  return (
+    <div className="flex-1 flex flex-col min-h-0 h-full overflow-hidden">
+      <TopHeader />
+
+      {/* Body with Left Navigation Drawer & Main Content Viewport */}
+      <div className="flex-1 flex flex-row min-w-0 min-h-0 relative z-10 overflow-hidden">
+        <SidebarNav />
+        
+        <main 
+          ref={mainViewportRef}
+          className="flex-1 flex flex-col min-w-0 min-h-0 relative overflow-y-auto overflow-x-hidden smooth-scroll"
+        >
+          <div key={location.pathname} className="page-enter flex-1 flex flex-col min-w-0 min-h-0">
+            <Outlet />
+          </div>
+        </main>
+      </div>
+
+      <CopilotHUD />
     </div>
-
-    <CopilotHUD />
-  </div>
-);
+  );
+};
 
 export function App() {
   return (

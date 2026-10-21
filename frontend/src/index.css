@@ -27,6 +27,9 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     background-color: #0b0c0e;
     color: #e2e4e9;
@@ -77,7 +80,7 @@
   }
 }
 
-/* Sleek Minimal Scrollbar */
+/* Sleek Minimal Scrollbar with Smooth Transition */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -88,9 +91,11 @@
 ::-webkit-scrollbar-thumb {
   background: #232732;
   border-radius: 9999px;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #00daf3;
+  box-shadow: 0 0 8px rgba(0, 218, 243, 0.4);
 }
 
 /* Clean Soft Glass */
@@ -2370,4 +2375,416 @@ html.light .copilot-input-container {
 html.light .copilot-input-container:focus-within {
   border-color: #5483b3 !important;
   box-shadow: 0 0 15px rgba(84, 131, 179, 0.2) !important;
+}
+
+/* =========================================================
+   UI/UX MOTION & TRANSITIONS SYSTEM (Project CHRONOS)
+   ========================================================= */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(0, 218, 243, 0.4));
+  }
+  50% {
+    opacity: 0.6;
+    filter: drop-shadow(0 0 14px rgba(0, 218, 243, 0.8));
+  }
+}
+
+/* Page Transition Wrapper */
+.page-enter {
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Reusable Animation Utilities */
+.animate-fade-in {
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-down {
+  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2.5s infinite ease-in-out;
+}
+
+/* Stagger Delays */
+.delay-50 {
+  animation-delay: 50ms;
+}
+.delay-100 {
+  animation-delay: 100ms;
+}
+.delay-150 {
+  animation-delay: 150ms;
+}
+.delay-200 {
+  animation-delay: 200ms;
+}
+.delay-300 {
+  animation-delay: 300ms;
+}
+
+/* Smooth Interactive Card Lift & Press Physics */
+.hover-lift {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.4), 0 0 16px rgba(0, 218, 243, 0.1);
+}
+.hover-lift:active {
+  transform: translateY(-1px);
+}
+
+.interactive-press {
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.interactive-press:active {
+  transform: scale(0.97);
+}
+
+/* Smooth Horizontal & Vertical Scrolling Containers */
+.smooth-scroll {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Glass Tabs Smooth Transition */
+.tab-transition {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   PILL & CAPSULE ORGANIC DESIGN SYSTEM (Referenced from Design Screenshot)
+   ========================================================================== */
+
+/* Signature Curved Active Tab with Concave Fillet Insets */
+.sidebar-curve-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-top-left-radius: 9999px;
+  border-bottom-left-radius: 9999px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.sidebar-curve-nav-item-idle {
+  color: #949ca8;
+  background-color: transparent;
+  margin-right: 0.75rem;
+  border-radius: 9999px;
+}
+.sidebar-curve-nav-item-idle:hover {
+  color: #f0f2f5;
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateX(3px);
+}
+.sidebar-curve-nav-item-idle .nav-item-icon {
+  color: #626a78;
+  transition: all 0.2s ease;
+}
+.sidebar-curve-nav-item-idle:hover .nav-item-icon {
+  color: var(--theme-cyan);
+  transform: scale(1.1);
+}
+
+/* Active State: Flows directly into the main content canvas */
+.sidebar-curve-nav-item-active {
+  background-color: var(--theme-bg-app) !important;
+  color: var(--theme-cyan) !important;
+  font-weight: 700;
+  margin-right: 0 !important;
+  padding-right: 1.5rem !important;
+  box-shadow: -6px 0 20px rgba(0, 0, 0, 0.15);
+  z-index: 25;
+}
+.sidebar-curve-nav-item-active .nav-item-icon {
+  color: var(--theme-cyan) !important;
+  filter: drop-shadow(0 0 6px var(--theme-cyan));
+}
+
+/* Top Concave Inverted Corner */
+.sidebar-curve-nav-item-active::before {
+  content: '';
+  position: absolute;
+  top: -24px;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border-bottom-right-radius: 24px;
+  box-shadow: 8px 8px 0 0 var(--theme-bg-app);
+  pointer-events: none;
+  z-index: 25;
+}
+
+/* Bottom Concave Inverted Corner */
+.sidebar-curve-nav-item-active::after {
+  content: '';
+  position: absolute;
+  bottom: -24px;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border-top-right-radius: 24px;
+  box-shadow: 8px -8px 0 0 var(--theme-bg-app);
+  pointer-events: none;
+  z-index: 25;
+}
+
+/* Light Theme Overrides for Curved Active Tab */
+html.light .sidebar-curve-nav-item-idle {
+  color: #5483B3;
+}
+html.light .sidebar-curve-nav-item-idle:hover {
+  color: #021024;
+  background: #c1e8ff;
+}
+html.light .sidebar-curve-nav-item-idle .nav-item-icon {
+  color: #5483B3;
+}
+html.light .sidebar-curve-nav-item-idle:hover .nav-item-icon {
+  color: #052659;
+}
+html.light .sidebar-curve-nav-item-active {
+  background-color: var(--theme-bg-app) !important;
+  color: #052659 !important;
+  box-shadow: -4px 0 16px rgba(5, 38, 89, 0.08) !important;
+}
+html.light .sidebar-curve-nav-item-active .nav-item-icon {
+  color: #052659 !important;
+}
+html.light .sidebar-curve-nav-item-active::before {
+  box-shadow: 8px 8px 0 0 var(--theme-bg-app) !important;
+}
+html.light .sidebar-curve-nav-item-active::after {
+  box-shadow: 8px -8px 0 0 var(--theme-bg-app) !important;
+}
+
+/* Capsule Card Containers (Referenced from Screenshot Top Bar & Cards) */
+.capsule-panel {
+  border-radius: 2rem;
+  background: rgba(18, 20, 24, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.35);
+}
+html.light .capsule-panel {
+  background: #ffffff !important;
+  border: 1px solid rgba(125, 160, 202, 0.3) !important;
+  box-shadow: 0 12px 32px -4px rgba(5, 38, 89, 0.07) !important;
+}
+
+/* Pill Input / Telemetry Chips */
+.pill-chip {
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pill-chip:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(0, 218, 243, 0.3);
+}
+html.light .pill-chip {
+  background: #eaf3fb !important;
+  border: 1px solid rgba(125, 160, 202, 0.3) !important;
+  color: #021024 !important;
+}
+html.light .pill-chip:hover {
+  background: #dceaf7 !important;
+  border-color: #5483b3 !important;
+}
+
+/* Segmented Pill Container (Like ONE WAY | ROUND TRIP | MULTI CITY) */
+.segmented-pill-bar {
+  border-radius: 9999px;
+  background: rgba(11, 12, 14, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0.25rem;
+}
+html.light .segmented-pill-bar {
+  background: #eaf3fb !important;
+  border: 1px solid rgba(125, 160, 202, 0.25) !important;
+}
+
+.segmented-pill-item-active {
+  border-radius: 9999px;
+  background: #1e222b;
+  color: var(--theme-cyan);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+html.light .segmented-pill-item-active {
+  background: #052659 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(5, 38, 89, 0.25) !important;
+}
+
+.segmented-pill-item-idle {
+  border-radius: 9999px;
+  color: var(--theme-text-muted);
+  transition: all 0.2s ease;
+}
+.segmented-pill-item-idle:hover {
+  color: var(--theme-text-primary);
+  background: rgba(255, 255, 255, 0.04);
+}
+html.light .segmented-pill-item-idle {
+  color: #5483B3 !important;
+}
+html.light .segmented-pill-item-idle:hover {
+  color: #021024 !important;
+  background: #c1e8ff !important;
+}
+
+/* Pill Action Buttons (Like "BOOK NOW" & "SEARCH" in screenshot) */
+.pill-btn-primary {
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--theme-cyan) 0%, rgba(0, 218, 243, 0.8) 100%);
+  color: #05282e;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(0, 218, 243, 0.25);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pill-btn-primary:hover {
+  box-shadow: 0 6px 22px rgba(0, 218, 243, 0.4);
+  transform: translateY(-1px);
+}
+.pill-btn-primary:active {
+  transform: scale(0.97);
+}
+html.light .pill-btn-primary {
+  background: linear-gradient(135deg, #052659 0%, #021024 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.25) !important;
+}
+
+/* Amber / Gold Pill Button (Like SEARCH and BOOK NOW in screenshot) */
+.pill-btn-amber {
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #1a0f00;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pill-btn-amber:hover {
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.4);
+  transform: translateY(-1px);
+}
+.pill-btn-amber:active {
+  transform: scale(0.97);
+}
+
+/* Dashed ticket separator line (From Screenshot List Items) */
+.dashed-separator {
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+}
+html.light .dashed-separator {
+  border-bottom: 1px dashed rgba(125, 160, 202, 0.4) !important;
+}
+
+/* Organic 3xl Cards */
+.organic-card {
+  border-radius: 1.75rem;
+  background: rgba(18, 20, 24, 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+html.light .organic-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(125, 160, 202, 0.28) !important;
+  box-shadow: 0 8px 25px rgba(5, 38, 89, 0.05) !important;
 }
