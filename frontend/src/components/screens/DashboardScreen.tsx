@@ -16,7 +16,6 @@ import {
   AlertTriangle,
   Image,
   Video,
-  FileText,
   ShieldAlert
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -55,7 +54,7 @@ export const DashboardScreen: React.FC = () => {
     <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-4 md:p-6 lg:p-8 space-y-6 overflow-y-auto w-full">
       
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
+      <div className="pb-5 border-b border-[var(--theme-border-subtle)]">
         <div>
           <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
@@ -69,30 +68,6 @@ export const DashboardScreen: React.FC = () => {
           <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
             Tactical overview of physical & digital evidentiary synthesis. All intelligence updates are synchronized with the Merkle ledger in real-time.
           </p>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            onClick={() => {
-              setCopilotOpen(true);
-              const targetName = selectedSuspect?.name || suspects[0]?.name || 'Sameer Khan';
-              sendCopilotQuery(`Run Z3 SMT Alibi Verification on Suspect ${targetName}`);
-            }}
-            className="group relative px-4 py-2 rounded-xl bg-gradient-to-r from-[#00daf3] to-[#00b5cc] text-[#05282e] font-bold text-xs flex items-center space-x-2 transition-all shadow-[0_0_20px_rgba(0,218,243,0.25)] hover:shadow-[0_0_30px_rgba(0,218,243,0.4)] hover:-translate-y-0.5 overflow-hidden cursor-pointer"
-          >
-            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
-            <Cpu className="w-4 h-4 relative z-10" />
-            <span className="relative z-10">Z3 SMT Verification</span>
-          </button>
-          
-          <button
-            onClick={() => navigate('/court-dossier')}
-            className="court-dossier-btn px-4 py-2 rounded-xl border text-xs font-semibold flex items-center space-x-2 transition-all cursor-pointer"
-          >
-            <FileText className="w-4 h-4" />
-            <span>Court Dossier</span>
-          </button>
         </div>
       </div>
 
