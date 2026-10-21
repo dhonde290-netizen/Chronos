@@ -35,6 +35,10 @@ class PhotoMetadata:
         focal_length_mm: Optional[float] = None,
         blur_score: float = 0.0,
         is_blurry: bool = False,
+        mean_brightness: float = 0.0,
+        contrast_rms: float = 0.0,
+        tamper_status: str = "SEC_65B_COMPLIANT",
+        clahe_boost_percent: float = 0.0,
     ) -> None:
         self.width = width
         self.height = height
@@ -48,6 +52,10 @@ class PhotoMetadata:
         self.focal_length_mm = focal_length_mm
         self.blur_score = blur_score
         self.is_blurry = is_blurry
+        self.mean_brightness = mean_brightness
+        self.contrast_rms = contrast_rms
+        self.tamper_status = tamper_status
+        self.clahe_boost_percent = clahe_boost_percent
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -64,6 +72,10 @@ class PhotoMetadata:
             "focal_length_mm": self.focal_length_mm,
             "blur_laplacian_variance": round(self.blur_score, 2),
             "is_blurry": self.is_blurry,
+            "mean_brightness": round(self.mean_brightness, 2),
+            "contrast_rms": round(self.contrast_rms, 2),
+            "clahe_boost_percent": round(self.clahe_boost_percent, 1),
+            "tamper_status": self.tamper_status,
         }
 
 
@@ -213,8 +225,18 @@ class PhotoForensicEngine:
                 "thumbnail_base64": None,
             }
 
+        # Compute photometric baseline
+        gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
+        metadata.mean_brightness = float(np.mean(gray))
+        metadata.contrast_rms = float(np.std(gray))
+
         if enhance_lighting:
-            img_bgr = cls.enhance_low_light(img_bgr)
+            enhanced_bgr = cls.enhance_low_light(img_bgr)
+            enh_gray = cv2.cvtColor(enhanced_bgr, cv2.COLOR_BGR2GRAY)
+            orig_contrast = max(metadata.contrast_rms, 1.0)
+            enh_contrast = float(np.std(enh_gray))
+            metadata.clahe_boost_percent = float(max(0.0, ((enh_contrast - orig_contrast) / orig_contrast) * 100.0))
+            img_bgr = enhanced_bgr
 
         session = get_onnx_session()
         detections: list[DetectedObject] = []

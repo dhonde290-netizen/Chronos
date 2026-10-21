@@ -26,6 +26,10 @@ export interface PhotoForensicMetadata {
     latitude: number;
     longitude: number;
   };
+  mean_brightness?: number;
+  contrast_rms?: number;
+  clahe_boost_percent?: number;
+  tamper_status?: string;
 }
 
 export interface PhotoForensicResponse {
@@ -79,6 +83,15 @@ export interface VideoForensicResponse {
     avg_frame_brightness: number;
     avg_laplacian_sharpness: number;
     tampering_detected: boolean;
+  };
+  audio_forensics?: {
+    audio_track_detected: boolean;
+    decibel_noise_floor_db: number;
+    snr_db: number;
+    peak_amplitude_db: number;
+    acoustic_cadence_hz: number;
+    microphone_clipping: boolean;
+    frequency_bandwidth_hz: number;
   };
   gait_profile?: Record<string, any>;
   sha256_hash: string;

@@ -295,6 +295,7 @@ async def ingest_video(
         "trajectories": analysis["trajectories"],
         "gait_profile": analysis["gait_profile"],
         "integrity": analysis["integrity"],
+        "audio_forensics": analysis.get("audio_forensics"),
         "sha256_hash": analysis["sha256_hash"],
         "thumbnail_base64": analysis.get("thumbnail_base64"),
         "merkle_root": ingest_res.get("merkle_root"),
