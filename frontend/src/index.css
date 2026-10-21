@@ -2530,21 +2530,62 @@ html.light .copilot-input-container:focus-within {
 
 /* Smooth Interactive Card Lift & Press Physics */
 .hover-lift {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  will-change: transform, box-shadow;
 }
 .hover-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.4), 0 0 16px rgba(0, 218, 243, 0.1);
+  transform: translateY(-5px) scale(1.008);
+  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 218, 243, 0.14);
 }
 .hover-lift:active {
-  transform: translateY(-1px);
+  transform: translateY(-1px) scale(0.986);
+  box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.07s ease, box-shadow 0.07s ease;
+}
+html.light .hover-lift:hover {
+  box-shadow: 0 16px 36px -6px rgba(5, 38, 89, 0.14), 0 0 20px rgba(125, 160, 202, 0.25) !important;
+}
+html.light .hover-lift:active {
+  box-shadow: 0 4px 14px rgba(5, 38, 89, 0.09) !important;
 }
 
 .interactive-press {
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+.interactive-press:hover {
+  transform: translateY(-1.5px);
 }
 .interactive-press:active {
-  transform: scale(0.97);
+  transform: scale(0.95) translateY(0);
+  transition: transform 0.06s ease;
+}
+
+/* Keyframe Micro-Animations */
+@keyframes navTabPop {
+  0% {
+    transform: scale(0.96) translateX(-6px);
+    opacity: 0.8;
+  }
+  65% {
+    transform: scale(1.01) translateX(1px);
+  }
+  100% {
+    transform: scale(1) translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pillPop {
+  0% {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* Smooth Horizontal & Vertical Scrolling Containers */
@@ -2571,8 +2612,9 @@ html.light .copilot-input-container:focus-within {
   border-bottom-left-radius: 9999px;
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   user-select: none;
+  cursor: pointer;
 }
 
 .sidebar-curve-nav-item-idle {
@@ -2580,64 +2622,85 @@ html.light .copilot-input-container:focus-within {
   background-color: transparent;
   margin-right: 0.75rem;
   border-radius: 9999px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .sidebar-curve-nav-item-idle:hover {
   color: #f0f2f5;
-  background: rgba(255, 255, 255, 0.05);
-  transform: translateX(3px);
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(6px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+.sidebar-curve-nav-item-idle:active {
+  transform: translateX(3px) scale(0.96);
+  background: rgba(255, 255, 255, 0.12);
+  transition: transform 0.06s ease;
 }
 .sidebar-curve-nav-item-idle .nav-item-icon {
   color: #626a78;
-  transition: all 0.2s ease;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, filter 0.2s ease;
 }
 .sidebar-curve-nav-item-idle:hover .nav-item-icon {
   color: var(--theme-cyan);
-  transform: scale(1.1);
+  transform: scale(1.2) rotate(-5deg);
+  filter: drop-shadow(0 0 8px var(--theme-cyan));
+}
+.sidebar-curve-nav-item-idle:active .nav-item-icon {
+  transform: scale(0.92);
 }
 
-/* Active State: Flows directly into the main content canvas */
+/* Active State: Flows directly into the main content canvas without seams */
 .sidebar-curve-nav-item-active {
   background-color: var(--theme-bg-app) !important;
   color: var(--theme-cyan) !important;
   font-weight: 700;
-  margin-right: 0 !important;
+  margin-right: -1.5px !important;
+  width: calc(100% + 1.5px) !important;
   padding-right: 1.5rem !important;
-  box-shadow: -6px 0 20px rgba(0, 0, 0, 0.15);
-  z-index: 25;
+  box-shadow: -6px 0 24px rgba(0, 0, 0, 0.12);
+  z-index: 30;
+  animation: navTabPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.sidebar-curve-nav-item-active:active {
+  transform: scale(0.985);
+  transition: transform 0.06s ease;
 }
 .sidebar-curve-nav-item-active .nav-item-icon {
   color: var(--theme-cyan) !important;
-  filter: drop-shadow(0 0 6px var(--theme-cyan));
+  filter: drop-shadow(0 0 8px var(--theme-cyan));
+  transform: scale(1.1);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Top Concave Inverted Corner */
+/* Top Concave Inverted Corner — Bleeds 1.5px to cover the sidebar right border */
 .sidebar-curve-nav-item-active::before {
   content: '';
   position: absolute;
   top: -24px;
-  right: 0;
+  right: -1.5px;
   width: 24px;
   height: 24px;
   background: transparent;
   border-bottom-right-radius: 24px;
-  box-shadow: 8px 8px 0 0 var(--theme-bg-app);
+  box-shadow: 10px 10px 0 0 var(--theme-bg-app);
   pointer-events: none;
-  z-index: 25;
+  z-index: 30;
+  transition: box-shadow 0.25s ease;
 }
 
-/* Bottom Concave Inverted Corner */
+/* Bottom Concave Inverted Corner — Bleeds 1.5px to cover the sidebar right border */
 .sidebar-curve-nav-item-active::after {
   content: '';
   position: absolute;
   bottom: -24px;
-  right: 0;
+  right: -1.5px;
   width: 24px;
   height: 24px;
   background: transparent;
   border-top-right-radius: 24px;
-  box-shadow: 8px -8px 0 0 var(--theme-bg-app);
+  box-shadow: 10px -10px 0 0 var(--theme-bg-app);
   pointer-events: none;
-  z-index: 25;
+  z-index: 30;
+  transition: box-shadow 0.25s ease;
 }
 
 /* Light Theme Overrides for Curved Active Tab */
@@ -2647,12 +2710,19 @@ html.light .sidebar-curve-nav-item-idle {
 html.light .sidebar-curve-nav-item-idle:hover {
   color: #021024;
   background: #c1e8ff;
+  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.10);
+}
+html.light .sidebar-curve-nav-item-idle:active {
+  background: #aadbff;
+  color: #021024;
 }
 html.light .sidebar-curve-nav-item-idle .nav-item-icon {
   color: #5483B3;
 }
 html.light .sidebar-curve-nav-item-idle:hover .nav-item-icon {
   color: #052659;
+  transform: scale(1.2) rotate(-5deg);
+  filter: drop-shadow(0 0 6px rgba(5, 38, 89, 0.25));
 }
 html.light .sidebar-curve-nav-item-active {
   background-color: var(--theme-bg-app) !important;
@@ -2661,12 +2731,13 @@ html.light .sidebar-curve-nav-item-active {
 }
 html.light .sidebar-curve-nav-item-active .nav-item-icon {
   color: #052659 !important;
+  filter: drop-shadow(0 0 6px rgba(5, 38, 89, 0.3));
 }
 html.light .sidebar-curve-nav-item-active::before {
-  box-shadow: 8px 8px 0 0 var(--theme-bg-app) !important;
+  box-shadow: 10px 10px 0 0 var(--theme-bg-app) !important;
 }
 html.light .sidebar-curve-nav-item-active::after {
-  box-shadow: 8px -8px 0 0 var(--theme-bg-app) !important;
+  box-shadow: 10px -10px 0 0 var(--theme-bg-app) !important;
 }
 
 /* Capsule Card Containers (Referenced from Screenshot Top Bar & Cards) */
@@ -2677,6 +2748,7 @@ html.light .sidebar-curve-nav-item-active::after {
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 html.light .capsule-panel {
   background: #ffffff !important;
@@ -2689,20 +2761,32 @@ html.light .capsule-panel {
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
 }
 .pill-chip:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(0, 218, 243, 0.3);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(0, 218, 243, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18), 0 0 10px rgba(0, 218, 243, 0.15);
+}
+.pill-chip:active {
+  transform: scale(0.95) translateY(0);
+  transition: transform 0.06s ease;
 }
 html.light .pill-chip {
-  background: #eaf3fb !important;
-  border: 1px solid rgba(125, 160, 202, 0.3) !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(125, 160, 202, 0.35) !important;
   color: #021024 !important;
+  box-shadow: 0 2px 8px rgba(5, 38, 89, 0.04) !important;
 }
 html.light .pill-chip:hover {
-  background: #dceaf7 !important;
+  background: #eaf3fb !important;
   border-color: #5483b3 !important;
+  box-shadow: 0 6px 18px rgba(5, 38, 89, 0.10) !important;
+}
+html.light .pill-chip:active {
+  background: #dceaf7 !important;
 }
 
 /* Segmented Pill Container (Like ONE WAY | ROUND TRIP | MULTI CITY) */
@@ -2722,51 +2806,78 @@ html.light .segmented-pill-bar {
   background: #1e222b;
   color: var(--theme-cyan);
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  animation: pillPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.segmented-pill-item-active:hover {
+  transform: scale(1.02);
+  filter: brightness(1.08);
+}
+.segmented-pill-item-active:active {
+  transform: scale(0.95);
+  transition: transform 0.06s ease;
 }
 html.light .segmented-pill-item-active {
   background: #052659 !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(5, 38, 89, 0.25) !important;
+  box-shadow: 0 4px 14px rgba(5, 38, 89, 0.3) !important;
 }
 
 .segmented-pill-item-idle {
   border-radius: 9999px;
   color: var(--theme-text-muted);
-  transition: all 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease, background 0.2s ease;
 }
 .segmented-pill-item-idle:hover {
   color: var(--theme-text-primary);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateY(-1.5px);
+}
+.segmented-pill-item-idle:active {
+  transform: scale(0.94);
+  transition: transform 0.06s ease;
 }
 html.light .segmented-pill-item-idle {
   color: #5483B3 !important;
 }
 html.light .segmented-pill-item-idle:hover {
   color: #021024 !important;
-  background: #c1e8ff !important;
+  background: #dceaf7 !important;
 }
 
 /* Pill Action Buttons (Like "BOOK NOW" & "SEARCH" in screenshot) */
 .pill-btn-primary {
   border-radius: 9999px;
-  background: linear-gradient(135deg, var(--theme-cyan) 0%, rgba(0, 218, 243, 0.8) 100%);
+  background: linear-gradient(135deg, var(--theme-cyan) 0%, rgba(0, 218, 243, 0.85) 100%);
   color: #05282e;
   font-weight: 700;
-  box-shadow: 0 4px 16px rgba(0, 218, 243, 0.25);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 16px rgba(0, 218, 243, 0.28);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
+  will-change: transform;
 }
 .pill-btn-primary:hover {
-  box-shadow: 0 6px 22px rgba(0, 218, 243, 0.4);
-  transform: translateY(-1px);
+  box-shadow: 0 8px 28px rgba(0, 218, 243, 0.45);
+  transform: translateY(-2.5px) scale(1.025);
+  filter: brightness(1.06);
 }
 .pill-btn-primary:active {
-  transform: scale(0.97);
+  transform: scale(0.95) translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 218, 243, 0.3);
+  filter: brightness(0.94);
+  transition: transform 0.05s ease;
 }
 html.light .pill-btn-primary {
   background: linear-gradient(135deg, #052659 0%, #021024 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.25) !important;
+  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.28) !important;
+}
+html.light .pill-btn-primary:hover {
+  box-shadow: 0 8px 28px rgba(5, 38, 89, 0.42) !important;
+  filter: brightness(1.12);
+}
+html.light .pill-btn-primary:active {
+  filter: brightness(0.92);
 }
 
 /* Amber / Gold Pill Button (Like SEARCH and BOOK NOW in screenshot) */
@@ -2775,15 +2886,20 @@ html.light .pill-btn-primary {
   background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
   color: #1a0f00;
   font-weight: 700;
-  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.28);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
+  will-change: transform;
 }
 .pill-btn-amber:hover {
-  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.4);
-  transform: translateY(-1px);
+  box-shadow: 0 8px 28px rgba(245, 158, 11, 0.48);
+  transform: translateY(-2.5px) scale(1.025);
+  filter: brightness(1.06);
 }
 .pill-btn-amber:active {
-  transform: scale(0.97);
+  transform: scale(0.95) translateY(0);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+  filter: brightness(0.94);
+  transition: transform 0.05s ease;
 }
 
 /* Dashed ticket separator line (From Screenshot List Items) */

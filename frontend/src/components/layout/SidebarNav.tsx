@@ -88,7 +88,7 @@ export const SidebarNav: React.FC = () => {
       </div>
 
       {/* Navigation Links with Signature Curved Active Tab */}
-      <div className="flex-1 min-h-0 py-4 pl-3 pr-0 space-y-1 overflow-y-auto overflow-x-hidden smooth-scroll">
+      <div className="flex-1 min-h-0 py-4 pl-3 pr-0 space-y-1 overflow-y-auto overflow-x-visible smooth-scroll relative z-20">
         <div className={`flex items-center ${isCollapsed ? 'justify-center pb-2' : 'justify-between pl-3 pr-4 pb-2'}`}>
           {!isCollapsed && (
             <span className="text-[9px] font-mono font-bold tracking-widest text-[#626a78] uppercase truncate">
