@@ -22,6 +22,8 @@ export interface PhotoForensicMetadata {
   camera_make?: string;
   camera_model?: string;
   datetime_original?: string;
+  iso?: number;
+  focal_length_mm?: number;
   gps_coordinates?: {
     latitude: number;
     longitude: number;

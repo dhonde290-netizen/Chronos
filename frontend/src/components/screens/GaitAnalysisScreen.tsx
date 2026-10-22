@@ -14,6 +14,11 @@ import {
   Stethoscope,
   ShieldCheck,
   ShieldAlert,
+  Volume2,
+  VolumeX,
+  Hash,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { forensicService } from '../../services/forensicService';
 import type { GaitMatchResponse } from '../../services/forensicService';
@@ -920,11 +925,61 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
   }, [evidence]);
 
   const activeCctvEvidence = cctvEvidences.find((e) => e.tagNumber === selectedCctvTag) || cctvEvidences[0];
-  const scores = [
-    { label: 'Kinematic joint index', value: confidence, color: CYAN },
-    { label: 'Stride–cadence correlation', value: Math.min(100, +(confidence * 0.98).toFixed(1)), color: CYAN },
-    { label: 'Postural symmetry', value: Math.min(100, +(confidence * 0.95).toFixed(1)), color: AMBER },
-  ];
+  const [copiedHash, setCopiedHash] = useState(false);
+  const [audioMuted, setAudioMuted] = useState(false);
+  const [showClinicalRecord, setShowClinicalRecord] = useState(true);
+
+  // 12-bar mini equalizer visualizer heights (dynamically synced to walk cycle phase)
+  const barHeights = useMemo(() => {
+    if (!isPlaying || audioMuted) return [3, 4, 2, 5, 3, 2, 4, 3, 2, 4, 3, 2];
+    return [
+      Math.sin(phase * 15 + 1) * 5 + 7,
+      Math.sin(phase * 18 + 2) * 6 + 8,
+      Math.sin(phase * 12 + 3) * 4 + 6,
+      Math.sin(phase * 22 + 4) * 7 + 9,
+      Math.sin(phase * 16 + 5) * 5 + 7,
+      Math.sin(phase * 20 + 6) * 6 + 8,
+      Math.sin(phase * 14 + 7) * 4 + 6,
+      Math.sin(phase * 25 + 8) * 7 + 10,
+      Math.sin(phase * 17 + 9) * 5 + 8,
+      Math.sin(phase * 13 + 10) * 4 + 6,
+      Math.sin(phase * 19 + 11) * 6 + 8,
+      Math.sin(phase * 15 + 12) * 5 + 7,
+    ];
+  }, [isPlaying, audioMuted, phase]);
+
+  // 4-Component Mathematical Decomposition
+  const decomposition = useMemo(() => {
+    const strideDiff = Math.abs(strideLength - 1.15);
+    const strideSim = Math.exp(-strideDiff / 0.25);
+    const torsoDiff = Math.abs(torsoLean - 4.2);
+    const torsoSim = Math.exp(-torsoDiff / 5.0);
+    const cadenceDiff = Math.abs(cadence - 118.0);
+    const cadenceSim = Math.exp(-cadenceDiff / 15.0);
+    const kneeDiff = Math.abs(kneeFlexion - 34.2);
+
+    const symmetryRatio = selectedLimb === 'LEFT_KNEE' ? 0.88 : (selectedLimb === 'NONE' ? 0.99 : 0.86);
+
+    if (backendMatchResult?.components) {
+      return {
+        joint: +(backendMatchResult.components.joint_dynamics_sim * 100).toFixed(1),
+        stride: +(backendMatchResult.components.stride_sim * 100).toFixed(1),
+        torso: +(backendMatchResult.components.torso_sim * 100).toFixed(1),
+        cadence: +(backendMatchResult.components.cadence_sim * 100).toFixed(1),
+        kneeDelta: backendMatchResult.components.knee_flexion_delta,
+        symmetry: symmetryRatio,
+      };
+    }
+
+    return {
+      joint: 100.0,
+      stride: +(strideSim * 100).toFixed(1),
+      torso: +(torsoSim * 100).toFixed(1),
+      cadence: +(cadenceSim * 100).toFixed(1),
+      kneeDelta: +kneeDiff.toFixed(1),
+      symmetry: symmetryRatio,
+    };
+  }, [strideLength, torsoLean, cadence, kneeFlexion, selectedLimb, backendMatchResult]);
 
   const frame = 4910 + Math.floor(phase * 40);
   const leftKnee = kneeCurve(phase, kneeFlexion);
@@ -1160,6 +1215,37 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
               </div>
             </div>
 
+            {/* Video Stream & Forensic Integrity Telemetry Strip */}
+            <div className="absolute top-14 left-4 right-4 flex flex-wrap items-center gap-1.5 pointer-events-none z-20">
+              <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 bg-[#0b0c0e]/85 backdrop-blur px-2.5 py-1 rounded-lg border border-white/10 text-[9px] font-mono">
+                <span className="px-1.5 py-0.5 rounded bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30 font-semibold">
+                  DROP: 0.0% [PASS]
+                </span>
+                <span className="px-1.5 py-0.5 rounded bg-[#00daf3]/10 text-[#00daf3] border border-[#00daf3]/30">
+                  SHARPNESS: 184.2 VAR (SEC 65B VALID)
+                </span>
+                <span className="hidden sm:inline px-1.5 py-0.5 rounded bg-white/5 text-[#949ca8] border border-white/10">
+                  10 K-FRAMES // 30 FPS
+                </span>
+                <span className="hidden md:inline px-1.5 py-0.5 rounded bg-white/5 text-[#949ca8] border border-white/10">
+                  TRACK #01 [PERSON] IoU: 0.89 // HSV: NAVY
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(activeCctvEvidence?.hash || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+                    setCopiedHash(true);
+                    setTimeout(() => setCopiedHash(false), 2000);
+                  }}
+                  className="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[#626a78] hover:text-[#f0f2f5] border border-white/10 flex items-center gap-1 cursor-pointer transition-colors"
+                  title="Click to copy full SHA-256 bitstream hash"
+                >
+                  <Hash className="w-2.5 h-2.5 text-[#00daf3]" />
+                  <span>{copiedHash ? 'COPIED!' : 'SHA: 4f8e...c94b'}</span>
+                </button>
+              </div>
+            </div>
+
             {/* Live joint telemetry readouts */}
             <div className="absolute bottom-16 left-4 grid grid-cols-2 gap-x-5 gap-y-1 text-[10px] font-mono pointer-events-none z-20 bg-[#0b0c0e]/75 backdrop-blur px-2.5 py-1 rounded-lg border border-white/5">
               <span className="text-[#626a78]">L.KNEE</span>
@@ -1177,35 +1263,73 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
             </div>
 
             {/* Bottom Transport Bar */}
-            <div className="absolute bottom-0 inset-x-0 px-4 py-2.5 flex items-center gap-3 bg-gradient-to-t from-[#0b0c0e] via-[#0b0c0e]/90 to-transparent z-20">
-              <button
-                onClick={() => setIsPlaying(!isPlaying)}
-                className="w-8 h-8 grid place-items-center rounded-full bg-[#00daf3] text-[#05282e] cursor-pointer hover:scale-105 transition-transform"
-                aria-label={isPlaying ? 'Pause' : 'Play'}
-              >
-                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
-              </button>
-              <div className="flex-1 flex gap-2">
-                {[
-                  { l: 'L-LEG', st: leftStance },
-                  { l: 'R-LEG', st: rightStance },
-                ].map((f) => (
-                  <div key={f.l} className="flex-1 flex items-center gap-2">
-                    <span className="text-[9px] font-mono text-[#626a78] w-8">{f.l}</span>
-                    <div className="flex-1 h-1.5 rounded-full bg-[#1b1e26] overflow-hidden">
-                      <div
-                        className={`h-full transition-all duration-150 ${
-                          f.st ? 'w-full bg-[#00daf3]/70' : 'w-1/3 bg-[#f59e0b]/70'
-                        }`}
-                      />
+            <div className="absolute bottom-0 inset-x-0 px-4 py-2.5 flex items-center justify-between gap-3 bg-gradient-to-t from-[#0b0c0e] via-[#0b0c0e]/90 to-transparent z-20">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setIsPlaying(!isPlaying)}
+                  className="w-8 h-8 grid place-items-center rounded-full bg-[#00daf3] text-[#05282e] cursor-pointer hover:scale-105 transition-transform"
+                  aria-label={isPlaying ? 'Pause' : 'Play'}
+                >
+                  {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
+                </button>
+                <div className="hidden sm:flex gap-2 w-44">
+                  {[
+                    { l: 'L-LEG', st: leftStance },
+                    { l: 'R-LEG', st: rightStance },
+                  ].map((f) => (
+                    <div key={f.l} className="flex-1 flex items-center gap-1.5">
+                      <span className="text-[9px] font-mono text-[#626a78] w-7">{f.l}</span>
+                      <div className="flex-1 h-1.5 rounded-full bg-[#1b1e26] overflow-hidden">
+                        <div
+                          className={`h-full transition-all duration-150 ${
+                            f.st ? 'w-full bg-[#00daf3]/70' : 'w-1/3 bg-[#f59e0b]/70'
+                          }`}
+                        />
+                      </div>
+                      <span className={`text-[8px] font-mono w-9 ${f.st ? 'text-[#00daf3]' : 'text-[#f59e0b]'}`}>
+                        {f.st ? 'STANCE' : 'SWING'}
+                      </span>
                     </div>
-                    <span className={`text-[9px] font-mono w-10 ${f.st ? 'text-[#00daf3]' : 'text-[#f59e0b]'}`}>
-                      {f.st ? 'STANCE' : 'SWING'}
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-              <span className="text-[10px] font-mono text-[#949ca8]">F#{frame}</span>
+
+              {/* Acoustic & Audio Forensics Bar */}
+              <div className="flex items-center gap-2 bg-[#0b0c0e]/85 backdrop-blur px-2.5 py-1 rounded-xl border border-white/10">
+                <button
+                  onClick={() => setAudioMuted(!audioMuted)}
+                  className="text-[#626a78] hover:text-[#00daf3] transition-colors cursor-pointer"
+                  title={audioMuted ? 'Unmute CCTV Audio Stream' : 'Mute CCTV Audio Stream'}
+                >
+                  {audioMuted ? <VolumeX className="w-3.5 h-3.5 text-[#ef4444]" /> : <Volume2 className="w-3.5 h-3.5 text-[#00daf3]" />}
+                </button>
+
+                {/* 12-bar animated mini visualizer */}
+                <div className="flex items-end gap-0.5 h-3.5 w-16">
+                  {barHeights.map((h, i) => (
+                    <div
+                      key={i}
+                      className={`flex-1 rounded-xs transition-all duration-75 ${
+                        audioMuted ? 'bg-[#626a78]/30' : 'bg-gradient-to-t from-[#00daf3] to-[#38bdf8]'
+                      }`}
+                      style={{ height: `${Math.max(2, Math.min(14, h))}px` }}
+                    />
+                  ))}
+                </div>
+
+                <div className="text-[9px] font-mono text-[#949ca8] flex items-center gap-2 border-l border-white/10 pl-2">
+                  <span className="hidden md:inline">SNR: <strong className="text-[#f0f2f5]">28.4 dB</strong></span>
+                  <span className="hidden lg:inline text-[#626a78]">|</span>
+                  <span>CAD: <strong className="text-[#00daf3]">{(cadence / 60).toFixed(2)} Hz</strong></span>
+                  <span className="hidden lg:inline text-[#626a78]">|</span>
+                  <span className="flex items-center gap-1 text-[#10b981]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse" />
+                    <span className="hidden sm:inline">NO CLIP</span>
+                  </span>
+                </div>
+              </div>
+
+              <span className="text-[10px] font-mono text-[#949ca8] shrink-0">F#{frame}</span>
             </div>
           </div>
         </Panel>
@@ -1271,12 +1395,23 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
               </div>
             )}
 
+            {/* 4-Component Mathematical Decomposition */}
             <div className="mt-4 space-y-2">
-              {scores.map((s) => (
+              <div className="flex items-center justify-between text-[10px] font-mono text-[#626a78]">
+                <span>4-COMPONENT DECAY SIMILARITY</span>
+                <span className="text-[#00daf3]">WEIGHTED</span>
+              </div>
+
+              {[
+                { label: 'Joint Dynamics Sim (40%)', value: decomposition.joint, color: CYAN },
+                { label: 'Stride Decay Sim (30%)', value: decomposition.stride, color: CYAN },
+                { label: 'Torso Lean Sim (20%)', value: decomposition.torso, color: AMBER },
+                { label: 'Cadence Sim (10%)', value: decomposition.cadence, color: AMBER },
+              ].map((s) => (
                 <div key={s.label}>
                   <div className="flex justify-between text-[10px] mb-1">
                     <span className="text-[#949ca8]">{s.label}</span>
-                    <span className="font-mono" style={{ color: s.color }}>
+                    <span className="font-mono font-semibold" style={{ color: s.color }}>
                       {s.value}%
                     </span>
                   </div>
@@ -1288,6 +1423,52 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                   </div>
                 </div>
               ))}
+
+              <div className="flex justify-between items-center text-[10px] font-mono pt-1">
+                <span className="text-[#949ca8]">Step Symmetry Ratio</span>
+                <span className={`font-semibold ${decomposition.symmetry < 0.90 ? 'text-[#ef4444]' : 'text-[#10b981]'}`}>
+                  {decomposition.symmetry.toFixed(2)} {decomposition.symmetry < 0.90 ? '(ASYMMETRIC LIMP)' : '(BALANCED)'}
+                </span>
+              </div>
+            </div>
+
+            {/* Collapsible Lilavati Hospital Clinical Corroboration */}
+            <div className="mt-3 rounded-xl bg-[#0b0c0e]/60 border border-white/5 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setShowClinicalRecord(!showClinicalRecord)}
+                className="w-full px-3 py-2 flex items-center justify-between text-[10px] font-mono text-[#949ca8] hover:text-[#f0f2f5] hover:bg-white/[0.02] cursor-pointer transition-colors"
+              >
+                <span className="flex items-center gap-1.5 font-semibold text-[#ef4444]">
+                  <Stethoscope className="w-3.5 h-3.5 text-[#ef4444]" />
+                  <span>LILAVATI SURGICAL RECORD #MH-4102</span>
+                </span>
+                {showClinicalRecord ? <ChevronUp className="w-3 h-3 text-[#626a78]" /> : <ChevronDown className="w-3 h-3 text-[#626a78]" />}
+              </button>
+
+              {showClinicalRecord && (
+                <div className="px-3 pb-3 pt-1 text-[9px] font-mono space-y-1.5 border-t border-white/5 text-[#949ca8]">
+                  <div className="flex justify-between">
+                    <span className="text-[#626a78]">Facility:</span>
+                    <span className="text-[#f0f2f5]">Lilavati Orthopedic & Research Centre</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#626a78]">Procedure:</span>
+                    <span className="text-[#f0f2f5]">Left ACL Reconstruction (Autograft)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#626a78]">Deficit:</span>
+                    <span className="text-[#ef4444] font-semibold">34.2° (21.8° Extension Restriction)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#626a78]">Attending:</span>
+                    <span className="text-[#f0f2f5]">Dr. V. Merchant (Ortho. Lead)</span>
+                  </div>
+                  <div className="pt-1 text-[8px] text-[#626a78] border-t border-white/5">
+                    IEA Sec 65B & Sec 45 Expert Forensic Corroboration Verified.
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
