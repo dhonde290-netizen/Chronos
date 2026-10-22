@@ -193,7 +193,7 @@ export const FieldCaptureScreen: React.FC = () => {
   const gaugePercent = Math.min(100, Math.max(0, (laplacianVar / 250) * 100));
 
   return (
-    <div className="flex-1 bg-transparent min-h-[calc(100vh-3.5rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-6xl mx-auto w-full">
+    <div className="flex-1 bg-transparent p-6 lg:p-8 space-y-8 max-w-6xl mx-auto w-full">
       
       {/* Header */}
       <div className="pb-5 border-b border-[var(--theme-border-subtle)]">

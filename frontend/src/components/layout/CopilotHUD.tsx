@@ -80,67 +80,82 @@ export const CopilotHUD: React.FC = () => {
     { label: "Biometric Gait & 2D Pose Correlation", query: "Run Biometric Gait and CCTV skeleton pose analysis", icon: Activity },
   ];
 
-  if (!copilotOpen) return null;
-
   return (
-    <div className="fixed top-16 right-0 h-[calc(100vh-4rem)] w-full sm:w-[480px] md:w-[500px] copilot-hud-panel z-40 flex flex-col justify-between transition-all duration-300 ease-out shadow-2xl">
-      {/* HUD Header */}
-      <div className="p-4 copilot-hud-header flex items-center justify-between backdrop-blur-md">
-        <div className="flex items-center space-x-3">
-          {/* Futuristic Glowing Copilot AI Emblem */}
-          <div className="relative group">
-            <div className="w-10 h-10 rounded-xl copilot-badge-icon flex items-center justify-center transition-all duration-200 group-hover:scale-105">
-              <BrainCircuit className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+    <>
+      {/* Smooth Backdrop Overlay */}
+      <div
+        onClick={() => setCopilotOpen(false)}
+        className={`fixed inset-0 top-16 bg-black/40 backdrop-blur-[2px] transition-opacity duration-300 z-30 ${
+          copilotOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      />
+
+      {/* Sliding HUD Drawer */}
+      <div 
+        aria-hidden={!copilotOpen}
+        className={`fixed top-16 right-0 h-[calc(100vh-4rem)] w-full sm:w-[480px] md:w-[500px] copilot-hud-panel z-40 flex flex-col justify-between border-t-0 border-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          copilotOpen 
+            ? 'translate-x-0 opacity-100 pointer-events-auto' 
+            : 'translate-x-full opacity-0 pointer-events-none'
+        }`}
+      >
+        {/* HUD Header */}
+        <div className="p-4 copilot-hud-header flex items-center justify-between border-t-0 border-none">
+          <div className="flex items-center space-x-3">
+            {/* Futuristic Glowing Copilot AI Emblem */}
+            <div className="relative group">
+              <div className="w-10 h-10 rounded-2xl copilot-badge-icon flex items-center justify-center transition-all duration-200 group-hover:scale-105">
+                <BrainCircuit className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center space-x-2">
+                <h3 className="font-bold text-[14px] tracking-wide text-gray-900 dark:text-[#f0f2f5]">
+                  Neuro-Symbolic Copilot
+                </h3>
+                <span className="flex items-center space-x-1 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <span>ONLINE</span>
+                </span>
+              </div>
+              <div className="flex items-center space-x-2 text-[10px] font-mono tracking-wider mt-0.5">
+                <span className="text-[#052659] dark:text-[#00daf3] font-semibold uppercase">SMT Prover + GraphRAG</span>
+                <span className="text-gray-400 dark:text-gray-600">•</span>
+                <span className="text-gray-500 dark:text-gray-400 truncate max-w-[140px]">{metadata?.caseId || 'Active Case'}</span>
+              </div>
             </div>
           </div>
 
-          <div>
-            <div className="flex items-center space-x-2">
-              <h3 className="font-bold text-[14px] tracking-wide text-gray-900 dark:text-[#f0f2f5]">
-                Neuro-Symbolic Copilot
-              </h3>
-              <span className="flex items-center space-x-1 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>ONLINE</span>
-              </span>
-            </div>
-            <div className="flex items-center space-x-2 text-[10px] font-mono tracking-wider mt-0.5">
-              <span className="text-[#052659] dark:text-[#00daf3] font-semibold uppercase">SMT Prover + GraphRAG</span>
-              <span className="text-gray-400 dark:text-gray-600">•</span>
-              <span className="text-gray-500 dark:text-gray-400 truncate max-w-[140px]">{metadata?.caseId || 'Active Case'}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Header Actions */}
-        <div className="flex items-center space-x-1">
-          <button
-            onClick={clearCopilotMessages}
-            title="Reset Conversation"
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:text-[#949ca8] dark:hover:text-[#f0f2f5] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setCopilotOpen(false)}
-            title="Close Copilot"
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:text-[#949ca8] dark:hover:text-[#f0f2f5] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Messages Thread */}
-      <div className="flex-1 p-4 space-y-4 overflow-y-auto custom-scrollbar">
-        {copilotMessages.map((msg) => {
-          const isUser = msg.sender === 'USER';
-
-          return (
-            <div
-              key={msg.id}
-              className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} group/msg transition-opacity duration-200`}
+          {/* Header Actions */}
+          <div className="flex items-center space-x-1">
+            <button
+              onClick={clearCopilotMessages}
+              title="Reset Conversation"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:text-[#949ca8] dark:hover:text-[#f0f2f5] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
             >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setCopilotOpen(false)}
+              title="Close Copilot"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:text-[#949ca8] dark:hover:text-[#f0f2f5] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Messages Thread */}
+        <div className="flex-1 p-4 space-y-4 overflow-y-auto custom-scrollbar smooth-scroll">
+          {copilotMessages.map((msg) => {
+            const isUser = msg.sender === 'USER';
+
+            return (
+              <div
+                key={msg.id}
+                className={`flex flex-col group/msg animate-slide-up ${isUser ? 'items-end' : 'items-start'}`}
+              >
               {/* Message Meta Header */}
               <div className={`flex items-center space-x-2 text-[11px] mb-1 px-1 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}`}>
                 <div className={`flex items-center justify-center w-5 h-5 rounded-md ${
@@ -174,8 +189,8 @@ export const CopilotHUD: React.FC = () => {
               <div
                 className={`max-w-[88%] rounded-2xl p-3.5 text-xs leading-relaxed transition-all ${
                   isUser
-                    ? 'copilot-msg-user rounded-tr-xs'
-                    : 'copilot-msg-ai rounded-tl-xs space-y-2.5'
+                    ? 'copilot-msg-user'
+                    : 'copilot-msg-ai space-y-2.5'
                 }`}
               >
                 <div className="whitespace-pre-wrap select-text font-sans">
@@ -219,7 +234,7 @@ export const CopilotHUD: React.FC = () => {
               <span className="text-[10px] text-gray-400 dark:text-gray-500 font-mono">Synthesizing...</span>
             </div>
 
-            <div className="copilot-msg-ai rounded-2xl rounded-tl-xs p-3 max-w-[85%] flex items-center space-x-3">
+            <div className="copilot-msg-ai rounded-2xl p-3 max-w-[85%] flex items-center space-x-3">
               <div className="flex space-x-1">
                 <div className="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-bounce [animation-delay:-0.3s]"></div>
                 <div className="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-bounce [animation-delay:-0.15s]"></div>
@@ -254,7 +269,7 @@ export const CopilotHUD: React.FC = () => {
                   key={i}
                   disabled={isThinking}
                   onClick={() => handleQuickPrompt(item.query)}
-                  className="copilot-quick-chip text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center space-x-1.5 max-w-full truncate disabled:opacity-50"
+                  className="copilot-quick-chip text-[11px] font-medium px-3 py-1.5 rounded-full flex items-center space-x-1.5 max-w-full truncate disabled:opacity-50"
                   title={item.query}
                 >
                   <IconComp className="w-3 h-3 shrink-0 text-[#052659] dark:text-[#00daf3]" />
@@ -267,7 +282,7 @@ export const CopilotHUD: React.FC = () => {
 
         {/* Input Bar */}
         <form onSubmit={handleSubmit} className="flex items-center space-x-2">
-          <div className="flex-1 relative flex items-center rounded-xl copilot-input-container transition-all">
+          <div className="flex-1 relative flex items-center rounded-2xl copilot-input-container transition-all">
             <input
               ref={inputRef}
               type="text"
@@ -286,12 +301,13 @@ export const CopilotHUD: React.FC = () => {
             type="submit"
             disabled={!inputVal.trim() || isThinking}
             title="Send query"
-            className="p-2.5 rounded-xl bg-gradient-to-r from-[#052659] to-[#021024] dark:from-[#00daf3] dark:to-[#00b5cc] text-white dark:text-[#05282e] hover:shadow-lg hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none transition-all duration-150 flex items-center justify-center shrink-0"
+            className="p-2.5 rounded-2xl bg-gradient-to-r from-[#052659] to-[#021024] dark:from-[#00daf3] dark:to-[#00b5cc] text-white dark:text-[#05282e] hover:shadow-lg hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none transition-all duration-150 flex items-center justify-center shrink-0"
           >
             <Send className="w-4 h-4" />
           </button>
         </form>
       </div>
     </div>
+    </>
   );
 };

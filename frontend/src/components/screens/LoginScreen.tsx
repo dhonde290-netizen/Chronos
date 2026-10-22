@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Shield, Lock, User, Hash, AlertTriangle, Fingerprint, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Lock, User, Hash, AlertTriangle, Fingerprint, Eye, EyeOff, Sparkles } from 'lucide-react';
 
 export const LoginScreen: React.FC = () => {
   const { login, loginOffline, isLoading } = useAuth();
@@ -81,14 +81,21 @@ export const LoginScreen: React.FC = () => {
         
         {/* Header */}
         <div className="p-8 pb-6 text-center border-b border-white/5 bg-[#0e1015]/50">
-          <div className="w-16 h-16 rounded-2xl bg-[#00daf3]/10 border border-[#00daf3]/30 flex items-center justify-center text-[#00daf3] mx-auto mb-4 shadow-[0_0_25px_rgba(0,218,243,0.15)]">
-            <Shield className="w-8 h-8" />
+          <div className="w-20 h-20 rounded-2xl overflow-hidden border border-[#00daf3]/40 mx-auto mb-4 shadow-[0_0_35px_rgba(0,218,243,0.25)] bg-black/90 flex items-center justify-center p-1.5 transition-transform duration-500 hover:scale-105">
+            <img 
+              src="/chronos-symbol.png" 
+              alt="Project CHRONOS" 
+              className="w-full h-full object-cover rounded-xl" 
+            />
           </div>
-          <h1 className="text-2xl font-extrabold text-[#f0f2f5] tracking-tight mb-1">
+          <h1 className="text-2xl font-extrabold text-[#f0f2f5] tracking-tight mb-1 font-display">
             CHRONOS
           </h1>
-          <div className="text-xs font-mono text-[#00daf3] uppercase tracking-widest">
+          <div className="text-[11px] font-mono text-[#00daf3] uppercase tracking-widest">
             Restricted Forensic Terminal
+          </div>
+          <div className="text-[10px] text-[var(--theme-text-muted)] tracking-wider uppercase mt-1">
+            Reconstruct Truth • Preserve Evidence
           </div>
         </div>
 

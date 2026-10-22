@@ -216,7 +216,7 @@ export const VisionGaitScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-6 lg:p-8 space-y-6 overflow-y-auto max-w-7xl mx-auto w-full">
+    <div className="flex-1 bg-transparent p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
       
       {/* Top Combined Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -233,54 +233,52 @@ export const VisionGaitScreen: React.FC = () => {
           </p>
         </div>
 
-        {/* Tab Selector & Navigation */}
-        <div className="flex items-center space-x-2 bg-slate-100 dark:bg-[#121418] p-1.5 rounded-xl border border-slate-200 dark:border-white/10 self-start sm:self-auto shadow-sm">
+        {/* Segmented Pill Selector (Referenced directly from Screenshot) */}
+        <div className="segmented-pill-bar flex items-center text-xs font-mono font-bold self-start sm:self-auto">
           <button
             onClick={() => handleTabChange('gait')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-2 transition-all cursor-pointer ${
+            className={`px-5 py-2.5 flex items-center space-x-2 transition-all cursor-pointer ${
               activeTab === 'gait'
-                ? 'bg-gradient-to-r from-[#052659] to-[#0a418f] dark:from-[#00daf3] dark:to-[#00b5cc] text-white dark:text-[#05282e] shadow-sm'
-                : 'text-slate-600 dark:text-[#949ca8] hover:text-slate-900 dark:hover:text-[#f0f2f5] hover:bg-white/60 dark:hover:bg-white/5'
+                ? 'segmented-pill-item-active'
+                : 'segmented-pill-item-idle'
             }`}
           >
             <Activity className="w-3.5 h-3.5" />
-            <span>Biometric Gait & 3D Pose</span>
+            <span>BIOMETRIC GAIT & 3D POSE</span>
           </button>
 
           <button
             onClick={() => handleTabChange('intake')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-2 transition-all cursor-pointer ${
+            className={`px-5 py-2.5 flex items-center space-x-2 transition-all cursor-pointer ${
               activeTab === 'intake'
-                ? 'bg-gradient-to-r from-[#052659] to-[#0a418f] dark:from-[#00daf3] dark:to-[#00b5cc] text-white dark:text-[#05282e] shadow-sm'
-                : 'text-slate-600 dark:text-[#949ca8] hover:text-slate-900 dark:hover:text-[#f0f2f5] hover:bg-white/60 dark:hover:bg-white/5'
+                ? 'segmented-pill-item-active'
+                : 'segmented-pill-item-idle'
             }`}
           >
             <Camera className="w-3.5 h-3.5" />
-            <span>Field & Video Intake</span>
+            <span>FIELD & VIDEO INTAKE</span>
           </button>
         </div>
       </div>
 
-      {/* ==================================================================== */}
-      {/* TAB 1: BIOMETRIC GAIT & 3D POSE ANALYSIS (LATEST 3D STUDIO)           */}
-      {/* ==================================================================== */}
-      {activeTab === 'gait' && (
-        <GaitAnalysisScreen
-          onSwitchToIntake={() => handleTabChange('intake')}
-          externalVideoSrc={customVideoSrc}
-        />
-      )}
+      {/* Tab Content with Smooth Slide-Up Transition */}
+      <div key={activeTab} className="animate-slide-up">
+        {/* TAB 1: BIOMETRIC GAIT & 3D POSE ANALYSIS (LATEST 3D STUDIO) */}
+        {activeTab === 'gait' && (
+          <GaitAnalysisScreen
+            onSwitchToIntake={() => handleTabChange('intake')}
+            externalVideoSrc={customVideoSrc}
+          />
+        )}
 
-      {/* ==================================================================== */}
-      {/* TAB 2: FIELD EVIDENCE & VIDEO INTAKE                                 */}
-      {/* ==================================================================== */}
-      {activeTab === 'intake' && (
-        <div className="space-y-6">
+        {/* TAB 2: FIELD EVIDENCE & VIDEO INTAKE */}
+        {activeTab === 'intake' && (
+          <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
             {/* Ingestion Form (6 cols) */}
             <div className="lg:col-span-6 space-y-4">
-              <form onSubmit={handleCaptureSubmit} className="bg-[#121418]/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 space-y-4 text-xs shadow-xl">
+              <form onSubmit={handleCaptureSubmit} className="capsule-panel rounded-3xl p-6 sm:p-7 space-y-4 text-xs shadow-2xl">
                 
                 <div className="space-y-1.5">
                   <label className="text-[#f0f2f5] font-semibold">Evidence Title / Description</label>
@@ -289,7 +287,7 @@ export const VisionGaitScreen: React.FC = () => {
                     value={tagTitle}
                     onChange={(e) => setTagTitle(e.target.value)}
                     placeholder="e.g. CCTV Surveillance Walk or Crime Scene Weapon"
-                    className="w-full bg-[#0b0c0e]/80 border border-white/10 focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none"
+                    className="w-full bg-[#0b0c0e]/80 border border-white/10 focus:border-[#00daf3] rounded-xl px-3.5 py-2.5 text-xs text-[#e2e4e9] outline-none"
                     required
                   />
                 </div>
@@ -300,7 +298,7 @@ export const VisionGaitScreen: React.FC = () => {
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value as EvidenceType)}
-                      className="w-full bg-[#0b0c0e]/80 border border-white/10 focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none"
+                      className="w-full bg-[#0b0c0e]/80 border border-white/10 focus:border-[#00daf3] rounded-xl px-3.5 py-2.5 text-xs text-[#e2e4e9] outline-none"
                     >
                       <option value="DIGITAL">Digital / Photo / Video</option>
                       <option value="BIOMETRIC">Biometric / DNA</option>
@@ -315,7 +313,7 @@ export const VisionGaitScreen: React.FC = () => {
                       type="text"
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      className="w-full bg-[#0b0c0e]/80 border border-white/10 focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none"
+                      className="w-full bg-[#0b0c0e]/80 border border-white/10 focus:border-[#00daf3] rounded-xl px-3.5 py-2.5 text-xs text-[#e2e4e9] outline-none"
                       required
                     />
                   </div>
@@ -332,7 +330,7 @@ export const VisionGaitScreen: React.FC = () => {
                     ref={fileInputRef}
                     accept="image/*,video/*"
                     onChange={handleIntakeFileChange}
-                    className="w-full bg-[#0b0c0e]/80 border border-white/10 focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] file:mr-3 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-semibold file:bg-[#00daf3]/10 file:text-[#00daf3] hover:file:bg-[#00daf3]/20 cursor-pointer"
+                    className="w-full bg-[#0b0c0e]/80 border border-white/10 focus:border-[#00daf3] rounded-xl px-3.5 py-2 text-xs text-[#e2e4e9] file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-semibold file:bg-[#00daf3]/10 file:text-[#00daf3] hover:file:bg-[#00daf3]/20 cursor-pointer"
                   />
                 </div>
 
@@ -364,7 +362,7 @@ export const VisionGaitScreen: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setShowBoundingBoxes(!showBoundingBoxes)}
-                            className={`text-[10px] font-mono px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                            className={`text-[10px] font-mono px-3 py-1 rounded-full border transition-colors cursor-pointer ${
                               showBoundingBoxes ? 'bg-[#00daf3]/20 text-[#00daf3] border-[#00daf3]/40' : 'bg-white/5 text-[#949ca8] border-white/10'
                             }`}
                           >
@@ -373,7 +371,7 @@ export const VisionGaitScreen: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setClaheCompareMode(!claheCompareMode)}
-                            className={`text-[10px] font-mono px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                            className={`text-[10px] font-mono px-3 py-1 rounded-full border transition-colors cursor-pointer ${
                               claheCompareMode ? 'bg-[#f59e0b]/20 text-[#f59e0b] border-[#f59e0b]/40' : 'bg-white/5 text-[#949ca8] border-white/10'
                             }`}
                           >
@@ -383,18 +381,18 @@ export const VisionGaitScreen: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="relative rounded-xl overflow-hidden border border-white/15 bg-black flex items-center justify-center p-0.5 min-h-[220px]">
+                    <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-black flex items-center justify-center p-0.5 min-h-[220px]">
                       {isIntakeVideo ? (
                         <div className="w-full space-y-2">
                           <video 
                             src={filePreview} 
                             controls 
-                            className="max-h-64 w-full object-contain rounded-lg" 
+                            className="max-h-64 w-full object-contain rounded-xl" 
                           />
                           <button
                             type="button"
                             onClick={() => handleTransferToGait(filePreview)}
-                            className="w-full py-2 rounded-lg bg-[#00daf3]/10 hover:bg-[#00daf3]/20 border border-[#00daf3]/40 text-[#00daf3] font-semibold text-xs flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
+                            className="pill-btn-primary w-full py-2.5 px-4 text-xs flex items-center justify-center space-x-2 cursor-pointer font-mono"
                           >
                             <Activity className="w-3.5 h-3.5" />
                             <span>Transfer Footage into Gait Kinematics Analyzer</span>
@@ -405,7 +403,7 @@ export const VisionGaitScreen: React.FC = () => {
                           <img 
                             src={filePreview} 
                             alt="Preview" 
-                            className={`max-h-64 w-full object-contain rounded-lg transition-all duration-300 ${
+                            className={`max-h-64 w-full object-contain rounded-xl transition-all duration-300 ${
                               claheCompareMode ? 'contrast-125 brightness-110 saturate-110' : ''
                             }`} 
                           />
@@ -431,7 +429,7 @@ export const VisionGaitScreen: React.FC = () => {
                                     : 'border-[#00daf3]/80 bg-[#00daf3]/5 z-10'
                                 }`}
                               >
-                                <div className="absolute -top-5 left-0 px-1.5 py-0.5 rounded bg-[#0b0c0e]/90 border border-[#00daf3]/60 text-[9px] font-mono font-bold text-[#00daf3] whitespace-nowrap shadow">
+                                <div className="absolute -top-5 left-0 px-2 py-0.5 rounded-full bg-[#0b0c0e]/90 border border-[#00daf3]/60 text-[9px] font-mono font-bold text-[#00daf3] whitespace-nowrap shadow">
                                   {d.label.toUpperCase()} {(d.confidence * 100).toFixed(0)}%
                                 </div>
                               </div>
@@ -449,14 +447,14 @@ export const VisionGaitScreen: React.FC = () => {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Physical recovery notes, camera position, or lighting conditions..."
-                    className="w-full bg-[#0b0c0e]/80 border border-white/10 focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none h-18 resize-none"
+                    className="w-full bg-[#0b0c0e]/80 border border-white/10 focus:border-[#00daf3] rounded-xl px-3.5 py-2.5 text-xs text-[#e2e4e9] outline-none h-18 resize-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isIntakeUploading}
-                  className="w-full py-2.5 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] font-semibold text-xs flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-lg disabled:opacity-50"
+                  className="pill-btn-primary w-full py-3 px-6 text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-lg disabled:opacity-50"
                 >
                   {isIntakeUploading ? (
                     <>
@@ -473,7 +471,7 @@ export const VisionGaitScreen: React.FC = () => {
               </form>
 
               {uploadError && (
-                <div className="p-3 rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/30 text-xs text-[#ef4444] flex items-center space-x-2">
+                <div className="p-3 rounded-2xl bg-[#ef4444]/10 border border-[#ef4444]/30 text-xs text-[#ef4444] flex items-center space-x-2">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>{uploadError}</span>
                 </div>
@@ -484,7 +482,7 @@ export const VisionGaitScreen: React.FC = () => {
             <div className="lg:col-span-6 space-y-4">
               
               {photoAnalysis ? (
-                <div className="bg-[#121418]/80 backdrop-blur-md border border-white/10 rounded-2xl p-5 space-y-4 shadow-xl">
+                <div className="capsule-panel rounded-3xl p-6 space-y-4 shadow-2xl">
                   <div className="flex items-center justify-between border-b border-white/10 pb-3">
                     <div className="flex items-center space-x-2 text-sm font-semibold text-[#f0f2f5]">
                       <Gauge className="w-4 h-4 text-[#00daf3]" />
@@ -667,6 +665,7 @@ export const VisionGaitScreen: React.FC = () => {
           </div>
         </div>
       )}
+      </div>
 
     </div>
   );

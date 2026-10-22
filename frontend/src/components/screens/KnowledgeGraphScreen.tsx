@@ -511,7 +511,7 @@ export const KnowledgeGraphScreen: React.FC = () => {
   ];
 
   return (
-    <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-4 md:p-6 lg:p-8 space-y-6 overflow-y-auto max-w-7xl mx-auto w-full">
+    <div className="flex-1 bg-transparent p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
 
       {/* Screen Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
