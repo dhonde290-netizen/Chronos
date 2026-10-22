@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useCase } from '../../context/CaseContext';
+import { useTheme } from '../../context/ThemeContext';
 import {
   Play,
   Pause,
@@ -188,6 +189,7 @@ export function GaitScene3D({
   weapon,
   obstacle,
   limb,
+  theme = 'dark',
   onTick,
 }: {
   params: GaitParams;
@@ -197,13 +199,14 @@ export function GaitScene3D({
   weapon: WeaponType;
   obstacle: ObstacleType;
   limb: SelectedLimb;
+  theme?: 'dark' | 'light';
   onTick: (phase: number) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const view = useRef<ViewState>({ yaw: -0.85, pitch: 0.22, dist: 3.6 });
   const drag = useRef<{ x: number; y: number } | null>(null);
-  const live = useRef({ params, playing, showGhost, showTrail, weapon, obstacle, limb, onTick });
-  live.current = { params, playing, showGhost, showTrail, weapon, obstacle, limb, onTick };
+  const live = useRef({ params, playing, showGhost, showTrail, weapon, obstacle, limb, theme, onTick });
+  live.current = { params, playing, showGhost, showTrail, weapon, obstacle, limb, theme, onTick };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -229,7 +232,9 @@ export function GaitScene3D({
         weapon: wp,
         obstacle: obs,
         limb: activeLimb,
+        theme: currentTheme,
       } = live.current;
+      const isLight = currentTheme === 'light';
 
       if (pl) {
         phase = (phase + dt * (g.cadence / 120)) % 1;
@@ -254,7 +259,7 @@ export function GaitScene3D({
         const a = P([-1.5, 0, z]),
           b = P([1.5, 0, z]);
         const fade = 1 - Math.abs(i) / 9;
-        ctx.strokeStyle = `rgba(0,218,243,${0.12 * fade})`;
+        ctx.strokeStyle = isLight ? `rgba(84,131,179,${0.28 * fade})` : `rgba(0,218,243,${0.12 * fade})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(a[0], a[1]);
@@ -265,7 +270,9 @@ export function GaitScene3D({
         const x = i * 0.25;
         const a = P([x, 0, -2]),
           b = P([x, 0, 2]);
-        ctx.strokeStyle = `rgba(0,218,243,${i === 0 ? 0.22 : 0.06})`;
+        ctx.strokeStyle = isLight
+          ? `rgba(5,38,89,${i === 0 ? 0.35 : 0.12})`
+          : `rgba(0,218,243,${i === 0 ? 0.22 : 0.06})`;
         ctx.beginPath();
         ctx.moveTo(a[0], a[1]);
         ctx.lineTo(b[0], b[1]);
@@ -273,7 +280,7 @@ export function GaitScene3D({
       }
 
       // Measurement ring under subject
-      ctx.strokeStyle = 'rgba(0,218,243,0.35)';
+      ctx.strokeStyle = isLight ? 'rgba(5,38,89,0.30)' : 'rgba(0,218,243,0.35)';
       ctx.setLineDash([3, 5]);
       ctx.beginPath();
       for (let i = 0; i <= 48; i++) {
@@ -297,8 +304,8 @@ export function GaitScene3D({
           const cP5 = P([0.75, 0.12, obsZ + 0.35]);
           const cP6 = P([-0.75, 0.12, obsZ + 0.35]);
 
-          ctx.fillStyle = 'rgba(245,158,11,0.18)';
-          ctx.strokeStyle = AMBER;
+          ctx.fillStyle = isLight ? 'rgba(217,119,6,0.15)' : 'rgba(245,158,11,0.18)';
+          ctx.strokeStyle = isLight ? '#d97706' : AMBER;
           ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.moveTo(cP1[0], cP1[1]);
@@ -309,7 +316,7 @@ export function GaitScene3D({
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = 'rgba(245,158,11,0.28)';
+          ctx.fillStyle = isLight ? 'rgba(217,119,6,0.22)' : 'rgba(245,158,11,0.28)';
           ctx.beginPath();
           ctx.moveTo(cP4[0], cP4[1]);
           ctx.lineTo(cP3[0], cP3[1]);
@@ -319,8 +326,8 @@ export function GaitScene3D({
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = AMBER;
-          ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillStyle = isLight ? '#b45309' : AMBER;
+          ctx.font = 'bold 9px "JetBrains Mono", monospace';
           ctx.fillText('12cm CURB', (cP3[0] + cP4[0]) / 2 - 24, cP4[1] - 5);
         } else if (obs === 'TURNSTILE') {
           const pLeftBase = P([-0.42, 0, obsZ]);
@@ -328,7 +335,7 @@ export function GaitScene3D({
           const pRightBase = P([0.42, 0, obsZ]);
           const pRightTop = P([0.42, 0.95, obsZ]);
 
-          ctx.strokeStyle = 'rgba(0,218,243,0.8)';
+          ctx.strokeStyle = isLight ? '#052659' : 'rgba(0,218,243,0.8)';
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.moveTo(pLeftBase[0], pLeftBase[1]);
@@ -338,15 +345,15 @@ export function GaitScene3D({
           ctx.stroke();
 
           const armMid = P([0, 0.85, obsZ]);
-          ctx.strokeStyle = RED;
+          ctx.strokeStyle = isLight ? '#dc2626' : RED;
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(pLeftTop[0], pLeftTop[1] + 10);
           ctx.lineTo(armMid[0], armMid[1]);
           ctx.stroke();
 
-          ctx.fillStyle = RED;
-          ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.fillStyle = isLight ? '#dc2626' : RED;
+          ctx.font = 'bold 9px "JetBrains Mono", monospace';
           ctx.fillText('TURNSTILE', armMid[0] - 25, armMid[1] - 8);
         }
       }
@@ -365,8 +372,15 @@ export function GaitScene3D({
           const z = fp.z - travel;
           if (z < -2) return;
           const c = P([fp.x, 0.001, z]);
-          const alpha = 0.15 + (idx / prints.length) * 0.5;
-          ctx.fillStyle = fp.side === 1 ? `rgba(239,68,68,${alpha})` : `rgba(0,218,243,${alpha})`;
+          const alpha = 0.18 + (idx / prints.length) * 0.55;
+          ctx.fillStyle =
+            fp.side === 1
+              ? isLight
+                ? `rgba(220,38,38,${alpha})`
+                : `rgba(239,68,68,${alpha})`
+              : isLight
+              ? `rgba(2,132,199,${alpha})`
+              : `rgba(0,218,243,${alpha})`;
           ctx.beginPath();
           ctx.ellipse(c[0], c[1], 5, 2.5, 0, 0, TAU);
           ctx.fill();
@@ -378,16 +392,20 @@ export function GaitScene3D({
             b = prints[prints.length - 3]!;
           const pa = P([0.42, 0, a.z - travel]),
             pb = P([0.42, 0, b.z - travel]);
-          ctx.strokeStyle = 'rgba(245,158,11,0.7)';
+          ctx.strokeStyle = isLight ? 'rgba(180,83,9,0.85)' : 'rgba(245,158,11,0.7)';
           ctx.beginPath();
           ctx.moveTo(pa[0], pa[1]);
           ctx.lineTo(pb[0], pb[1]);
           ctx.stroke();
-          ctx.fillStyle = AMBER;
-          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillStyle = isLight ? '#b45309' : AMBER;
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
           ctx.fillText(`${g.stride.toFixed(2)} m`, (pa[0] + pb[0]) / 2 + 6, (pa[1] + pb[1]) / 2);
         }
       }
+
+      const normalColor = isLight ? '#0284c7' : CYAN;
+      const ghostColor = isLight ? '#d97706' : AMBER;
+      const injuryColor = isLight ? '#dc2626' : RED;
 
       // Draw 3D Kinematic Skeleton with Dynamic Injury Routing
       const drawSkeleton = (ps: ReturnType<typeof solvePose>, color: string, ghost: boolean) => {
@@ -396,7 +414,7 @@ export function GaitScene3D({
           hipR = ps.legs[1]!.hip;
 
         // Spine coloring: Red if spine is selected injury
-        const spineColor = !ghost && activeLimb === 'SPINE' ? RED : undefined;
+        const spineColor = !ghost && activeLimb === 'SPINE' ? injuryColor : undefined;
         bones.push([hipL, hipR], [ps.pelvis, ps.neck, spineColor], [ps.neck, ps.head]);
         ps.arms.forEach((a) => bones.push([ps.neck, a.sh], [a.sh, a.el], [a.el, a.wr]));
 
@@ -413,7 +431,7 @@ export function GaitScene3D({
             !ghost &&
             ((activeLimb === 'LEFT_ANKLE' && isLeft) || (activeLimb === 'RIGHT_ANKLE' && isRight));
 
-          const legColor = isKneeInjured || isAnkleInjured ? RED : undefined;
+          const legColor = isKneeInjured || isAnkleInjured ? injuryColor : undefined;
 
           bones.push([l.hip, l.knee, legColor], [l.knee, l.ankle, legColor], [l.ankle, l.toe, legColor]);
         });
@@ -426,11 +444,11 @@ export function GaitScene3D({
         ctx.lineCap = 'round';
         proj.forEach(({ a, b, c }) => {
           ctx.strokeStyle = c;
-          ctx.globalAlpha = ghost ? 0.45 : 1;
-          ctx.lineWidth = ghost ? 1.5 : 3;
+          ctx.globalAlpha = ghost ? (isLight ? 0.6 : 0.45) : 1;
+          ctx.lineWidth = ghost ? 1.5 : isLight ? 3.5 : 3;
           if (ghost) ctx.setLineDash([4, 4]);
-          ctx.shadowColor = c;
-          ctx.shadowBlur = ghost ? 0 : 12;
+          ctx.shadowColor = isLight ? (c === injuryColor ? '#f87171' : '#38bdf8') : c;
+          ctx.shadowBlur = ghost ? 0 : isLight ? 6 : 12;
           ctx.beginPath();
           ctx.moveTo(a[0], a[1]);
           ctx.lineTo(b[0], b[1]);
@@ -442,7 +460,7 @@ export function GaitScene3D({
         if (!ghost) {
           const joints: [Vec3, string][] = [
             [ps.pelvis, color],
-            [ps.neck, activeLimb === 'SPINE' ? RED : color],
+            [ps.neck, activeLimb === 'SPINE' ? injuryColor : color],
             ...ps.arms.flatMap(
               (a) =>
                 [
@@ -461,19 +479,19 @@ export function GaitScene3D({
 
               return [
                 [l.hip, color],
-                [l.knee, isKneeInj ? RED : color],
-                [l.ankle, isAnkleInj ? RED : color],
+                [l.knee, isKneeInj ? injuryColor : color],
+                [l.ankle, isAnkleInj ? injuryColor : color],
               ] as [Vec3, string][];
             }),
           ];
 
           joints.forEach(([j, c]) => {
             const p = P(j);
-            ctx.fillStyle = '#0b0c0e';
+            ctx.fillStyle = isLight ? '#ffffff' : '#0b0c0e';
             ctx.strokeStyle = c;
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = isLight ? 2 : 1.5;
             ctx.beginPath();
-            ctx.arc(p[0], p[1], 3.5, 0, TAU);
+            ctx.arc(p[0], p[1], isLight ? 4 : 3.5, 0, TAU);
             ctx.fill();
             ctx.stroke();
           });
@@ -481,8 +499,8 @@ export function GaitScene3D({
           const hp = P(ps.head);
           const r = (0.11 * (Math.min(w, h) * 1.25)) / hp[2];
           ctx.strokeStyle = color;
-          ctx.fillStyle = 'rgba(0,218,243,0.12)';
-          ctx.lineWidth = 1.5;
+          ctx.fillStyle = isLight ? 'rgba(2,132,199,0.15)' : 'rgba(0,218,243,0.12)';
+          ctx.lineWidth = isLight ? 2 : 1.5;
           ctx.beginPath();
           ctx.arc(hp[0], hp[1], r, 0, TAU);
           ctx.fill();
@@ -491,35 +509,35 @@ export function GaitScene3D({
           // DYNAMIC INJURY CALLOUT: Displays on the selected injured limb!
           if (activeLimb === 'LEFT_KNEE') {
             const kn = P(ps.legs[0]!.knee);
-            ctx.fillStyle = RED;
-            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = injuryColor;
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
             ctx.fillText(`L.KNEE DEFICIT ${ps.legs[0]!.kneeDeg.toFixed(1)}°`, kn[0] - 110, kn[1] - 4);
           } else if (activeLimb === 'RIGHT_KNEE') {
             const kn = P(ps.legs[1]!.knee);
-            ctx.fillStyle = RED;
-            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = injuryColor;
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
             ctx.fillText(`R.KNEE DEFICIT ${ps.legs[1]!.kneeDeg.toFixed(1)}°`, kn[0] + 10, kn[1] - 4);
           } else if (activeLimb === 'LEFT_ANKLE') {
             const ank = P(ps.legs[0]!.ankle);
-            ctx.fillStyle = RED;
-            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = injuryColor;
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
             ctx.fillText('L.ANKLE ANTALGIC', ank[0] - 100, ank[1] - 4);
           } else if (activeLimb === 'RIGHT_ANKLE') {
             const ank = P(ps.legs[1]!.ankle);
-            ctx.fillStyle = RED;
-            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = injuryColor;
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
             ctx.fillText('R.ANKLE ANTALGIC', ank[0] + 10, ank[1] - 4);
           } else if (activeLimb === 'SPINE') {
             const nk = P(ps.neck);
-            ctx.fillStyle = RED;
-            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = injuryColor;
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
             ctx.fillText(`POSTURE TILT ${g.lean.toFixed(1)}°`, nk[0] + 10, nk[1]);
           }
 
           // Lean vector
           const top = P([0, ps.pelvis[1] + 0.75, 0]);
           const pv = P(ps.pelvis);
-          ctx.strokeStyle = 'rgba(245,158,11,0.5)';
+          ctx.strokeStyle = isLight ? 'rgba(180,83,9,0.7)' : 'rgba(245,158,11,0.5)';
           ctx.setLineDash([2, 4]);
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -535,14 +553,14 @@ export function GaitScene3D({
             const pMuzzle = P([rHand[0], rHand[1], rHand[2] + 0.18]);
             const pLaserEnd = P([rHand[0], rHand[1], rHand[2] + 3.2]);
 
-            ctx.strokeStyle = '#e2e4e9';
+            ctx.strokeStyle = isLight ? '#021024' : '#e2e4e9';
             ctx.lineWidth = 4;
             ctx.beginPath();
             ctx.moveTo(pHand[0], pHand[1]);
             ctx.lineTo(pMuzzle[0], pMuzzle[1]);
             ctx.stroke();
 
-            ctx.strokeStyle = 'rgba(239,68,68,0.75)';
+            ctx.strokeStyle = isLight ? 'rgba(220,38,38,0.85)' : 'rgba(239,68,68,0.75)';
             ctx.lineWidth = 1;
             ctx.setLineDash([4, 2]);
             ctx.beginPath();
@@ -551,19 +569,19 @@ export function GaitScene3D({
             ctx.stroke();
             ctx.setLineDash([]);
 
-            ctx.fillStyle = RED;
+            ctx.fillStyle = injuryColor;
             ctx.beginPath();
             ctx.arc(pLaserEnd[0], pLaserEnd[1], 3, 0, TAU);
             ctx.fill();
 
-            ctx.fillStyle = RED;
-            ctx.font = '9px "JetBrains Mono", monospace';
+            ctx.fillStyle = injuryColor;
+            ctx.font = 'bold 9px "JetBrains Mono", monospace';
             ctx.fillText('9MM PISTOL [AIMED]', pMuzzle[0] + 8, pMuzzle[1] - 6);
           } else if (wp === 'CONCEALED_WAIST') {
             const rHand = ps.arms[1]!.wr;
             const pHand = P(rHand);
 
-            ctx.strokeStyle = 'rgba(239,68,68,0.8)';
+            ctx.strokeStyle = isLight ? 'rgba(220,38,38,0.85)' : 'rgba(239,68,68,0.8)';
             ctx.lineWidth = 1.5;
             ctx.setLineDash([3, 3]);
             ctx.beginPath();
@@ -571,39 +589,39 @@ export function GaitScene3D({
             ctx.stroke();
             ctx.setLineDash([]);
 
-            ctx.fillStyle = RED;
-            ctx.font = '9px "JetBrains Mono", monospace';
+            ctx.fillStyle = injuryColor;
+            ctx.font = 'bold 9px "JetBrains Mono", monospace';
             ctx.fillText('RETENTION GAIT', pHand[0] + 15, pHand[1] + 3);
           } else if (wp === 'HEAVY_BAG') {
             const lHand = ps.arms[0]!.wr;
             const pHand = P(lHand);
             const pBagCenter = P([lHand[0], lHand[1] - 0.14, lHand[2]]);
 
-            ctx.strokeStyle = '#626a78';
+            ctx.strokeStyle = isLight ? '#5483b3' : '#626a78';
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(pHand[0], pHand[1]);
             ctx.lineTo(pBagCenter[0], pBagCenter[1]);
             ctx.stroke();
 
-            ctx.fillStyle = 'rgba(15,23,42,0.9)';
-            ctx.strokeStyle = AMBER;
+            ctx.fillStyle = isLight ? '#cbd5e1' : 'rgba(15,23,42,0.9)';
+            ctx.strokeStyle = ghostColor;
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.ellipse(pBagCenter[0], pBagCenter[1], 18, 10, 0, 0, TAU);
             ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = AMBER;
-            ctx.font = '9px "JetBrains Mono", monospace';
+            ctx.fillStyle = isLight ? '#b45309' : AMBER;
+            ctx.font = 'bold 9px "JetBrains Mono", monospace';
             ctx.fillText('14KG VAULT DUFFEL', pBagCenter[0] - 42, pBagCenter[1] + 20);
           }
         }
         ctx.globalAlpha = 1;
       };
 
-      if (gh) drawSkeleton(solvePose(phase, REFERENCE, 'NONE', 'NONE'), AMBER, true);
-      drawSkeleton(pose, CYAN, false);
+      if (gh) drawSkeleton(solvePose(phase, REFERENCE, 'NONE', 'NONE'), ghostColor, true);
+      drawSkeleton(pose, normalColor, false);
 
       if (now - lastTick > 90) {
         lastTick = now;
@@ -647,7 +665,7 @@ export const Panel: React.FC<{ className?: string; children: React.ReactNode }> 
   children,
 }) => (
   <div
-    className={`relative rounded-2xl bg-[#121418]/70 backdrop-blur-md border border-white/[0.06] shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)] ${className}`}
+    className={`relative rounded-2xl bg-white dark:bg-[#121418]/70 backdrop-blur-md border border-slate-200/90 dark:border-white/[0.06] shadow-[0_10px_30px_-5px_rgba(5,38,89,0.06),0_2px_10px_rgba(5,38,89,0.03)] dark:shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)] transition-all duration-300 ease-out hover-lift ${className}`}
   >
     {children}
   </div>
@@ -659,7 +677,7 @@ export const Eyebrow: React.FC<{
   right?: React.ReactNode;
 }> = ({ icon, children, right }) => (
   <div className="flex items-center justify-between">
-    <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] text-[#949ca8]">
+    <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] text-slate-500 dark:text-[#949ca8] font-semibold">
       {icon}
       <span>{children}</span>
     </div>
@@ -667,12 +685,28 @@ export const Eyebrow: React.FC<{
   </div>
 );
 
-export function ConfidenceRing({ value, color }: { value: number; color: string }) {
+export function ConfidenceRing({
+  value,
+  color,
+  theme = 'dark',
+}: {
+  value: number;
+  color: string;
+  theme?: 'dark' | 'light';
+}) {
+  const isLight = theme === 'light';
   const r = 52;
   const c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 128 128" className="w-32 h-32 -rotate-90">
-      <circle cx="64" cy="64" r={r} fill="none" stroke="#1b1e26" strokeWidth="6" />
+      <circle
+        cx="64"
+        cy="64"
+        r={r}
+        fill="none"
+        stroke={isLight ? '#e2e8f0' : '#1b1e26'}
+        strokeWidth="6"
+      />
       {Array.from({ length: 60 }).map((_, i) => {
         const a = (i / 60) * Math.PI * 2;
         return (
@@ -682,7 +716,7 @@ export function ConfidenceRing({ value, color }: { value: number; color: string 
             y1={64 + Math.sin(a) * 60}
             x2={64 + Math.cos(a) * (i % 5 ? 58 : 56)}
             y2={64 + Math.sin(a) * (i % 5 ? 58 : 56)}
-            stroke="#2a2f3a"
+            stroke={isLight ? '#cbd5e1' : '#2a2f3a'}
             strokeWidth="1"
           />
         );
@@ -699,14 +733,27 @@ export function ConfidenceRing({ value, color }: { value: number; color: string 
         strokeDashoffset={c * (1 - value / 100)}
         style={{
           transition: 'stroke-dashoffset 900ms cubic-bezier(.2,.8,.2,1), stroke 400ms',
-          filter: `drop-shadow(0 0 6px ${color}80)`,
+          filter: isLight
+            ? `drop-shadow(0 2px 8px ${color}55)`
+            : `drop-shadow(0 0 6px ${color}80)`,
         }}
       />
     </svg>
   );
 }
 
-export function KneeChart({ phase, params }: { phase: number; params: GaitParams }) {
+export function KneeChart({
+  phase,
+  params,
+  theme = 'dark',
+}: {
+  phase: number;
+  params: GaitParams;
+  theme?: 'dark' | 'light';
+}) {
+  const isLight = theme === 'light';
+  const chartCyan = isLight ? '#0284c7' : CYAN;
+  const chartAmber = isLight ? '#d97706' : AMBER;
   const W = 320,
     H = 120,
     pad = 8;
@@ -725,11 +772,18 @@ export function KneeChart({ phase, params }: { phase: number; params: GaitParams
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto">
       <defs>
         <linearGradient id="kneeFill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor={CYAN} stopOpacity="0.25" />
-          <stop offset="1" stopColor={CYAN} stopOpacity="0" />
+          <stop offset="0" stopColor={chartCyan} stopOpacity={isLight ? 0.22 : 0.25} />
+          <stop offset="1" stopColor={chartCyan} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <rect x={pad} y={pad} width={stanceX - pad} height={H - pad * 2} fill="#ffffff" fillOpacity="0.015" />
+      <rect
+        x={pad}
+        y={pad}
+        width={stanceX - pad}
+        height={H - pad * 2}
+        fill={isLight ? '#052659' : '#ffffff'}
+        fillOpacity={isLight ? 0.04 : 0.015}
+      />
       {[0.25, 0.5, 0.75].map((t) => (
         <line
           key={t}
@@ -737,22 +791,50 @@ export function KneeChart({ phase, params }: { phase: number; params: GaitParams
           x2={W - pad}
           y1={pad + t * (H - pad * 2)}
           y2={pad + t * (H - pad * 2)}
-          stroke="#232732"
+          stroke={isLight ? '#e2e8f0' : '#232732'}
           strokeDasharray="2 4"
         />
       ))}
-      <line x1={stanceX} x2={stanceX} y1={pad} y2={H - pad} stroke="#232732" />
-      <text x={pad + 4} y={pad + 10} fill="#626a78" fontSize="8" fontFamily="JetBrains Mono">
+      <line x1={stanceX} x2={stanceX} y1={pad} y2={H - pad} stroke={isLight ? '#cbd5e1' : '#232732'} />
+      <text
+        x={pad + 4}
+        y={pad + 10}
+        fill={isLight ? '#5483b3' : '#626a78'}
+        fontSize="8"
+        fontFamily="JetBrains Mono, monospace"
+        fontWeight="600"
+      >
         STANCE 60%
       </text>
-      <text x={stanceX + 4} y={pad + 10} fill="#626a78" fontSize="8" fontFamily="JetBrains Mono">
+      <text
+        x={stanceX + 4}
+        y={pad + 10}
+        fill={isLight ? '#5483b3' : '#626a78'}
+        fontSize="8"
+        fontFamily="JetBrains Mono, monospace"
+        fontWeight="600"
+      >
         SWING 40%
       </text>
       <path d={`${path(params)} L${W - pad},${H - pad} L${pad},${H - pad} Z`} fill="url(#kneeFill)" />
-      <path d={path(REFERENCE)} fill="none" stroke={AMBER} strokeWidth="1.2" strokeDasharray="3 3" opacity="0.8" />
-      <path d={path(params)} fill="none" stroke={CYAN} strokeWidth="1.8" />
-      <line x1={px} x2={px} y1={pad} y2={H - pad} stroke={CYAN} strokeOpacity="0.4" />
-      <circle cx={px} cy={py} r="3.5" fill="#0b0c0e" stroke={CYAN} strokeWidth="1.5" />
+      <path
+        d={path(REFERENCE)}
+        fill="none"
+        stroke={chartAmber}
+        strokeWidth="1.2"
+        strokeDasharray="3 3"
+        opacity={isLight ? 0.9 : 0.8}
+      />
+      <path d={path(params)} fill="none" stroke={chartCyan} strokeWidth={isLight ? 2 : 1.8} />
+      <line x1={px} x2={px} y1={pad} y2={H - pad} stroke={chartCyan} strokeOpacity={0.4} />
+      <circle
+        cx={px}
+        cy={py}
+        r="3.5"
+        fill={isLight ? '#ffffff' : '#0b0c0e'}
+        stroke={chartCyan}
+        strokeWidth="1.8"
+      />
     </svg>
   );
 }
@@ -766,7 +848,8 @@ export function ParamSlider({
   step,
   ref: refVal,
   onChange,
-  accent = CYAN,
+  accent,
+  theme = 'dark',
 }: {
   label: string;
   unit: string;
@@ -777,33 +860,37 @@ export function ParamSlider({
   ref: number;
   onChange: (v: number) => void;
   accent?: string;
+  theme?: 'dark' | 'light';
 }) {
+  const isLight = theme === 'light';
+  const defaultAccent = isLight ? '#0284c7' : CYAN;
+  const sliderAccent = accent || defaultAccent;
   const pct = ((value - min) / (max - min)) * 100;
   const refPct = ((refVal - min) / (max - min)) * 100;
   const delta = value - refVal;
   return (
     <div className="group space-y-1.5">
       <div className="flex items-baseline justify-between">
-        <span className="text-[11px] text-[#949ca8]">{label}</span>
-        <span className="font-mono text-xs text-[#f0f2f5]">
+        <span className="text-[11px] font-medium text-slate-600 dark:text-[#949ca8]">{label}</span>
+        <span className="font-mono text-xs font-bold text-slate-900 dark:text-[#f0f2f5]">
           {value.toFixed(step < 0.1 ? 2 : 1)}
-          <span className="text-[10px] text-[#626a78] ml-0.5">{unit}</span>
+          <span className="text-[10px] text-slate-500 dark:text-[#626a78] ml-0.5 font-normal">{unit}</span>
         </span>
       </div>
       <div className="relative h-4 flex items-center">
-        <div className="absolute inset-x-0 h-[3px] rounded-full bg-[#1b1e26]" />
+        <div className="absolute inset-x-0 h-[4px] rounded-full bg-slate-200 dark:bg-[#1b1e26]" />
         <div
-          className="absolute left-0 h-[3px] rounded-full"
-          style={{ width: `${pct}%`, background: accent, boxShadow: `0 0 10px ${accent}66` }}
+          className="absolute left-0 h-[4px] rounded-full"
+          style={{ width: `${pct}%`, background: sliderAccent, boxShadow: isLight ? `0 1px 4px ${sliderAccent}44` : `0 0 10px ${sliderAccent}66` }}
         />
         <div
-          className="absolute w-px h-3 bg-[#f59e0b]"
+          className="absolute w-px h-3.5 bg-amber-500 dark:bg-[#f59e0b] -translate-x-1/2"
           style={{ left: `${refPct}%` }}
-          title="Reference profile"
+          title={`Reference profile: ${refVal}${unit}`}
         />
         <div
-          className="absolute w-3 h-3 -ml-[6px] rounded-full bg-[#0b0c0e] border-2 pointer-events-none transition-transform group-hover:scale-110"
-          style={{ left: `${pct}%`, borderColor: accent }}
+          className="absolute w-3.5 h-3.5 -ml-[7px] rounded-full bg-white dark:bg-[#0b0c0e] border-2 shadow-xs pointer-events-none transition-transform group-hover:scale-125"
+          style={{ left: `${pct}%`, borderColor: sliderAccent }}
         />
         <input
           type="range"
@@ -816,9 +903,9 @@ export function ParamSlider({
           aria-label={label}
         />
       </div>
-      <div className="flex justify-between text-[9px] font-mono text-[#626a78]">
+      <div className="flex justify-between text-[9px] font-mono text-slate-500 dark:text-[#626a78]">
         <span>REF {refVal}{unit}</span>
-        <span className={Math.abs(delta) < (max - min) * 0.04 ? 'text-[#10b981]' : 'text-[#f59e0b]'}>
+        <span className={`font-semibold ${Math.abs(delta) < (max - min) * 0.04 ? 'text-emerald-600 dark:text-[#10b981]' : 'text-amber-600 dark:text-[#f59e0b]'}`}>
           Δ {delta >= 0 ? '+' : ''}{delta.toFixed(2)}
         </span>
       </div>
@@ -908,12 +995,37 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
     ? backendMatchResult.confidence_percentage
     : activeSuspect?.gaitMatchConfidence ?? 94.2;
 
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
+
+  const primaryCyan = isLight ? '#0284c7' : CYAN;
+  const primaryAmber = isLight ? '#d97706' : AMBER;
+  const primaryRed = isLight ? '#dc2626' : RED;
+
   const verdict =
     confidence >= 90
-      ? { label: 'Positive Match', color: CYAN, chip: 'text-[#00daf3] border-[#00daf3]/30 bg-[#00daf3]/10' }
+      ? {
+          label: 'Positive Match',
+          color: primaryCyan,
+          chip: isLight
+            ? 'text-sky-800 bg-sky-50 border-sky-300 font-bold shadow-xs'
+            : 'text-[#00daf3] border-[#00daf3]/30 bg-[#00daf3]/10',
+        }
       : confidence >= 70
-      ? { label: 'Probable Match', color: AMBER, chip: 'text-[#f59e0b] border-[#f59e0b]/30 bg-[#f59e0b]/10' }
-      : { label: 'Inconclusive', color: RED, chip: 'text-[#ef4444] border-[#ef4444]/30 bg-[#ef4444]/10' };
+      ? {
+          label: 'Probable Match',
+          color: primaryAmber,
+          chip: isLight
+            ? 'text-amber-800 bg-amber-50 border-amber-300 font-bold shadow-xs'
+            : 'text-[#f59e0b] border-[#f59e0b]/30 bg-[#f59e0b]/10',
+        }
+      : {
+          label: 'Inconclusive',
+          color: primaryRed,
+          chip: isLight
+            ? 'text-red-800 bg-red-50 border-red-300 font-bold shadow-xs'
+            : 'text-[#ef4444] border-[#ef4444]/30 bg-[#ef4444]/10',
+        };
 
   // CCTV evidence candidates
   const cctvEvidences = useMemo(() => {
@@ -1029,22 +1141,22 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
   };
 
   return (
-    <div className="flex-1 bg-transparent space-y-6 overflow-y-auto max-w-7xl mx-auto w-full">
+    <div className="flex-1 bg-transparent space-y-6 max-w-7xl mx-auto w-full">
       {/* ── Sub-Header & Suspects Bar ────────────────────────────── */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-[10px] font-mono tracking-[0.2em] text-[#00daf3] mb-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00daf3] animate-pulse" />
+          <div className="flex items-center gap-2 text-[10px] font-mono tracking-[0.2em] text-[#0284c7] dark:text-[#00daf3] mb-1.5 font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0284c7] dark:bg-[#00daf3] animate-pulse" />
             VISION & GAIT // DIGITAL TWIN FORENSIC STUDIO
           </div>
-          <h1 className="text-2xl font-bold text-[#f0f2f5] tracking-tight">Biometric Kinematics Simulator</h1>
-          <p className="text-xs text-[#949ca8] mt-0.5">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-[#f0f2f5] tracking-tight">Biometric Kinematics Simulator</h1>
+          <p className="text-xs text-slate-600 dark:text-[#949ca8] mt-0.5">
             Synchronized 3D forensic overlay, clinical deficit modeling, and tactical weapon posture matching.
           </p>
         </div>
 
         {suspects.length > 0 && (
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#121418] border border-white/[0.06] overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-white dark:bg-[#121418] border border-slate-200 dark:border-white/[0.06] shadow-xs overflow-x-auto">
             {suspects.map((s) => {
               const sel = activeSuspect?.id === s.id;
               return (
@@ -1055,7 +1167,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                     setBackendMatchResult(null);
                   }}
                   className={`flex items-center gap-2 pl-1 pr-3 py-1 rounded-lg transition-all cursor-pointer shrink-0 ${
-                    sel ? 'bg-[#1b1e26] ring-1 ring-[#00daf3]/40' : 'hover:bg-white/[0.03]'
+                    sel ? 'bg-sky-50 dark:bg-[#1b1e26] ring-1 ring-sky-300 dark:ring-[#00daf3]/40 shadow-xs' : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]'
                   }`}
                 >
                   <img
@@ -1064,10 +1176,10 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                     className={`w-7 h-7 rounded-md object-cover ${sel ? '' : 'grayscale opacity-60'}`}
                   />
                   <div className="text-left">
-                    <div className={`text-xs font-semibold ${sel ? 'text-[#f0f2f5]' : 'text-[#949ca8]'}`}>
+                    <div className={`text-xs font-semibold ${sel ? 'text-slate-900 dark:text-[#f0f2f5]' : 'text-slate-600 dark:text-[#949ca8]'}`}>
                       {s.name.split(' ')[0]}
                     </div>
-                    <div className="text-[9px] font-mono text-[#626a78]">{s.gaitMatchConfidence}% gait</div>
+                    <div className="text-[9px] font-mono text-slate-500 dark:text-[#626a78]">{s.gaitMatchConfidence}% gait</div>
                   </div>
                 </button>
               );
@@ -1077,14 +1189,14 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
       </div>
 
       {/* ── MINIMALIST KINEMATIC SIMULATION CONTROLS (TIDY PILL BARS) ─── */}
-      <div className="rounded-xl bg-[#121418]/60 backdrop-blur-md border border-white/[0.06] p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="rounded-xl bg-white dark:bg-[#121418]/60 backdrop-blur-md border border-slate-200/90 dark:border-white/[0.06] p-3 flex flex-wrap items-center justify-between gap-3 text-xs shadow-xs">
         {/* 1. Injured Limb Selector */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] font-mono text-[#ef4444] font-semibold uppercase flex items-center gap-1 shrink-0">
-            <Stethoscope className="w-3 h-3 text-[#ef4444]" />
+          <span className="text-[10px] font-mono text-red-600 dark:text-[#ef4444] font-semibold uppercase flex items-center gap-1 shrink-0">
+            <Stethoscope className="w-3 h-3 text-red-600 dark:text-[#ef4444]" />
             Injured Limb:
           </span>
-          <div className="flex items-center gap-1 bg-[#0b0c0e]/80 p-1 rounded-lg border border-white/5">
+          <div className="flex items-center gap-1 bg-slate-100/90 dark:bg-[#0b0c0e]/80 p-1 rounded-lg border border-slate-200/60 dark:border-white/5">
             {[
               { id: 'LEFT_KNEE', label: 'Left Knee (Lilavati)' },
               { id: 'RIGHT_KNEE', label: 'Right Knee' },
@@ -1098,8 +1210,8 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                 onClick={() => handleSelectLimb(limb.id as SelectedLimb)}
                 className={`px-2.5 py-1 rounded text-[11px] font-mono transition-all cursor-pointer ${
                   selectedLimb === limb.id
-                    ? 'bg-[#ef4444]/20 border border-[#ef4444]/50 text-[#ef4444] font-bold'
-                    : 'text-[#949ca8] hover:text-[#f0f2f5]'
+                    ? 'bg-red-500 text-white dark:bg-[#ef4444]/20 dark:border dark:border-[#ef4444]/50 dark:text-[#ef4444] font-bold shadow-xs'
+                    : 'text-slate-600 dark:text-[#949ca8] hover:text-slate-900 dark:hover:text-[#f0f2f5]'
                 }`}
               >
                 {limb.label}
@@ -1110,11 +1222,11 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
 
         {/* 2. Tactical Weapon Modifier */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] font-mono text-[#f59e0b] font-semibold uppercase flex items-center gap-1 shrink-0">
-            <ShieldAlert className="w-3 h-3 text-[#f59e0b]" />
+          <span className="text-[10px] font-mono text-amber-600 dark:text-[#f59e0b] font-semibold uppercase flex items-center gap-1 shrink-0">
+            <ShieldAlert className="w-3 h-3 text-amber-600 dark:text-[#f59e0b]" />
             Weapon:
           </span>
-          <div className="flex items-center gap-1 bg-[#0b0c0e]/80 p-1 rounded-lg border border-white/5">
+          <div className="flex items-center gap-1 bg-slate-100/90 dark:bg-[#0b0c0e]/80 p-1 rounded-lg border border-slate-200/60 dark:border-white/5">
             {[
               { id: 'NONE', label: 'None' },
               { id: 'CONCEALED_WAIST', label: 'Concealed Waist' },
@@ -1126,8 +1238,8 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                 onClick={() => setSelectedWeapon(wp.id as WeaponType)}
                 className={`px-2.5 py-1 rounded text-[11px] font-mono transition-all cursor-pointer ${
                   selectedWeapon === wp.id
-                    ? 'bg-[#f59e0b]/20 border border-[#f59e0b]/50 text-[#f59e0b] font-bold'
-                    : 'text-[#949ca8] hover:text-[#f0f2f5]'
+                    ? 'bg-amber-500 text-white dark:bg-[#f59e0b]/20 dark:border dark:border-[#f59e0b]/50 dark:text-[#f59e0b] font-bold shadow-xs'
+                    : 'text-slate-600 dark:text-[#949ca8] hover:text-slate-900 dark:hover:text-[#f0f2f5]'
                 }`}
               >
                 {wp.label}
@@ -1138,11 +1250,11 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
 
         {/* 3. Obstacle Selection */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] font-mono text-[#00daf3] font-semibold uppercase flex items-center gap-1 shrink-0">
-            <Box className="w-3 h-3 text-[#00daf3]" />
+          <span className="text-[10px] font-mono text-[#0284c7] dark:text-[#00daf3] font-semibold uppercase flex items-center gap-1 shrink-0">
+            <Box className="w-3 h-3 text-[#0284c7] dark:text-[#00daf3]" />
             Hurdle:
           </span>
-          <div className="flex items-center gap-1 bg-[#0b0c0e]/80 p-1 rounded-lg border border-white/5">
+          <div className="flex items-center gap-1 bg-slate-100/90 dark:bg-[#0b0c0e]/80 p-1 rounded-lg border border-slate-200/60 dark:border-white/5">
             {[
               { id: 'NONE', label: 'None' },
               { id: 'CURB', label: '12cm Curb' },
@@ -1153,8 +1265,8 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                 onClick={() => setSelectedObstacle(obs.id as ObstacleType)}
                 className={`px-2.5 py-1 rounded text-[11px] font-mono transition-all cursor-pointer ${
                   selectedObstacle === obs.id
-                    ? 'bg-[#00daf3]/20 border border-[#00daf3]/50 text-[#00daf3] font-bold'
-                    : 'text-[#949ca8] hover:text-[#f0f2f5]'
+                    ? 'bg-[#052659] text-white dark:bg-[#00daf3]/20 dark:border dark:border-[#00daf3]/50 dark:text-[#00daf3] font-bold shadow-xs'
+                    : 'text-slate-600 dark:text-[#949ca8] hover:text-slate-900 dark:hover:text-[#f0f2f5]'
                 }`}
               >
                 {obs.label}
@@ -1168,7 +1280,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* HERO 3D VIEWPORT (8 cols) */}
         <Panel className="lg:col-span-8 overflow-hidden flex flex-col">
-          <div className="relative h-[510px] bg-[radial-gradient(ellipse_at_50%_70%,rgba(0,218,243,0.08),transparent_60%)] overflow-hidden">
+          <div className="relative h-[510px] bg-gradient-to-b from-[#f8fafc] via-[#f1f5f9] to-[#e8eef6] dark:bg-[radial-gradient(ellipse_at_50%_70%,rgba(0,218,243,0.08),transparent_60%)] dark:bg-[#07090d] overflow-hidden select-none">
             {/* 3D Kinematic Walker Canvas */}
             <GaitScene3D
               params={params}
@@ -1178,36 +1290,41 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
               weapon={selectedWeapon}
               obstacle={selectedObstacle}
               limb={selectedLimb}
+              theme={theme}
               onTick={setPhase}
             />
 
             {/* Top Viewport Header Overlay */}
             <div className="absolute top-4 left-4 right-4 flex items-start justify-between pointer-events-none z-20">
-              <div className="pointer-events-auto bg-[#0b0c0e]/80 backdrop-blur px-3 py-1.5 rounded-xl border border-white/10">
-                <div className="flex items-center gap-2 text-[10px] font-mono text-[#00daf3]">
+              <div className="pointer-events-auto bg-white/90 dark:bg-[#0b0c0e]/80 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/10 shadow-sm">
+                <div className="flex items-center gap-2 text-[10px] font-mono text-[#052659] dark:text-[#00daf3]">
                   <Box className="w-3.5 h-3.5" />
                   <span className="font-bold">3D KINEMATICS SIMULATOR</span>
-                  <span className="text-[#626a78]">|</span>
-                  <span className="text-[#949ca8]">
+                  <span className="text-slate-300 dark:text-[#626a78]">|</span>
+                  <span className="text-slate-600 dark:text-[#949ca8]">
                     {activeCctvEvidence?.tagNumber || 'CAM-04'} // F#{frame}
                   </span>
                 </div>
               </div>
 
               {/* Viewport Display Controls (Ghost & Trail) */}
-              <div className="flex items-center gap-2 pointer-events-auto bg-[#0b0c0e]/80 backdrop-blur px-3 py-1.5 rounded-xl border border-white/10 text-xs">
+              <div className="flex items-center gap-1.5 pointer-events-auto bg-white/90 dark:bg-[#0b0c0e]/80 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/10 shadow-sm text-xs">
                 <button
                   onClick={() => setShowGhost(!showGhost)}
-                  className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer transition-colors ${
-                    showGhost ? 'text-[#f59e0b] bg-[#f59e0b]/15 border border-[#f59e0b]/30' : 'text-[#626a78]'
+                  className={`px-2.5 py-1 rounded text-[10px] font-mono cursor-pointer transition-all ${
+                    showGhost
+                      ? 'text-amber-800 bg-amber-100/90 border border-amber-300 dark:text-[#f59e0b] dark:bg-[#f59e0b]/15 dark:border-[#f59e0b]/30 font-bold shadow-xs'
+                      : 'text-slate-500 hover:text-slate-900 dark:text-[#626a78] dark:hover:text-[#f0f2f5]'
                   }`}
                 >
                   Ref Ghost
                 </button>
                 <button
                   onClick={() => setShowTrail(!showTrail)}
-                  className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer transition-colors ${
-                    showTrail ? 'text-[#00daf3] bg-[#00daf3]/15 border border-[#00daf3]/30' : 'text-[#626a78]'
+                  className={`px-2.5 py-1 rounded text-[10px] font-mono cursor-pointer transition-all ${
+                    showTrail
+                      ? 'text-sky-800 bg-sky-100/90 border border-sky-300 dark:text-[#00daf3] dark:bg-[#00daf3]/15 dark:border-[#00daf3]/30 font-bold shadow-xs'
+                      : 'text-slate-500 hover:text-slate-900 dark:text-[#626a78] dark:hover:text-[#f0f2f5]'
                   }`}
                 >
                   Trail
@@ -1247,27 +1364,27 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
             </div>
 
             {/* Live joint telemetry readouts */}
-            <div className="absolute bottom-16 left-4 grid grid-cols-2 gap-x-5 gap-y-1 text-[10px] font-mono pointer-events-none z-20 bg-[#0b0c0e]/75 backdrop-blur px-2.5 py-1 rounded-lg border border-white/5">
-              <span className="text-[#626a78]">L.KNEE</span>
-              <span className={selectedLimb === 'LEFT_KNEE' ? 'text-[#ef4444] font-bold' : 'text-[#f0f2f5]'}>
+            <div className="absolute bottom-16 left-4 grid grid-cols-2 gap-x-5 gap-y-1 text-[10px] font-mono pointer-events-none z-20 bg-white/95 dark:bg-[#0b0c0e]/75 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/90 dark:border-white/5 shadow-md">
+              <span className="text-slate-500 dark:text-[#626a78] font-medium">L.KNEE</span>
+              <span className={selectedLimb === 'LEFT_KNEE' ? 'text-red-600 dark:text-[#ef4444] font-bold' : 'text-slate-800 dark:text-[#f0f2f5] font-semibold'}>
                 {leftKnee.toFixed(1)}°
               </span>
-              <span className="text-[#626a78]">R.KNEE</span>
-              <span className={selectedLimb === 'RIGHT_KNEE' ? 'text-[#ef4444] font-bold' : 'text-[#f0f2f5]'}>
+              <span className="text-slate-500 dark:text-[#626a78] font-medium">R.KNEE</span>
+              <span className={selectedLimb === 'RIGHT_KNEE' ? 'text-red-600 dark:text-[#ef4444] font-bold' : 'text-slate-800 dark:text-[#f0f2f5] font-semibold'}>
                 {rightKnee.toFixed(1)}°
               </span>
-              <span className="text-[#626a78]">VELOCITY</span>
-              <span className="text-[#f0f2f5]">{velocity.toFixed(2)} m/s</span>
-              <span className="text-[#626a78]">CYCLE</span>
-              <span className="text-[#f0f2f5]">{(phase * 100).toFixed(0)}%</span>
+              <span className="text-slate-500 dark:text-[#626a78] font-medium">VELOCITY</span>
+              <span className="text-slate-800 dark:text-[#f0f2f5] font-semibold">{velocity.toFixed(2)} m/s</span>
+              <span className="text-slate-500 dark:text-[#626a78] font-medium">CYCLE</span>
+              <span className="text-slate-800 dark:text-[#f0f2f5] font-semibold">{(phase * 100).toFixed(0)}%</span>
             </div>
 
             {/* Bottom Transport Bar */}
-            <div className="absolute bottom-0 inset-x-0 px-4 py-2.5 flex items-center justify-between gap-3 bg-gradient-to-t from-[#0b0c0e] via-[#0b0c0e]/90 to-transparent z-20">
+            <div className="absolute bottom-0 inset-x-0 px-4 py-2.5 flex items-center justify-between gap-3 bg-gradient-to-t from-white via-white/95 to-transparent dark:from-[#0b0c0e] dark:via-[#0b0c0e]/90 dark:to-transparent z-20 border-t border-slate-200/60 dark:border-transparent">
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setIsPlaying(!isPlaying)}
-                  className="w-8 h-8 grid place-items-center rounded-full bg-[#00daf3] text-[#05282e] cursor-pointer hover:scale-105 transition-transform"
+                  className="w-8 h-8 grid place-items-center rounded-full bg-gradient-to-r from-[#052659] to-[#0a418f] dark:from-[#00daf3] dark:to-[#00b5cc] text-white dark:text-[#05282e] shadow-md hover:scale-105 transition-all cursor-pointer"
                   aria-label={isPlaying ? 'Pause' : 'Play'}
                 >
                   {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
@@ -1278,15 +1395,15 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                     { l: 'R-LEG', st: rightStance },
                   ].map((f) => (
                     <div key={f.l} className="flex-1 flex items-center gap-1.5">
-                      <span className="text-[9px] font-mono text-[#626a78] w-7">{f.l}</span>
-                      <div className="flex-1 h-1.5 rounded-full bg-[#1b1e26] overflow-hidden">
+                      <span className="text-[9px] font-mono text-slate-500 dark:text-[#626a78] w-7 font-medium">{f.l}</span>
+                      <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-[#1b1e26] overflow-hidden">
                         <div
                           className={`h-full transition-all duration-150 ${
-                            f.st ? 'w-full bg-[#00daf3]/70' : 'w-1/3 bg-[#f59e0b]/70'
+                            f.st ? 'w-full bg-[#0284c7] dark:bg-[#00daf3]/70' : 'w-1/3 bg-[#d97706] dark:bg-[#f59e0b]/70'
                           }`}
                         />
                       </div>
-                      <span className={`text-[8px] font-mono w-9 ${f.st ? 'text-[#00daf3]' : 'text-[#f59e0b]'}`}>
+                      <span className={`text-[8px] font-mono w-9 font-bold ${f.st ? 'text-[#0284c7] dark:text-[#00daf3]' : 'text-[#d97706] dark:text-[#f59e0b]'}`}>
                         {f.st ? 'STANCE' : 'SWING'}
                       </span>
                     </div>
@@ -1295,13 +1412,14 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
               </div>
 
               {/* Acoustic & Audio Forensics Bar */}
-              <div className="flex items-center gap-2 bg-[#0b0c0e]/85 backdrop-blur px-2.5 py-1 rounded-xl border border-white/10">
+              <div className="flex items-center gap-2 bg-white/90 dark:bg-[#0b0c0e]/85 backdrop-blur px-2.5 py-1 rounded-xl border border-slate-200/80 dark:border-white/10 shadow-xs">
                 <button
+                  type="button"
                   onClick={() => setAudioMuted(!audioMuted)}
-                  className="text-[#626a78] hover:text-[#00daf3] transition-colors cursor-pointer"
+                  className="text-slate-500 dark:text-[#626a78] hover:text-[#0284c7] dark:hover:text-[#00daf3] transition-colors cursor-pointer"
                   title={audioMuted ? 'Unmute CCTV Audio Stream' : 'Mute CCTV Audio Stream'}
                 >
-                  {audioMuted ? <VolumeX className="w-3.5 h-3.5 text-[#ef4444]" /> : <Volume2 className="w-3.5 h-3.5 text-[#00daf3]" />}
+                  {audioMuted ? <VolumeX className="w-3.5 h-3.5 text-[#ef4444]" /> : <Volume2 className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#00daf3]" />}
                 </button>
 
                 {/* 12-bar animated mini visualizer */}
@@ -1310,18 +1428,18 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                     <div
                       key={i}
                       className={`flex-1 rounded-xs transition-all duration-75 ${
-                        audioMuted ? 'bg-[#626a78]/30' : 'bg-gradient-to-t from-[#00daf3] to-[#38bdf8]'
+                        audioMuted ? 'bg-slate-300 dark:bg-[#626a78]/30' : 'bg-gradient-to-t from-[#0284c7] to-[#38bdf8] dark:from-[#00daf3] dark:to-[#38bdf8]'
                       }`}
                       style={{ height: `${Math.max(2, Math.min(14, h))}px` }}
                     />
                   ))}
                 </div>
 
-                <div className="text-[9px] font-mono text-[#949ca8] flex items-center gap-2 border-l border-white/10 pl-2">
-                  <span className="hidden md:inline">SNR: <strong className="text-[#f0f2f5]">28.4 dB</strong></span>
-                  <span className="hidden lg:inline text-[#626a78]">|</span>
-                  <span>CAD: <strong className="text-[#00daf3]">{(cadence / 60).toFixed(2)} Hz</strong></span>
-                  <span className="hidden lg:inline text-[#626a78]">|</span>
+                <div className="text-[9px] font-mono text-slate-500 dark:text-[#949ca8] flex items-center gap-2 border-l border-slate-200 dark:border-white/10 pl-2">
+                  <span className="hidden md:inline">SNR: <strong className="text-slate-800 dark:text-[#f0f2f5]">28.4 dB</strong></span>
+                  <span className="hidden lg:inline text-slate-400 dark:text-[#626a78]">|</span>
+                  <span>CAD: <strong className="text-[#0284c7] dark:text-[#00daf3]">{(cadence / 60).toFixed(2)} Hz</strong></span>
+                  <span className="hidden lg:inline text-slate-400 dark:text-[#626a78]">|</span>
                   <span className="flex items-center gap-1 text-[#10b981]">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse" />
                     <span className="hidden sm:inline">NO CLIP</span>
@@ -1329,7 +1447,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                 </div>
               </div>
 
-              <span className="text-[10px] font-mono text-[#949ca8] shrink-0">F#{frame}</span>
+              <span className="text-[10px] font-mono text-slate-600 dark:text-[#949ca8] font-semibold shrink-0">F#{frame}</span>
             </div>
           </div>
         </Panel>
@@ -1338,14 +1456,14 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
         <Panel className="lg:col-span-4 p-5 flex flex-col justify-between">
           <div>
             <Eyebrow
-              icon={<Fingerprint className="w-3.5 h-3.5 text-[#00daf3]" />}
+              icon={<Fingerprint className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#00daf3]" />}
               right={
                 activeSuspect && (
                   <span
-                    className={`text-[9px] font-mono px-2 py-0.5 rounded border ${
+                    className={`text-[9px] font-mono px-2 py-0.5 rounded-md border font-semibold ${
                       activeSuspect.threatLevel === 'CRITICAL'
-                        ? 'bg-[#ef4444]/10 text-[#ef4444] border-[#ef4444]/30'
-                        : 'bg-[#f59e0b]/10 text-[#f59e0b] border-[#f59e0b]/30'
+                        ? 'bg-red-50 text-red-700 border-red-200 dark:bg-[#ef4444]/10 dark:text-[#ef4444] dark:border-[#ef4444]/30'
+                        : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-[#f59e0b]/10 dark:text-[#f59e0b] dark:border-[#f59e0b]/30'
                     }`}
                   >
                     {activeSuspect.threatLevel}
@@ -1357,37 +1475,37 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
             </Eyebrow>
 
             <div className="relative mx-auto my-4 flex items-center justify-center">
-              <ConfidenceRing value={confidence} color={verdict.color} />
+              <ConfidenceRing value={confidence} color={verdict.color} theme={theme} />
               <div className="absolute inset-0 grid place-items-center text-center">
                 <div>
-                  <div className="text-3xl font-bold font-mono text-[#f0f2f5] leading-none">
+                  <div className="text-3xl font-bold font-mono text-slate-900 dark:text-[#f0f2f5] leading-none">
                     {confidence.toFixed(1)}
-                    <span className="text-base text-[#626a78]">%</span>
+                    <span className="text-base text-slate-400 dark:text-[#626a78]">%</span>
                   </div>
-                  <div className="text-[9px] font-mono tracking-widest text-[#626a78] mt-1">CONFIDENCE</div>
+                  <div className="text-[9px] font-mono tracking-widest text-slate-500 dark:text-[#626a78] mt-1 font-semibold">CONFIDENCE</div>
                 </div>
               </div>
             </div>
 
             <div className="flex justify-center">
-              <div className={`text-[11px] font-mono uppercase tracking-wider px-3 py-1 rounded-full border ${verdict.chip}`}>
+              <div className={`text-[11px] font-mono uppercase tracking-wider px-3.5 py-1 rounded-full border ${verdict.chip}`}>
                 {verdict.label}
               </div>
             </div>
 
             {activeSuspect && (
-              <div className="mt-4 flex items-center gap-3 p-3 rounded-xl bg-[#0b0c0e]/50 border border-white/[0.04]">
+              <div className="mt-4 flex items-center gap-3 p-3 rounded-xl bg-slate-50/80 dark:bg-[#0b0c0e]/50 border border-slate-200/80 dark:border-white/[0.04] shadow-xs">
                 <img
                   src={activeSuspect.avatarUrl}
                   alt={activeSuspect.name}
                   className="w-10 h-10 rounded-lg object-cover grayscale"
                 />
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#f0f2f5] truncate">{activeSuspect.name}</div>
-                  <div className="text-[10px] font-mono text-[#00daf3] truncate">"{activeSuspect.alias}"</div>
-                  <div className="text-[9px] font-mono text-[#626a78]">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-[#f0f2f5] truncate">{activeSuspect.name}</div>
+                  <div className="text-[10px] font-mono text-[#0284c7] dark:text-[#00daf3] font-semibold truncate">"{activeSuspect.alias}"</div>
+                  <div className="text-[9px] font-mono text-slate-500 dark:text-[#626a78]">
                     ALIBI{' '}
-                    <span className={activeSuspect.alibiStatus === 'BUSTED_SMT' ? 'text-[#ef4444]' : 'text-[#f59e0b]'}>
+                    <span className={`font-semibold ${activeSuspect.alibiStatus === 'BUSTED_SMT' ? 'text-red-600 dark:text-[#ef4444]' : 'text-amber-600 dark:text-[#f59e0b]'}`}>
                       {activeSuspect.alibiStatus.replace(/_/g, ' ')}
                     </span>
                   </div>
@@ -1396,26 +1514,26 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
             )}
 
             {/* 4-Component Mathematical Decomposition */}
-            <div className="mt-4 space-y-2">
-              <div className="flex items-center justify-between text-[10px] font-mono text-[#626a78]">
+            <div className="mt-4 space-y-2.5">
+              <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-[#626a78]">
                 <span>4-COMPONENT DECAY SIMILARITY</span>
-                <span className="text-[#00daf3]">WEIGHTED</span>
+                <span className="text-[#0284c7] dark:text-[#00daf3] font-bold">WEIGHTED</span>
               </div>
 
               {[
-                { label: 'Joint Dynamics Sim (40%)', value: decomposition.joint, color: CYAN },
-                { label: 'Stride Decay Sim (30%)', value: decomposition.stride, color: CYAN },
-                { label: 'Torso Lean Sim (20%)', value: decomposition.torso, color: AMBER },
-                { label: 'Cadence Sim (10%)', value: decomposition.cadence, color: AMBER },
+                { label: 'Joint Dynamics Sim (40%)', value: decomposition.joint, color: primaryCyan },
+                { label: 'Stride Decay Sim (30%)', value: decomposition.stride, color: primaryCyan },
+                { label: 'Torso Lean Sim (20%)', value: decomposition.torso, color: primaryAmber },
+                { label: 'Cadence Sim (10%)', value: decomposition.cadence, color: primaryAmber },
               ].map((s) => (
                 <div key={s.label}>
                   <div className="flex justify-between text-[10px] mb-1">
-                    <span className="text-[#949ca8]">{s.label}</span>
+                    <span className="text-slate-600 dark:text-[#949ca8] font-medium">{s.label}</span>
                     <span className="font-mono font-semibold" style={{ color: s.color }}>
                       {s.value}%
                     </span>
                   </div>
-                  <div className="h-1 rounded-full bg-[#1b1e26] overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-slate-100 dark:bg-[#1b1e26] overflow-hidden border border-slate-200/50 dark:border-transparent">
                     <div
                       className="h-full rounded-full transition-all duration-700"
                       style={{ width: `${s.value}%`, background: s.color }}
@@ -1425,7 +1543,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
               ))}
 
               <div className="flex justify-between items-center text-[10px] font-mono pt-1">
-                <span className="text-[#949ca8]">Step Symmetry Ratio</span>
+                <span className="text-slate-600 dark:text-[#949ca8] font-medium">Step Symmetry Ratio</span>
                 <span className={`font-semibold ${decomposition.symmetry < 0.90 ? 'text-[#ef4444]' : 'text-[#10b981]'}`}>
                   {decomposition.symmetry.toFixed(2)} {decomposition.symmetry < 0.90 ? '(ASYMMETRIC LIMP)' : '(BALANCED)'}
                 </span>
@@ -1472,14 +1590,14 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
             </div>
           </div>
 
-          <div className="mt-4 pt-3 text-[10px] font-mono text-[#626a78] border-t border-white/[0.05] flex justify-between items-center">
+          <div className="mt-4 pt-3 text-[10px] font-mono text-slate-500 dark:text-[#626a78] border-t border-slate-200/80 dark:border-white/[0.05] flex justify-between items-center">
             <span>
               COSINE SIM{' '}
-              <span className="text-[#00daf3]">
+              <span className="text-[#0284c7] dark:text-[#00daf3] font-bold">
                 {backendMatchResult?.cosine_similarity ?? +(confidence / 100).toFixed(4)}
               </span>
             </span>
-            <span className="text-[#949ca8]">
+            <span className="text-slate-700 dark:text-[#949ca8] font-semibold">
               {backendMatchResult?.match_verdict?.replace(/_/g, ' ') ?? verdict.label.toUpperCase()}
             </span>
           </div>
@@ -1491,13 +1609,13 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
         {/* Knee Flexion Profile Chart (6 cols) */}
         <Panel className="lg:col-span-6 p-4 space-y-3">
           <Eyebrow
-            icon={<Activity className="w-3.5 h-3.5 text-[#00daf3]" />}
-            right={<span className="text-[9px] font-mono text-[#626a78]">KNEE FLEXION CURVE // DEG</span>}
+            icon={<Activity className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#00daf3]" />}
+            right={<span className="text-[9px] font-mono text-slate-500 dark:text-[#626a78]">KNEE FLEXION CURVE // DEG</span>}
           >
             Kinematic Profile Comparison
           </Eyebrow>
 
-          <KneeChart phase={phase} params={params} />
+          <KneeChart phase={phase} params={params} theme={theme} />
 
           <div className="grid grid-cols-3 gap-2 pt-1">
             {[
@@ -1505,16 +1623,19 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
               { k: 'Gait Cycle', v: `${(120 / cadence).toFixed(2)}s` },
               { k: 'Forward Speed', v: `${velocity.toFixed(2)} m/s` },
             ].map((m) => (
-              <div key={m.k} className="rounded-lg bg-[#0b0c0e]/50 border border-white/[0.04] px-2.5 py-1.5">
-                <div className="text-[9px] font-mono uppercase text-[#626a78]">{m.k}</div>
-                <div className="text-xs font-mono text-[#f0f2f5]">{m.v}</div>
+              <div
+                key={m.k}
+                className="rounded-lg bg-slate-50 dark:bg-[#0b0c0e]/50 border border-slate-200/80 dark:border-white/[0.04] px-2.5 py-1.5 transition-colors"
+              >
+                <div className="text-[9px] font-mono uppercase text-slate-500 dark:text-[#626a78]">{m.k}</div>
+                <div className="text-xs font-mono font-bold text-slate-800 dark:text-[#f0f2f5]">{m.v}</div>
               </div>
             ))}
           </div>
 
-          <div className="rounded-lg bg-[#ef4444]/5 border border-[#ef4444]/15 p-2 text-[10px] font-mono text-[#ef4444] flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <Stethoscope className="w-3.5 h-3.5 text-[#ef4444]" />
+          <div className="rounded-lg bg-red-50 dark:bg-[#ef4444]/5 border border-red-200 dark:border-[#ef4444]/15 p-2 text-[10px] font-mono text-red-600 dark:text-[#ef4444] flex items-center justify-between">
+            <span className="flex items-center gap-1.5 font-medium">
+              <Stethoscope className="w-3.5 h-3.5 text-red-600 dark:text-[#ef4444]" />
               {selectedLimb === 'LEFT_KNEE'
                 ? 'LILAVATI ACL DEFICIT: 34.2° (21.8° EXT. DEFICIT)'
                 : selectedLimb === 'RIGHT_KNEE'
@@ -1525,20 +1646,20 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                 ? 'POSTURAL KYPHOSIS / FORWARD LEAN'
                 : 'HEALTHY SYMMETRIC BASELINE'}
             </span>
-            <span className="text-[#949ca8]">DR. V. MERCHANT</span>
+            <span className="text-slate-500 dark:text-[#949ca8] font-semibold">DR. V. MERCHANT</span>
           </div>
         </Panel>
 
         {/* Tactile Biometric Sliders & Match Button (6 cols) */}
         <Panel className="lg:col-span-6 p-4 space-y-3.5">
           <Eyebrow
-            icon={<Cpu className="w-3.5 h-3.5 text-[#00daf3]" />}
+            icon={<Cpu className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#00daf3]" />}
             right={
               <div className="flex items-center gap-1.5">
                 {onSwitchToIntake && (
                   <button
                     onClick={onSwitchToIntake}
-                    className="text-[9px] font-mono px-2 py-0.5 rounded border border-white/10 text-[#949ca8] hover:text-[#f0f2f5] cursor-pointer"
+                    className="text-[9px] font-mono px-2 py-0.5 rounded border border-slate-200 dark:border-white/10 text-slate-600 dark:text-[#949ca8] hover:text-slate-900 dark:hover:text-[#f0f2f5] bg-slate-100 dark:bg-white/[0.04] cursor-pointer transition-colors"
                   >
                     INTAKE
                   </button>
@@ -1549,7 +1670,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                     onChange={(e) => {
                       setSelectedCctvTag(e.target.value);
                     }}
-                    className="bg-[#0b0c0e]/80 border border-white/10 rounded px-1.5 py-0.5 text-[9px] font-mono text-[#00daf3] outline-none cursor-pointer"
+                    className="bg-white dark:bg-[#0b0c0e]/80 border border-slate-200 dark:border-white/10 rounded px-1.5 py-0.5 text-[9px] font-mono text-[#0284c7] dark:text-[#00daf3] outline-none cursor-pointer"
                   >
                     {cctvEvidences.map((ev) => (
                       <option key={ev.id} value={ev.tagNumber}>{ev.tagNumber}</option>
@@ -1566,7 +1687,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                 <button
                   onClick={() => videoInputRef.current?.click()}
                   disabled={isUploadingVideo}
-                  className="text-[9px] font-mono px-2 py-0.5 rounded border border-[#00daf3]/30 text-[#00daf3] bg-[#00daf3]/10 hover:bg-[#00daf3]/20 flex items-center gap-1 cursor-pointer"
+                  className="text-[9px] font-mono px-2 py-0.5 rounded border border-[#0284c7]/30 dark:border-[#00daf3]/30 text-[#0284c7] dark:text-[#00daf3] bg-[#0284c7]/10 dark:bg-[#00daf3]/10 hover:bg-[#0284c7]/20 dark:hover:bg-[#00daf3]/20 flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   {isUploadingVideo ? <Loader2 className="w-2.5 h-2.5 animate-spin" /> : <Upload className="w-2.5 h-2.5" />}
                   UPLOAD CCTV
@@ -1587,6 +1708,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
               step={0.01}
               ref={REFERENCE.stride}
               onChange={setStrideLength}
+              theme={theme}
             />
             <ParamSlider
               label="Cadence"
@@ -1597,6 +1719,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
               step={0.5}
               ref={REFERENCE.cadence}
               onChange={setCadence}
+              theme={theme}
             />
             <ParamSlider
               label="Torso lean"
@@ -1607,6 +1730,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
               step={0.1}
               ref={REFERENCE.lean}
               onChange={setTorsoLean}
+              theme={theme}
             />
             <ParamSlider
               label="Knee flexion"
@@ -1617,7 +1741,8 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
               step={0.1}
               ref={REFERENCE.knee}
               onChange={setKneeFlexion}
-              accent={RED}
+              accent={theme === 'light' ? '#dc2626' : RED}
+              theme={theme}
             />
           </div>
 
@@ -1625,7 +1750,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
             <button
               onClick={handleRunBackendGaitMatch}
               disabled={isMatching}
-              className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl bg-[#00daf3] text-[#05282e] text-xs font-semibold cursor-pointer hover:shadow-[0_0_24px_rgba(0,218,243,0.35)] transition-all disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl bg-gradient-to-r from-[#052659] to-[#0a418f] dark:from-[#00daf3] dark:to-[#00b5cc] text-white dark:text-[#05282e] text-xs font-semibold cursor-pointer shadow-sm hover:shadow-[0_4px_16px_rgba(5,38,89,0.2)] dark:hover:shadow-[0_0_24px_rgba(0,218,243,0.35)] transition-all disabled:opacity-50"
             >
               <ScanLine className={`w-3.5 h-3.5 ${isMatching ? 'animate-spin' : ''}`} />
               {isMatching ? 'Running Cosine ML...' : 'Run ML Gait Match'}
@@ -1637,7 +1762,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
                 setSelectedObstacle('NONE');
                 setBackendMatchResult(null);
               }}
-              className="px-3 rounded-xl border border-white/10 text-[#949ca8] hover:text-[#f0f2f5] cursor-pointer"
+              className="px-3 rounded-xl border border-slate-200 dark:border-white/10 text-slate-500 dark:text-[#949ca8] hover:text-slate-900 dark:hover:text-[#f0f2f5] hover:bg-slate-100 dark:hover:bg-white/[0.04] cursor-pointer transition-colors"
               title="Reset parameters to Lilavati reference"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -1647,12 +1772,12 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
       </div>
 
       {/* Forensic Corroboration Note */}
-      <Panel className="p-3.5 flex gap-3 items-center text-xs">
-        <ShieldCheck className="w-4 h-4 text-[#00daf3] shrink-0" />
-        <span className="text-[#949ca8]">
-          <strong className="text-[#f0f2f5]">Forensic Assessment:</strong> The signature with{' '}
-          <strong className="text-[#ef4444]">{kneeFlexion.toFixed(1)}°</strong> knee flexion and{' '}
-          <strong className="text-[#f0f2f5]">{strideLength.toFixed(2)}m</strong> stride corroborates Sameer Khan's Lilavati surgical autograft records. Admissible under Indian Evidence Act Sec 65B & 45.
+      <Panel className="p-3.5 flex gap-3 items-center text-xs bg-slate-50/70 dark:bg-[#121418]/70 border-slate-200/80 dark:border-white/[0.06]">
+        <ShieldCheck className="w-4 h-4 text-[#0284c7] dark:text-[#00daf3] shrink-0" />
+        <span className="text-slate-600 dark:text-[#949ca8]">
+          <strong className="text-slate-900 dark:text-[#f0f2f5]">Forensic Assessment:</strong> The signature with{' '}
+          <strong className="text-red-600 dark:text-[#ef4444]">{kneeFlexion.toFixed(1)}°</strong> knee flexion and{' '}
+          <strong className="text-slate-900 dark:text-[#f0f2f5]">{strideLength.toFixed(2)}m</strong> stride corroborates Sameer Khan's Lilavati surgical autograft records. Admissible under Indian Evidence Act Sec 65B & 45.
         </span>
       </Panel>
     </div>

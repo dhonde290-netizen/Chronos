@@ -1,8 +1,10 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class="light">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/chronos-symbol.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CHRONOS // Forensic Intelligence</title>
     <!-- Google Fonts: Inter, Space Grotesk & JetBrains Mono -->
@@ -14,19 +16,14 @@
     <script>
       (function() {
         try {
-          var saved = localStorage.getItem('chronos_theme');
-          if (saved === 'light') {
-            document.documentElement.classList.remove('dark');
-            document.documentElement.classList.add('light');
-          } else {
-            document.documentElement.classList.remove('light');
-            document.documentElement.classList.add('dark');
-          }
+          localStorage.setItem('chronos_theme', 'light');
         } catch (e) {}
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
       })();
     </script>
   </head>
-  <body class="bg-[#0b0c0e] text-[#e2e4e9] antialiased selection:bg-[#00daf3]/20 selection:text-[#00daf3] min-h-screen">
+  <body class="bg-[#d1deea] text-[#021024] antialiased selection:bg-[#C1E8FF] selection:text-[#052659] min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
