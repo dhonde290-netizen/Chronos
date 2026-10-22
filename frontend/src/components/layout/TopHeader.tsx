@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useCase } from '../../context/CaseContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import { BrainCircuit, Shield, LogOut, User, Sun, Moon } from 'lucide-react';
+import { BrainCircuit, LogOut, User, Sun, Moon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export const TopHeader: React.FC = () => {
@@ -45,14 +45,23 @@ export const TopHeader: React.FC = () => {
               navigate('/cases');
             }
           }}
-          className="flex items-center space-x-2 hover:opacity-85 transition-opacity group shrink-0"
+          className="flex items-center space-x-3 hover:opacity-90 transition-opacity group shrink-0"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00daf3]/20 to-transparent border border-[#00daf3]/30 flex items-center justify-center text-[#00daf3] shadow-[0_0_20px_rgba(0,218,243,0.15)] group-hover:shadow-[0_0_25px_rgba(0,218,243,0.25)] transition-all">
-            <Shield className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-xl overflow-hidden bg-black/60 border border-[#00daf3]/40 flex items-center justify-center shadow-[0_0_20px_rgba(0,218,243,0.25)] group-hover:shadow-[0_0_28px_rgba(0,218,243,0.45)] group-hover:border-[#00daf3]/70 transition-all">
+            <img 
+              src="/chronos-symbol.png" 
+              alt="CHRONOS" 
+              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" 
+            />
           </div>
-          <span className="font-extrabold text-lg text-[#f0f2f5] tracking-tight hidden sm:inline">
-            CHRONOS
-          </span>
+          <div className="flex flex-col text-left">
+            <span className="font-extrabold text-base text-[#f0f2f5] tracking-wider leading-none">
+              CHRONOS
+            </span>
+            <span className="text-[9px] font-mono text-[#00daf3] tracking-widest uppercase leading-tight mt-0.5">
+              Forensic OS
+            </span>
+          </div>
         </button>
       </div>
 

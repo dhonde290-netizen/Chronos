@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/chronos-logo.png" alt="Project CHRONOS" width="380" />
+</p>
+
 # Project CHRONOS 🛡️⏱️
 > **CHRONOS**: **C**hronological **H**eterogeneous **R**econstruction, **O**bject-oriented **N**etwork **O**rchestration & **S**ynthesis System
 > *An Autonomous Physical & Digital Forensic Intelligence Platform (Forensic PWA)*
