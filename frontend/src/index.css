@@ -31,8 +31,8 @@
     scroll-behavior: smooth;
   }
   body {
-    background-color: #0b0c0e;
-    color: #e2e4e9;
+    background-color: #d1deea;
+    color: #021024;
     font-family: var(--font-sans);
     letter-spacing: -0.01em;
     line-height: 1.6;
@@ -44,7 +44,7 @@
   /* Headings: Futuristic & Sharp */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    color: #ffffff;
+    color: #021024;
   }
   
   h1 { 
@@ -80,22 +80,25 @@
   }
 }
 
-/* Sleek Minimal Scrollbar with Smooth Transition */
+/* Sleek Minimal Floating Scrollbar with Smooth Transitions */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 8px !important;
+  height: 8px !important;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0c0e;
+  background: transparent !important;
 }
 ::-webkit-scrollbar-thumb {
-  background: #232732;
-  border-radius: 9999px;
-  transition: background 0.25s ease, box-shadow 0.25s ease;
+  background-color: rgba(125, 160, 202, 0.55) !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  transition: background-color 0.2s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #00daf3;
-  box-shadow: 0 0 8px rgba(0, 218, 243, 0.4);
+  background-color: #052659 !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
 }
 
 /* Clean Soft Glass */
@@ -113,49 +116,11 @@
 }
 
 /* ==========================================================================
-   CHRONOS THEME TOKENS (DARK & LIGHT)
+   CHRONOS THEME TOKENS (LIGHT ONLY - PERMANENT)
    ========================================================================== */
 
 :root,
-html.dark {
-  color-scheme: dark;
-  --theme-bg-app: #0e0e0e;
-  --theme-bg-surface: #0b0c0e;
-  --theme-bg-card: #121418;
-  --theme-bg-elevated: #181b22;
-  --theme-bg-panel: #0e1015;
-  --theme-bg-terminal: #0a0b0d;
-
-  --theme-text-primary: #f0f2f5;
-  --theme-text-secondary: #e2e4e9;
-  --theme-text-muted: #949ca8;
-  --theme-text-dim: #626a78;
-
-  --theme-border-subtle: rgba(255, 255, 255, 0.05);
-  --theme-border-strong: rgba(255, 255, 255, 0.1);
-  --theme-border-grid: #232732;
-
-  --theme-cyan: #00daf3;
-  --theme-cyan-dim: rgba(0, 218, 243, 0.12);
-  --theme-cyan-border: rgba(0, 218, 243, 0.3);
-
-  --theme-emerald: #10b981;
-  --theme-emerald-dim: rgba(16, 185, 129, 0.12);
-
-  --theme-amber: #f59e0b;
-  --theme-amber-dim: rgba(245, 158, 11, 0.12);
-
-  --theme-red: #ef4444;
-  --theme-red-dim: rgba(239, 68, 68, 0.12);
-
-  --theme-violet: #8b5cf6;
-  --theme-violet-dim: rgba(139, 92, 246, 0.12);
-
-  --theme-scrollbar-track: #0b0c0e;
-  --theme-scrollbar-thumb: #232732;
-  --theme-scrollbar-hover: #00daf3;
-}
-
+html,
 html.light {
   color-scheme: light;
   
@@ -540,8 +505,9 @@ html.light .bg-\[\#0b0c0e\]\/80 {
   -webkit-backdrop-filter: blur(20px) !important;
 }
 html.light header {
-  border-bottom-color: rgba(125, 160, 202, 0.35) !important;
-  box-shadow: 0 4px 25px -4px rgba(5, 38, 89, 0.08) !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  background-color: #ffffff !important;
 }
 
 /* Light-Theme Left Sidebar: Pure white container creating crisp contrast against darker app background */
@@ -552,8 +518,8 @@ html.light .bg-\[\#0b0c0e\]\/60 {
   -webkit-backdrop-filter: blur(20px) !important;
 }
 html.light aside {
-  border-right-color: rgba(125, 160, 202, 0.35) !important;
-  box-shadow: 4px 0 24px rgba(5, 38, 89, 0.05) !important;
+  border-right: none !important;
+  box-shadow: none !important;
 }
 
 html.light .bg-\[\#0b0c0e\]\/50 {
@@ -948,15 +914,33 @@ html.light .glass-panel-cyan {
   border-color: var(--theme-cyan-border) !important;
 }
 
-/* Scrollbars in light mode */
+/* Refined Custom Scrollbars in Light Mode (Pinterest-Blue palette) */
+html.light ::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+}
 html.light ::-webkit-scrollbar-track {
-  background: var(--theme-scrollbar-track);
+  background: transparent !important;
 }
 html.light ::-webkit-scrollbar-thumb {
-  background: var(--theme-scrollbar-thumb);
+  background-color: rgba(125, 160, 202, 0.55) !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  transition: background-color 0.2s ease;
 }
 html.light ::-webkit-scrollbar-thumb:hover {
-  background: var(--theme-scrollbar-hover);
+  background-color: #052659 !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+}
+
+/* Firefox-only fallback to avoid disabling ::-webkit-scrollbar in modern Chromium */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(125, 160, 202, 0.55) transparent;
+  }
 }
 
 /* Knowledge Graph SVGs in Light Mode */
@@ -2333,15 +2317,48 @@ html.light .cd-status-pending {
 }
 
 /* Light Mode Overrides (Pinterest Blue Palette) */
+.copilot-hud-panel {
+  border-top: none !important;
+  border-bottom-left-radius: 28px;
+  outline: none !important;
+}
+.copilot-hud-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -28px;
+  width: 28.5px;
+  height: 28px;
+  background: radial-gradient(circle at 0 28px, transparent 27.5px, #ffffff 28px);
+  -webkit-mask: radial-gradient(circle 28px at 0 28px, transparent 98%, black 100%);
+  mask: radial-gradient(circle 28px at 0 28px, transparent 98%, black 100%);
+  pointer-events: none;
+  z-index: 50;
+}
+
 html.light .copilot-hud-panel {
-  background: rgba(255, 255, 255, 0.98) !important;
-  border-left: 1px solid rgba(125, 160, 202, 0.35) !important;
-  box-shadow: -15px 0 45px rgba(5, 38, 89, 0.12) !important;
+  background: #ffffff !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-left: 1px solid rgba(125, 160, 202, 0.25) !important;
+  border-bottom-left-radius: 28px !important;
+  box-shadow: -12px 10px 28px -4px rgba(5, 38, 89, 0.08) !important;
+  outline: none !important;
+}
+html.light .copilot-hud-panel::before {
+  background: radial-gradient(circle at 0 28px, transparent 27.5px, #ffffff 28px) !important;
 }
 
 html.light .copilot-hud-header {
   background: #ffffff !important;
-  border-bottom: 1px solid rgba(125, 160, 202, 0.3) !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: 1px solid rgba(125, 160, 202, 0.15) !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 html.light .copilot-hud-footer {
@@ -2648,17 +2665,80 @@ html.light .hover-lift:active {
   transform: scale(0.92);
 }
 
-/* Active State: Flows directly into the main content canvas without seams */
-.sidebar-curve-nav-item-active {
+/* Signature Sliding Curved Active Tab Indicator that smoothly scrolls between sections */
+.sidebar-curve-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: calc(100% + 1.5px);
+  background-color: var(--theme-bg-app);
+  border-top-left-radius: 9999px;
+  border-bottom-left-radius: 9999px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+  will-change: transform;
+}
+
+/* Top Concave Inverted Corner on Slider */
+.sidebar-curve-slider::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  background-color: var(--theme-bg-app);
+  background: radial-gradient(circle at 0 0, transparent 19.5px, var(--theme-bg-app) 20px);
+  -webkit-mask: radial-gradient(circle 20px at 0 0, transparent 98%, black 100%);
+  mask: radial-gradient(circle 20px at 0 0, transparent 98%, black 100%);
+  pointer-events: none;
+  z-index: 10;
+  transition: background-color 0.25s ease;
+}
+
+/* Bottom Concave Inverted Corner on Slider */
+.sidebar-curve-slider::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  background-color: var(--theme-bg-app);
+  background: radial-gradient(circle at 0 100%, transparent 19.5px, var(--theme-bg-app) 20px);
+  -webkit-mask: radial-gradient(circle 20px at 0 100%, transparent 98%, black 100%);
+  mask: radial-gradient(circle 20px at 0 100%, transparent 98%, black 100%);
+  pointer-events: none;
+  z-index: 10;
+  transition: background-color 0.25s ease;
+}
+
+html.light .sidebar-curve-slider {
   background-color: var(--theme-bg-app) !important;
+}
+html.light .sidebar-curve-slider::before {
+  background-color: var(--theme-bg-app) !important;
+  background: radial-gradient(circle at 0 0, transparent 19.5px, var(--theme-bg-app) 20px) !important;
+}
+html.light .sidebar-curve-slider::after {
+  background-color: var(--theme-bg-app) !important;
+  background: radial-gradient(circle at 0 100%, transparent 19.5px, var(--theme-bg-app) 20px) !important;
+}
+
+/* Active State: Text & icon typography when active (background is provided by .sidebar-curve-slider) */
+.sidebar-curve-nav-item-active {
+  background-color: transparent !important;
   color: var(--theme-cyan) !important;
   font-weight: 700;
   margin-right: -1.5px !important;
   width: calc(100% + 1.5px) !important;
   padding-right: 1.5rem !important;
-  box-shadow: -6px 0 24px rgba(0, 0, 0, 0.12);
-  z-index: 30;
-  animation: navTabPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  box-shadow: none !important;
+  z-index: 20;
 }
 .sidebar-curve-nav-item-active:active {
   transform: scale(0.985);
@@ -2671,36 +2751,9 @@ html.light .hover-lift:active {
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Top Concave Inverted Corner — Bleeds 1.5px to cover the sidebar right border */
-.sidebar-curve-nav-item-active::before {
-  content: '';
-  position: absolute;
-  top: -24px;
-  right: -1.5px;
-  width: 24px;
-  height: 24px;
-  background: transparent;
-  border-bottom-right-radius: 24px;
-  box-shadow: 10px 10px 0 0 var(--theme-bg-app);
-  pointer-events: none;
-  z-index: 30;
-  transition: box-shadow 0.25s ease;
-}
-
-/* Bottom Concave Inverted Corner — Bleeds 1.5px to cover the sidebar right border */
+.sidebar-curve-nav-item-active::before,
 .sidebar-curve-nav-item-active::after {
-  content: '';
-  position: absolute;
-  bottom: -24px;
-  right: -1.5px;
-  width: 24px;
-  height: 24px;
-  background: transparent;
-  border-top-right-radius: 24px;
-  box-shadow: 10px -10px 0 0 var(--theme-bg-app);
-  pointer-events: none;
-  z-index: 30;
-  transition: box-shadow 0.25s ease;
+  display: none !important;
 }
 
 /* Light Theme Overrides for Curved Active Tab */
@@ -2725,19 +2778,112 @@ html.light .sidebar-curve-nav-item-idle:hover .nav-item-icon {
   filter: drop-shadow(0 0 6px rgba(5, 38, 89, 0.25));
 }
 html.light .sidebar-curve-nav-item-active {
-  background-color: var(--theme-bg-app) !important;
+  background-color: transparent !important;
   color: #052659 !important;
-  box-shadow: -4px 0 16px rgba(5, 38, 89, 0.08) !important;
+  box-shadow: none !important;
 }
 html.light .sidebar-curve-nav-item-active .nav-item-icon {
   color: #052659 !important;
   filter: drop-shadow(0 0 6px rgba(5, 38, 89, 0.3));
 }
-html.light .sidebar-curve-nav-item-active::before {
-  box-shadow: 10px 10px 0 0 var(--theme-bg-app) !important;
+
+/* ==========================================================================
+   MERGED HEADER & SIDEBAR WITH ORGANIC CURVED CANVAS JUNCTION
+   ========================================================================== */
+
+.app-shell-row {
+  background-color: #ffffff !important;
 }
-html.light .sidebar-curve-nav-item-active::after {
-  box-shadow: 10px -10px 0 0 var(--theme-bg-app) !important;
+html.light .app-shell-row {
+  background-color: #ffffff !important;
+}
+
+/* Merged Outer Frame: White strip along the right and bottom that merges seamlessly with taskbar and menu bar */
+.main-canvas-frame {
+  background-color: #ffffff !important;
+  padding-right: 16px;
+  padding-bottom: 16px;
+}
+html.light .main-canvas-frame {
+  background-color: #ffffff !important;
+  padding-right: 16px;
+  padding-bottom: 16px;
+}
+
+.main-canvas-curved {
+  border-radius: 28px !important;
+  border: none !important;
+  border-left: none !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  background-color: var(--theme-bg-app) !important;
+  box-shadow: none !important;
+  position: relative;
+  z-index: 10;
+}
+
+html.light .main-canvas-curved {
+  border-radius: 28px !important;
+  border: none !important;
+  border-left: none !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  background-color: var(--theme-bg-app) !important;
+  box-shadow: none !important;
+}
+
+/* Dedicated curved canvas scrollbar margins to cleanly avoid 28px corner clips */
+.main-canvas-curved::-webkit-scrollbar {
+  width: 8px !important;
+}
+.main-canvas-curved::-webkit-scrollbar-track {
+  background: transparent !important;
+  margin-top: 24px !important;
+  margin-bottom: 24px !important;
+}
+.main-canvas-curved::-webkit-scrollbar-thumb {
+  background-color: rgba(125, 160, 202, 0.55) !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  transition: background-color 0.2s ease;
+}
+.main-canvas-curved::-webkit-scrollbar-thumb:hover {
+  background-color: #052659 !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+}
+
+/* Header merged with sidebar: Remove bottom border & shadow so header merges seamlessly into sidebar */
+.header-merged-with-sidebar {
+  border-bottom: none !important;
+  box-shadow: none !important;
+  background-color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.light .header-merged-with-sidebar {
+  border-bottom: none !important;
+  box-shadow: none !important;
+  background-color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Sidebar merged with header: Remove right border & shadow so the curved canvas defines the junction */
+.sidebar-merged {
+  border-right: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-color: #ffffff !important;
+}
+html.light .sidebar-merged {
+  border-right: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-color: #ffffff !important;
 }
 
 /* Capsule Card Containers (Referenced from Screenshot Top Bar & Cards) */

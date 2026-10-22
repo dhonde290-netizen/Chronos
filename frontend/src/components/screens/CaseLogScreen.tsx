@@ -110,7 +110,7 @@ export const CaseLogScreen: React.FC = () => {
 
 
   return (
-    <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-4 md:p-6 lg:p-8 space-y-6 overflow-y-auto w-full smooth-scroll">
+    <div className="flex-1 bg-transparent p-4 md:p-6 lg:p-8 space-y-6 w-full">
       
       {/* Header Section */}
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 pb-5 border-b border-[var(--theme-border-subtle)]">

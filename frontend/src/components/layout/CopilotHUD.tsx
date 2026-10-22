@@ -93,18 +93,18 @@ export const CopilotHUD: React.FC = () => {
       {/* Sliding HUD Drawer */}
       <div 
         aria-hidden={!copilotOpen}
-        className={`fixed top-16 right-0 h-[calc(100vh-4rem)] w-full sm:w-[480px] md:w-[500px] copilot-hud-panel z-40 flex flex-col justify-between shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`fixed top-16 right-0 h-[calc(100vh-4rem)] w-full sm:w-[480px] md:w-[500px] copilot-hud-panel z-40 flex flex-col justify-between border-t-0 border-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           copilotOpen 
             ? 'translate-x-0 opacity-100 pointer-events-auto' 
             : 'translate-x-full opacity-0 pointer-events-none'
         }`}
       >
         {/* HUD Header */}
-        <div className="p-4 copilot-hud-header flex items-center justify-between backdrop-blur-md">
+        <div className="p-4 copilot-hud-header flex items-center justify-between border-t-0 border-none">
           <div className="flex items-center space-x-3">
             {/* Futuristic Glowing Copilot AI Emblem */}
             <div className="relative group">
-              <div className="w-10 h-10 rounded-xl copilot-badge-icon flex items-center justify-center transition-all duration-200 group-hover:scale-105">
+              <div className="w-10 h-10 rounded-2xl copilot-badge-icon flex items-center justify-center transition-all duration-200 group-hover:scale-105">
                 <BrainCircuit className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
               </div>
             </div>
@@ -189,8 +189,8 @@ export const CopilotHUD: React.FC = () => {
               <div
                 className={`max-w-[88%] rounded-2xl p-3.5 text-xs leading-relaxed transition-all ${
                   isUser
-                    ? 'copilot-msg-user rounded-tr-xs'
-                    : 'copilot-msg-ai rounded-tl-xs space-y-2.5'
+                    ? 'copilot-msg-user'
+                    : 'copilot-msg-ai space-y-2.5'
                 }`}
               >
                 <div className="whitespace-pre-wrap select-text font-sans">
@@ -234,7 +234,7 @@ export const CopilotHUD: React.FC = () => {
               <span className="text-[10px] text-gray-400 dark:text-gray-500 font-mono">Synthesizing...</span>
             </div>
 
-            <div className="copilot-msg-ai rounded-2xl rounded-tl-xs p-3 max-w-[85%] flex items-center space-x-3">
+            <div className="copilot-msg-ai rounded-2xl p-3 max-w-[85%] flex items-center space-x-3">
               <div className="flex space-x-1">
                 <div className="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-bounce [animation-delay:-0.3s]"></div>
                 <div className="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-bounce [animation-delay:-0.15s]"></div>
@@ -269,7 +269,7 @@ export const CopilotHUD: React.FC = () => {
                   key={i}
                   disabled={isThinking}
                   onClick={() => handleQuickPrompt(item.query)}
-                  className="copilot-quick-chip text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center space-x-1.5 max-w-full truncate disabled:opacity-50"
+                  className="copilot-quick-chip text-[11px] font-medium px-3 py-1.5 rounded-full flex items-center space-x-1.5 max-w-full truncate disabled:opacity-50"
                   title={item.query}
                 >
                   <IconComp className="w-3 h-3 shrink-0 text-[#052659] dark:text-[#00daf3]" />
@@ -282,7 +282,7 @@ export const CopilotHUD: React.FC = () => {
 
         {/* Input Bar */}
         <form onSubmit={handleSubmit} className="flex items-center space-x-2">
-          <div className="flex-1 relative flex items-center rounded-xl copilot-input-container transition-all">
+          <div className="flex-1 relative flex items-center rounded-2xl copilot-input-container transition-all">
             <input
               ref={inputRef}
               type="text"
@@ -301,7 +301,7 @@ export const CopilotHUD: React.FC = () => {
             type="submit"
             disabled={!inputVal.trim() || isThinking}
             title="Send query"
-            className="p-2.5 rounded-xl bg-gradient-to-r from-[#052659] to-[#021024] dark:from-[#00daf3] dark:to-[#00b5cc] text-white dark:text-[#05282e] hover:shadow-lg hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none transition-all duration-150 flex items-center justify-center shrink-0"
+            className="p-2.5 rounded-2xl bg-gradient-to-r from-[#052659] to-[#021024] dark:from-[#00daf3] dark:to-[#00b5cc] text-white dark:text-[#05282e] hover:shadow-lg hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 disabled:shadow-none transition-all duration-150 flex items-center justify-center shrink-0"
           >
             <Send className="w-4 h-4" />
           </button>

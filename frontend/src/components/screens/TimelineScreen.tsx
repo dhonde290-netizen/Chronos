@@ -47,7 +47,7 @@ export const TimelineScreen: React.FC = () => {
   const selectedEvent = timeline.find(e => e.id === selectedEventId) || timeline[0];
 
   return (
-    <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-7xl mx-auto w-full smooth-scroll">
+    <div className="flex-1 bg-transparent p-6 lg:p-8 space-y-8 max-w-7xl mx-auto w-full">
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">

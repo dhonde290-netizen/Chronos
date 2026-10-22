@@ -1086,7 +1086,7 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
   };
 
   return (
-    <div className="flex-1 bg-transparent space-y-6 overflow-y-auto max-w-7xl mx-auto w-full">
+    <div className="flex-1 bg-transparent space-y-6 max-w-7xl mx-auto w-full">
       {/* ── Sub-Header & Suspects Bar ────────────────────────────── */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>

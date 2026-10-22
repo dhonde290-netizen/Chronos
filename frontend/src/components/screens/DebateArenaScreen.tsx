@@ -98,7 +98,7 @@ export const DebateArenaScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-5xl mx-auto w-full">
+    <div className="flex-1 bg-transparent p-6 lg:p-8 space-y-8 max-w-5xl mx-auto w-full">
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">

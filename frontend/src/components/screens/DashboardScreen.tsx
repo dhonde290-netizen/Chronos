@@ -54,7 +54,7 @@ export const DashboardScreen: React.FC = () => {
   );
 
   return (
-    <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-4 md:p-6 lg:p-8 space-y-6 overflow-y-auto w-full smooth-scroll">
+    <div className="flex-1 bg-transparent p-4 md:p-6 lg:p-8 space-y-6 w-full">
       
       {/* Top Pill Capsule Bar (Referenced directly from Design Screenshot) */}
       <div className="capsule-panel p-5 sm:p-6 space-y-4">

@@ -32,6 +32,7 @@ const CaseGuard = () => {
 
 const MainLayout = () => {
   const location = useLocation();
+  const { isCaseSelected } = useCase();
   const mainViewportRef = useRef<HTMLElement>(null);
 
   // Smoothly scroll main viewport to top on route change
@@ -41,22 +42,29 @@ const MainLayout = () => {
     }
   }, [location.pathname]);
 
+  const hasSidebar = isCaseSelected && location.pathname !== '/cases';
+
   return (
     <div className="flex-1 flex flex-col min-h-0 h-full overflow-hidden">
       <TopHeader />
 
       {/* Body with Left Navigation Drawer & Main Content Viewport */}
-      <div className="flex-1 flex flex-row min-w-0 min-h-0 relative z-10 overflow-hidden">
+      <div className={`flex-1 flex flex-row min-w-0 min-h-0 relative z-10 overflow-hidden ${hasSidebar ? 'app-shell-row' : ''}`}>
         <SidebarNav />
         
-        <main 
-          ref={mainViewportRef}
-          className="flex-1 flex flex-col min-w-0 min-h-0 relative overflow-y-auto overflow-x-hidden smooth-scroll"
-        >
-          <div key={location.pathname} className="page-enter flex-1 flex flex-col min-w-0 min-h-0">
-            <Outlet />
-          </div>
-        </main>
+        {/* Main Canvas Frame with merged right and bottom border */}
+        <div className={`flex-1 flex flex-col min-w-0 min-h-0 relative overflow-hidden ${hasSidebar ? 'main-canvas-frame' : ''}`}>
+          <main 
+            ref={mainViewportRef}
+            className={`flex-1 flex flex-col min-w-0 min-h-0 relative overflow-y-auto overflow-x-hidden smooth-scroll ${
+              hasSidebar ? 'main-canvas-curved' : ''
+            }`}
+          >
+            <div key={location.pathname} className="page-enter flex-1 flex flex-col min-w-0 min-h-0">
+              <Outlet />
+            </div>
+          </main>
+        </div>
       </div>
 
       <CopilotHUD />
@@ -70,7 +78,7 @@ export function App() {
       <AuthProvider>
         <CaseProvider>
           <BrowserRouter>
-            <div className="h-screen bg-[#0e0e0e] text-[#e2e4e9] flex flex-col font-sans relative overflow-hidden">
+            <div className="h-screen bg-[#d1deea] text-[#021024] flex flex-col font-sans relative overflow-hidden">
               {/* Stitch Atmospheric Background Layer */}
               <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
                 <div className="absolute inset-0 bg-cover bg-center w-full h-full stitch-atmospheric-bg" />
