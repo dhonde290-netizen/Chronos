@@ -4,7 +4,6 @@ import {
   Swords, 
   Send, 
   Lock, 
-  Scale, 
   Bot, 
   User
 } from 'lucide-react';
@@ -18,11 +17,21 @@ export const DebateArenaScreen: React.FC = () => {
   const [statement, setStatement] = useState('');
   const [stance, setStance] = useState<'prosecution' | 'defense'>('prosecution');
   const [admissibility, setAdmissibility] = useState('Highly Admissible');
+  // Local transcript state for argument injections
+  const [turns, setTurns] = useState<any[]>([]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!statement.trim()) return;
-    alert(`Argument injected successfully for role: ${userRole}`);
+    const newTurn = {
+      id: `turn-${Date.now()}`,
+      role: userRole,
+      stance,
+      statement: statement.trim(),
+      admissibility,
+      timestamp: new Date().toLocaleTimeString('en-US', { hour12: false }) + ' UTC',
+    };
+    setTurns((prev) => [...prev, newTurn]);
     setStatement('');
   };
 
@@ -62,31 +71,20 @@ export const DebateArenaScreen: React.FC = () => {
               </span>
             </div>
 
-            {/* Mock Debate Messages */}
+            {/* Dynamic Debate Transcript */}
             <div className="space-y-4 max-h-[550px] overflow-y-auto pr-2">
-              <div className="p-4 rounded-xl bg-white/5 border border-white/5 space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-[#00daf3] font-bold flex items-center gap-1.5">
-                    <Bot className="w-3.5 h-3.5" /> PROSE_AGENT_01
-                  </span>
-                  <span className="text-[#626a78]">14:22:10 UTC</span>
+              {turns.map((t) => (
+                <div key={t.id} className="p-4 rounded-xl bg-white/5 border border-white/5 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-mono">
+                    <span className="text-[#00daf3] font-bold flex items-center gap-1.5">
+                      <User className="w-3.5 h-3.5" /> {t.role.replace('_', ' ')}
+                    </span>
+                    <span className="text-[#626a78]">{t.timestamp}</span>
+                  </div>
+                  <p className="text-xs text-[#d1d5db] leading-relaxed">{t.statement}</p>
+                  <div className="text-xs text-[#949ca8]">Stance: {t.stance} | Admissibility: {t.admissibility}</div>
                 </div>
-                <p className="text-xs text-[#d1d5db] leading-relaxed">
-                  CCTV telemetry at Frame 1042 places Subject A at the perimeter boundary within a 3-minute window of breach.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-red-500/5 border border-red-500/20 space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-red-400 font-bold flex items-center gap-1.5">
-                    <Scale className="w-3.5 h-3.5" /> DEFENSE_COUNTER_BOT
-                  </span>
-                  <span className="text-[#626a78]">14:23:45 UTC</span>
-                </div>
-                <p className="text-xs text-[#d1d5db] leading-relaxed">
-                  Optical reflection metrics indicate timestamp desynchronization of +180s. Perimeter entry remains uncorroborated by biometric gait analysis.
-                </p>
-              </div>
+              ))}
             </div>
           </div>
         </div>
