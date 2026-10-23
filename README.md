@@ -57,6 +57,31 @@ Detailed architectural specifications, research designs, and user flows can be f
 
 ---
 
+## 🚀 Quick Start
+
+To launch both the FastAPI backend and Vite frontend together:
+
+```cmd
+# Option 1: Double-click or run the batch launcher
+start.bat
+
+# Option 2: PowerShell launcher
+.\run_chronos.ps1
+
+# Option 3: npm
+npm start
+```
+
+Or run them individually:
+* **Backend**: `.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload`
+* **Frontend**: `cd frontend && npm run dev`
+
+Access the services:
+* **Web Terminal**: [http://localhost:5173](http://localhost:5173)
+* **Backend Swagger API**: [http://localhost:8000/docs](http://localhost:8000/docs)
+
+---
+
 ## 🛠️ Technology Stack
 
 * **Backend**: Python 3.12+, FastAPI, Pydantic v2

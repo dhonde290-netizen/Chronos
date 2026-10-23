@@ -1,7 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Lock, User, Hash, AlertTriangle, Fingerprint, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { 
+  Lock, 
+  User, 
+  Hash, 
+  AlertTriangle, 
+  Fingerprint, 
+  Eye, 
+  EyeOff, 
+  KeyRound, 
+  ChevronDown 
+} from 'lucide-react';
 
 export const LoginScreen: React.FC = () => {
   const { login, loginOffline, isLoading } = useAuth();
@@ -46,73 +56,70 @@ export const LoginScreen: React.FC = () => {
     }
   };
 
-  const handleQuickDemoLogin = async () => {
-    setOfficerId('OFF-8821');
-    setBadgeNumber('7749');
-    setRole('LEAD_DETECTIVE');
-    setPasscode('chronos2026');
-    setError(null);
-
-    try {
-      await login({
-        officer_id: 'OFF-8821',
-        badge_number: '7749',
-        role: 'LEAD_DETECTIVE',
-        passcode: 'chronos2026',
-      });
-      sessionStorage.removeItem('chronos_case_selected');
-      navigate('/cases');
-    } catch (err: any) {
-      setError(err.detail || err.message || 'Authentication failed. Please verify credentials.');
-    }
-  };
-
   const handleOfflineEnter = () => {
     loginOffline(role);
     sessionStorage.removeItem('chronos_case_selected');
     navigate('/cases');
   };
 
+  const handleResetDefaults = () => {
+    setOfficerId('OFF-8821');
+    setBadgeNumber('7749');
+    setRole('LEAD_DETECTIVE');
+    setPasscode('chronos2026');
+    setError(null);
+    setIsNetworkError(false);
+  };
+
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-6 relative z-50 min-h-screen">
+    <div className="flex-1 flex flex-col items-center justify-center p-4 relative z-50 min-h-screen">
       
-      {/* Centered glass card */}
-      <div className="w-full max-w-md bg-[#121418]/80 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+      {/* Subtle Background Forensic Grid Mesh */}
+      <div 
+        className="absolute inset-0 pointer-events-none opacity-40 -z-20"
+        style={{
+          backgroundImage: 'radial-gradient(rgba(84, 131, 179, 0.28) 1px, transparent 1px)',
+          backgroundSize: '24px 24px'
+        }}
+      />
+
+      {/* Ambient Radial Glow */}
+      <div className="absolute w-[540px] h-[540px] bg-gradient-to-tr from-[#00daf3]/14 via-[#052659]/10 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
+
+      {/* Clean Glass Card */}
+      <div className="w-full max-w-[440px] bg-white/98 backdrop-blur-2xl rounded-3xl border border-[#7da0ca]/45 shadow-[0_24px_50px_-12px_rgba(2,16,36,0.18),0_0_0_1px_rgba(255,255,255,0.95)] overflow-hidden transition-all duration-300 p-7 sm:p-8">
         
-        {/* Header */}
-        <div className="p-8 pb-6 text-center border-b border-white/5 bg-[#0e1015]/50">
-          <div className="w-20 h-20 rounded-2xl overflow-hidden border border-[#00daf3]/40 mx-auto mb-4 shadow-[0_0_35px_rgba(0,218,243,0.25)] bg-black/90 flex items-center justify-center p-1.5 transition-transform duration-500 hover:scale-105">
-            <img 
-              src="/chronos-symbol.png" 
-              alt="Project CHRONOS" 
-              className="w-full h-full object-cover rounded-xl" 
-            />
+        {/* Card Header & Brand Emblem */}
+        <div className="text-center mb-6">
+          <div className="relative inline-block mb-3">
+            <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-[#00daf3]/80 shadow-[0_0_24px_rgba(0,218,243,0.35)] bg-black flex items-center justify-center p-1 mx-auto transition-transform duration-300 hover:scale-105">
+              <img 
+                src="/chronos-symbol.png" 
+                alt="Project CHRONOS" 
+                className="w-full h-full object-cover rounded-xl" 
+              />
+            </div>
           </div>
-          <h1 className="text-2xl font-extrabold text-[#f0f2f5] tracking-tight mb-1 font-display">
+
+          <h1 className="text-2xl font-black text-[#021024] tracking-[0.12em] font-display">
             CHRONOS
           </h1>
-          <div className="text-[11px] font-mono text-[#00daf3] uppercase tracking-widest">
-            Restricted Forensic Terminal
-          </div>
-          <div className="text-[10px] text-[var(--theme-text-muted)] tracking-wider uppercase mt-1">
-            Reconstruct Truth • Preserve Evidence
-          </div>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-8 space-y-5">
+        {/* Form Body */}
+        <form onSubmit={handleSubmit} className="space-y-4">
           
           {error && (
-            <div className="space-y-2 p-3 rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/20 text-[#ef4444] text-xs">
+            <div className="space-y-2 p-3 rounded-xl bg-[#ef4444]/10 border border-[#ef4444]/25 text-[#c81e1e] text-xs animate-shake">
               <div className="flex items-start space-x-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span className="leading-relaxed">{error}</span>
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#ef4444]" />
+                <span className="leading-relaxed font-medium">{error}</span>
               </div>
               {isNetworkError && (
                 <button
                   type="button"
                   onClick={handleOfflineEnter}
-                  className="w-full mt-2 py-1.5 px-3 rounded bg-[#00daf3]/15 hover:bg-[#00daf3]/25 border border-[#00daf3]/40 text-[#00daf3] text-xs font-semibold transition-colors flex items-center justify-center space-x-1.5"
+                  className="w-full mt-2 py-1.5 px-3 rounded-lg bg-[#00daf3]/15 hover:bg-[#00daf3]/25 border border-[#00daf3]/40 text-[#052659] text-xs font-bold transition-colors flex items-center justify-center space-x-1.5 cursor-pointer"
                 >
                   <span>Continue in Standalone Demo Mode &rarr;</span>
                 </button>
@@ -120,125 +127,133 @@ export const LoginScreen: React.FC = () => {
             </div>
           )}
 
-          <div className="space-y-4">
+          {/* 2-Column Row for Officer ID & Badge Number */}
+          <div className="grid grid-cols-2 gap-3">
             {/* Officer ID */}
             <div>
-              <label className="block text-[11px] font-mono text-[#949ca8] mb-1.5 uppercase">Officer ID</label>
-              <div className="relative">
-                <User className="w-4 h-4 text-[#626a78] absolute left-3 top-2.5 pointer-events-none" />
+              <label className="block text-[10px] font-mono font-bold text-[#5483B3] mb-1.5 uppercase tracking-wider">
+                Officer ID
+              </label>
+              <div className="relative rounded-xl bg-[#f4f8fc] border border-[#cbdfeF] focus-within:border-[#00daf3] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#00daf3]/25 transition-all shadow-2xs">
+                <User className="w-3.5 h-3.5 text-[#5483B3] absolute left-3 top-3 pointer-events-none" />
                 <input
                   type="text"
                   value={officerId}
                   onChange={(e) => setOfficerId(e.target.value)}
-                  placeholder="e.g. OFF-8821"
-                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg pl-9 pr-3 py-2 text-sm text-[#e2e4e9] placeholder-[#626a78] outline-none transition-colors"
+                  placeholder="OFF-8821"
+                  className="w-full bg-transparent pl-8 pr-2 py-2.5 text-xs font-bold text-[#021024] placeholder-[#7da0ca] outline-none font-mono"
                 />
               </div>
             </div>
 
             {/* Badge Number */}
             <div>
-              <label className="block text-[11px] font-mono text-[#949ca8] mb-1.5 uppercase">Badge Number</label>
-              <div className="relative">
-                <Hash className="w-4 h-4 text-[#626a78] absolute left-3 top-2.5 pointer-events-none" />
+              <label className="block text-[10px] font-mono font-bold text-[#5483B3] mb-1.5 uppercase tracking-wider">
+                Badge Number
+              </label>
+              <div className="relative rounded-xl bg-[#f4f8fc] border border-[#cbdfeF] focus-within:border-[#00daf3] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#00daf3]/25 transition-all shadow-2xs">
+                <Hash className="w-3.5 h-3.5 text-[#5483B3] absolute left-3 top-3 pointer-events-none" />
                 <input
                   type="text"
                   value={badgeNumber}
                   onChange={(e) => setBadgeNumber(e.target.value)}
-                  placeholder="e.g. 7749"
-                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg pl-9 pr-3 py-2 text-sm text-[#e2e4e9] placeholder-[#626a78] outline-none transition-colors"
+                  placeholder="7749"
+                  className="w-full bg-transparent pl-8 pr-2 py-2.5 text-xs font-bold text-[#021024] placeholder-[#7da0ca] outline-none font-mono"
                 />
-              </div>
-            </div>
-
-            {/* Sworn Role */}
-            <div>
-              <label className="block text-[11px] font-mono text-[#949ca8] mb-1.5 uppercase">Sworn Role</label>
-              <div className="relative">
-                <Fingerprint className="w-4 h-4 text-[#626a78] absolute left-3 top-2.5 pointer-events-none" />
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg pl-9 pr-3 py-2 text-sm text-[#e2e4e9] outline-none transition-colors appearance-none"
-                >
-                  <option value="FIRST_RESPONDER">First Responder</option>
-                  <option value="LEAD_DETECTIVE">Lead Detective</option>
-                  <option value="LAB_EXAMINER">Lab Examiner</option>
-                  <option value="PROSECUTOR">Prosecutor</option>
-                  <option value="VAULT_CUSTODIAN">Vault Custodian</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Passcode */}
-            <div>
-              <label className="block text-[11px] font-mono text-[#949ca8] mb-1.5 uppercase">Passcode</label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-[#626a78] absolute left-3 top-2.5 pointer-events-none" />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={passcode}
-                  onChange={(e) => setPasscode(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg pl-9 pr-10 py-2 text-sm text-[#e2e4e9] placeholder-[#626a78] outline-none transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-2.5 text-[#626a78] hover:text-[#00daf3] focus:outline-none"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-[#949ca8] font-mono mt-1.5">
-                <span>Passcode: <span className="text-[#00daf3] font-semibold">chronos2026</span></span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOfficerId('OFF-8821');
-                    setBadgeNumber('7749');
-                    setRole('LEAD_DETECTIVE');
-                    setPasscode('chronos2026');
-                    setError(null);
-                    setIsNetworkError(false);
-                  }}
-                  className="text-[#00daf3] hover:underline"
-                >
-                  Reset Defaults
-                </button>
               </div>
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full py-2.5 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] font-bold text-sm transition-all shadow-[0_0_15px_rgba(0,218,243,0.3)] disabled:opacity-50 disabled:shadow-none flex items-center justify-center space-x-2 cursor-pointer"
-          >
-            {isLoading ? (
-              <div className="w-5 h-5 border-2 border-[#05282e]/20 border-t-[#05282e] rounded-full animate-spin" />
-            ) : (
-              <span>Authorize Access</span>
-            )}
-          </button>
+          {/* Sworn Role Selection */}
+          <div>
+            <label className="block text-[10px] font-mono font-bold text-[#5483B3] mb-1.5 uppercase tracking-wider">
+              Sworn Role
+            </label>
+            <div className="relative rounded-xl bg-[#f4f8fc] border border-[#cbdfeF] focus-within:border-[#00daf3] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#00daf3]/25 transition-all shadow-2xs">
+              <Fingerprint className="w-4 h-4 text-[#5483B3] absolute left-3 top-3 pointer-events-none" />
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                className="w-full bg-transparent pl-9 pr-8 py-2.5 text-xs font-bold text-[#021024] outline-none appearance-none cursor-pointer"
+              >
+                <option value="LEAD_DETECTIVE">Lead Detective</option>
+                <option value="FIRST_RESPONDER">First Responder</option>
+                <option value="LAB_EXAMINER">Lab Examiner</option>
+                <option value="PROSECUTOR">Prosecutor</option>
+                <option value="VAULT_CUSTODIAN">Vault Custodian</option>
+              </select>
+              <ChevronDown className="w-3.5 h-3.5 text-[#5483B3] absolute right-3 top-3.5 pointer-events-none" />
+            </div>
+          </div>
 
-          {/* Quick 1-Click Demo Login Button */}
-          <button
-            type="button"
-            onClick={handleQuickDemoLogin}
-            disabled={isLoading}
-            className="w-full py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-[#00daf3]/30 text-[#00daf3] font-semibold text-xs transition-all flex items-center justify-center space-x-2 cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>1-Click Detective Demo Login (OFF-8821)</span>
-          </button>
+          {/* Passcode */}
+          <div>
+            <label className="block text-[10px] font-mono font-bold text-[#5483B3] mb-1.5 uppercase tracking-wider">
+              Passcode
+            </label>
+            <div className="relative rounded-xl bg-[#f4f8fc] border border-[#cbdfeF] focus-within:border-[#00daf3] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#00daf3]/25 transition-all shadow-2xs">
+              <Lock className="w-3.5 h-3.5 text-[#5483B3] absolute left-3 top-3 pointer-events-none" />
+              <input
+                type={showPassword ? "text" : "password"}
+                value={passcode}
+                onChange={(e) => setPasscode(e.target.value)}
+                placeholder="••••••••••••"
+                className="w-full bg-transparent pl-8 pr-9 py-2.5 text-xs font-bold text-[#021024] placeholder-[#7da0ca] outline-none font-mono"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-3 text-[#7da0ca] hover:text-[#052659] transition-colors cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Passcode helper & Reset Defaults row */}
+          <div className="flex items-center justify-between text-[11px] font-mono text-[#5483B3] px-1 pt-0.5">
+            <span>
+              Passcode: <strong className="text-[#021024]">chronos2026</strong>
+            </span>
+            <button
+              type="button"
+              onClick={handleResetDefaults}
+              className="text-[#052659] hover:text-[#00daf3] hover:underline transition-colors cursor-pointer font-semibold"
+            >
+              Reset Defaults
+            </button>
+          </div>
+
+          {/* Primary Action Button */}
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="btn-forensic-primary w-full py-3 px-4 rounded-xl font-black text-xs tracking-wider uppercase flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
+            >
+              {isLoading ? (
+                <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+              ) : (
+                <>
+                  <KeyRound 
+                    className="w-4 h-4 shrink-0" 
+                    style={{ color: '#00daf3', stroke: '#00daf3' }} 
+                  />
+                  <span 
+                    className="font-black tracking-wider uppercase text-xs" 
+                    style={{ color: '#ffffff' }}
+                  >
+                    Authorize Access
+                  </span>
+                </>
+              )}
+            </button>
+          </div>
         </form>
-
-        <div className="px-8 py-4 bg-[#0e1015]/80 text-[10px] text-center font-mono text-[#626a78] border-t border-white/5">
-          Authorized Sworn Personnel Terminal // Passcode: <span className="text-[#949ca8]">chronos2026</span>
-        </div>
       </div>
     </div>
   );
 };
+
+export default LoginScreen;

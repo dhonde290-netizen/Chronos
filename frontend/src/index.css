@@ -680,9 +680,55 @@ html.light h6 {
   color: var(--theme-text-primary) !important;
 }
 
-html.light .text-\[\#f0f2f5\],
-html.light .text-white {
+html.light .text-\[\#f0f2f5\] {
   color: var(--theme-text-primary) !important;
+}
+
+html.light .text-white:not(button):not(button *):not([data-dark]):not([data-dark] *):not(.force-white):not(.force-white *) {
+  color: var(--theme-text-primary) !important;
+}
+
+.force-white,
+.force-white * {
+  color: #ffffff !important;
+}
+
+/* Forensic Login / Auth Primary Button */
+html.light .btn-forensic-primary,
+html.light button.btn-forensic-primary,
+.btn-forensic-primary {
+  background: linear-gradient(135deg, #021024 0%, #052659 55%, #021024 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(0, 218, 243, 0.45) !important;
+  box-shadow: 0 4px 18px rgba(5, 38, 89, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+html.light .btn-forensic-primary:hover,
+html.light button.btn-forensic-primary:hover,
+.btn-forensic-primary:hover {
+  background: linear-gradient(135deg, #052659 0%, #0a3d82 55%, #052659 100%) !important;
+  box-shadow: 0 6px 26px rgba(0, 218, 243, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  border-color: #00daf3 !important;
+  transform: translateY(-1px);
+}
+html.light .btn-forensic-primary:active,
+html.light button.btn-forensic-primary:active,
+.btn-forensic-primary:active {
+  transform: translateY(0px) scale(0.99);
+}
+html.light .btn-forensic-primary span,
+.btn-forensic-primary span,
+html.light .btn-forensic-primary svg,
+.btn-forensic-primary svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+html.light .btn-forensic-primary svg.accent-cyan,
+.btn-forensic-primary svg.accent-cyan,
+html.light .btn-forensic-primary .accent-cyan,
+.btn-forensic-primary .accent-cyan {
+  color: #00daf3 !important;
+  stroke: #00daf3 !important;
 }
 
 html.light .text-\[\#e2e4e9\] {
