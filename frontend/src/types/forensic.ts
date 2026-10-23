@@ -113,6 +113,34 @@ export interface CopilotMessage {
   structuredData?: Record<string, any>;
 }
 
+export interface LegalAnnotation {
+  id: string;
+  statutoryCode: string;
+  isExculpatory: boolean;
+  exculpatoryNote: string;
+  signerBadgeId: string;
+  timestamp: string;
+  evidenceRef?: string;
+}
+
+export interface CustomGraphNode {
+  id: string;
+  name: string;
+  category: 'Suspect' | 'Location' | 'Digital Artifact' | 'Vehicle';
+  details?: string;
+  createdAt: string;
+  imageUrl?: string;
+}
+
+export interface CustomGraphEdge {
+  id: string;
+  sourceNodeId: string;
+  targetNodeId: string;
+  relation: 'Present At' | 'Communicated With' | 'Transferred Funds To' | 'Owns';
+  weight: number;
+  createdAt: string;
+}
+
 export interface CaseItem {
   id: string;
   caseId: string;
@@ -131,4 +159,7 @@ export interface CaseItem {
   merkleBlocks: MerkleDAGBlock[];
   constitutionalItems: ConstitutionalAuditItem[];
   debateTurns: DebateTurn[];
+  legalAnnotations?: LegalAnnotation[];
+  customGraphNodes?: CustomGraphNode[];
+  customGraphEdges?: CustomGraphEdge[];
 }

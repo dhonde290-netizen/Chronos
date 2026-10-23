@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Shield, Lock, User, Hash, AlertTriangle, Fingerprint, Eye, EyeOff } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
+import { Shield, Lock, User, Hash, AlertTriangle, Fingerprint, Eye, EyeOff, Sun, Moon } from 'lucide-react';
 
 export const LoginScreen: React.FC = () => {
   const { login, isLoading } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [officerId, setOfficerId] = useState('');
   const [badgeNumber, setBadgeNumber] = useState('');
-  const [role, setRole] = useState('LEAD_DETECTIVE');
+  const [role, setRole] = useState('lead_detective');
   const [showPassword, setShowPassword] = useState(false);
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +40,33 @@ export const LoginScreen: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-6 relative z-50 min-h-screen">
+      {/* Top right theme toggle */}
+      <div className="absolute top-6 right-6 z-50">
+        <button
+          type="button"
+          data-theme-toggle="true"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all ${
+            theme === 'dark'
+              ? 'bg-[#121418]/80 text-[#949ca8] hover:text-[#f0f2f5] border border-white/10 hover:border-white/20 shadow-lg'
+              : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 shadow-sm'
+          }`}
+        >
+          {theme === 'dark' ? (
+            <>
+              <Moon className="w-3.5 h-3.5 text-[#00daf3]" />
+              <span className="hidden sm:inline">Dark</span>
+            </>
+          ) : (
+            <>
+              <Sun className="w-3.5 h-3.5 text-amber-500" />
+              <span className="hidden sm:inline">Light</span>
+            </>
+          )}
+        </button>
+      </div>
       
       {/* Centered glass card */}
       <div className="w-full max-w-md bg-[#121418]/80 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
@@ -106,11 +135,11 @@ export const LoginScreen: React.FC = () => {
                   onChange={(e) => setRole(e.target.value)}
                   className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg pl-9 pr-3 py-2 text-sm text-[#e2e4e9] outline-none transition-colors appearance-none"
                 >
-                  <option value="FIRST_RESPONDER">First Responder</option>
-                  <option value="LEAD_DETECTIVE">Lead Detective</option>
-                  <option value="LAB_EXAMINER">Lab Examiner</option>
-                  <option value="PROSECUTOR">Prosecutor</option>
-                  <option value="VAULT_CUSTODIAN">Vault Custodian</option>
+                  <option value="first_responder">First Responder</option>
+                  <option value="lead_detective">Lead Detective</option>
+                  <option value="lab_examiner">Lab Examiner</option>
+                  <option value="prosecutor">Prosecutor</option>
+                  <option value="vault_custodian">Vault Custodian</option>
                 </select>
               </div>
             </div>
