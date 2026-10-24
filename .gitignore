@@ -53,3 +53,7 @@ backend/models/*.pt
 models/*.onnx
 models/*.pt
 
+
+# PostgreSQL Local Cluster & Binaries
+.pgsql/
+.pgsql.zip
