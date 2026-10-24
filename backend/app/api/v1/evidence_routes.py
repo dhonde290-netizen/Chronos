@@ -12,6 +12,7 @@ from backend.app.domain import (
     CustodyStateEnum,
     EvidenceTypeEnum,
     PhysicalEvidence,
+    DocumentEvidence,
     WeaponEvidence,
     WeaponTypeEnum,
     BiologicalEvidence,
@@ -28,7 +29,7 @@ from backend.app.vision.photo_engine import PhotoForensicEngine
 from backend.app.vision.video_engine import VideoForensicEngine
 from backend.app.vision.gait_engine import BiometricGaitEngine, GaitKinematicProfile
 from backend.app.vision.model_loader import get_onnx_session
-from backend.app.db.repositories import CaseRepository
+from backend.app.db.repositories import CaseRepository, EvidenceRepository
 
 router = APIRouter()
 
@@ -78,6 +79,9 @@ async def _get_or_create_case(
     return case
 
 
+# ---------------------------------------------------------------------------
+# Request Schemas
+# ---------------------------------------------------------------------------
 class GaitMatchRequest(BaseModel):
     stride_length_meters: float
     cadence_steps_per_min: float
@@ -113,6 +117,41 @@ class DNAIngestRequest(BaseModel):
     gps_longitude: float = 0.0
 
 
+class PhysicalIngestRequest(BaseModel):
+    case_number: str
+    evidence_tag: str
+    description: str
+    tamper_bag_barcode: str = "TBAG-PHYS-01"
+    gps_latitude: float = 0.0
+    gps_longitude: float = 0.0
+    serial_number: Optional[str] = None
+    weight_grams: Optional[float] = None
+
+
+class DocumentIngestRequest(BaseModel):
+    case_number: str
+    evidence_tag: str
+    description: str
+    document_title: str
+    page_count: int = 1
+    author_alleged: Optional[str] = None
+    contains_handwriting: bool = False
+    tamper_bag_barcode: str = "TBAG-DOC-01"
+    gps_latitude: float = 0.0
+    gps_longitude: float = 0.0
+
+
+class CustodyTransferApiRequest(BaseModel):
+    to_state: CustodyStateEnum | str
+    destination: Optional[str] = None
+    notes: Optional[str] = None
+    court_order_reference: Optional[str] = None
+    ecdsa_signature: Optional[str] = None
+
+
+# ---------------------------------------------------------------------------
+# Ingestion Endpoints (Persisted to Database)
+# ---------------------------------------------------------------------------
 @router.post("/weapon", status_code=status.HTTP_201_CREATED)
 async def ingest_weapon(
     req: WeaponIngestRequest,
@@ -160,6 +199,56 @@ async def ingest_dna(
         donor_classification=req.donor_classification,
         codis_match_id=req.codis_match_id,
         cold_chain_temp_celsius=req.cold_chain_temp_celsius,
+        tamper_bag_barcode=req.tamper_bag_barcode,
+    )
+    return await orchestrator.ingest_evidence(evidence, db=db)
+
+
+@router.post("/physical", status_code=status.HTTP_201_CREATED)
+async def ingest_physical(
+    req: PhysicalIngestRequest,
+    orchestrator: MasterOrchestrator = Depends(get_orchestrator),
+    user: dict[str, Any] = Depends(require_roles([SwornRoleEnum.FIRST_RESPONDER, SwornRoleEnum.LEAD_DETECTIVE, SwornRoleEnum.LAB_EXAMINER])),
+    db: AsyncSession = Depends(get_db_session),
+) -> dict[str, Any]:
+    """Ingests generic physical evidence (tools, shell casings, clothing, physical devices) and persists to DB."""
+    case = await _get_or_create_case(req.case_number, orchestrator, db, user)
+
+    evidence = PhysicalEvidence(
+        evidence_tag=req.evidence_tag,
+        case_id=case.id,
+        description=req.description,
+        collected_by=user.get("sub", "OFFICER"),
+        gps_latitude=req.gps_latitude,
+        gps_longitude=req.gps_longitude,
+        tamper_bag_barcode=req.tamper_bag_barcode,
+        serial_number=req.serial_number,
+        weight_grams=req.weight_grams,
+    )
+    return await orchestrator.ingest_evidence(evidence, db=db)
+
+
+@router.post("/document", status_code=status.HTTP_201_CREATED)
+async def ingest_document(
+    req: DocumentIngestRequest,
+    orchestrator: MasterOrchestrator = Depends(get_orchestrator),
+    user: dict[str, Any] = Depends(require_roles([SwornRoleEnum.FIRST_RESPONDER, SwornRoleEnum.LEAD_DETECTIVE, SwornRoleEnum.LAB_EXAMINER])),
+    db: AsyncSession = Depends(get_db_session),
+) -> dict[str, Any]:
+    """Ingests document evidence (autopsy reports, ballistics certificates, ledger pages) and persists to DB."""
+    case = await _get_or_create_case(req.case_number, orchestrator, db, user)
+
+    evidence = DocumentEvidence(
+        evidence_tag=req.evidence_tag,
+        case_id=case.id,
+        description=req.description,
+        collected_by=user.get("sub", "OFFICER"),
+        gps_latitude=req.gps_latitude,
+        gps_longitude=req.gps_longitude,
+        document_title=req.document_title,
+        page_count=req.page_count,
+        author_alleged=req.author_alleged,
+        contains_handwriting=req.contains_handwriting,
         tamper_bag_barcode=req.tamper_bag_barcode,
     )
     return await orchestrator.ingest_evidence(evidence, db=db)
@@ -302,6 +391,135 @@ async def ingest_video(
     }
 
 
+# ---------------------------------------------------------------------------
+# Chain of Custody Transfer Endpoint (Persisted to Database)
+# ---------------------------------------------------------------------------
+@router.post("/{evidence_tag}/custody-transfer")
+async def transfer_evidence_custody(
+    evidence_tag: str,
+    req: CustodyTransferApiRequest,
+    orchestrator: MasterOrchestrator = Depends(get_orchestrator),
+    user: dict[str, Any] = Depends(require_roles([
+        SwornRoleEnum.FIRST_RESPONDER,
+        SwornRoleEnum.LEAD_DETECTIVE,
+        SwornRoleEnum.LAB_EXAMINER,
+        SwornRoleEnum.VAULT_CUSTODIAN,
+        SwornRoleEnum.PROSECUTOR,
+    ])),
+    db: AsyncSession = Depends(get_db_session),
+) -> dict[str, Any]:
+    """Records a formal chain-of-custody transfer and persists to DB."""
+    try:
+        to_state_val = req.to_state.value if hasattr(req.to_state, "value") else str(req.to_state)
+        return await orchestrator.transfer_evidence_custody(
+            evidence_tag=evidence_tag,
+            to_state=to_state_val,
+            transferred_by=user.get("sub", "SWORN_OFFICER"),
+            destination=req.destination,
+            notes=req.notes,
+            ecdsa_signature=req.ecdsa_signature,
+            court_order_reference=req.court_order_reference,
+            db=db,
+        )
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
+
+
+# ---------------------------------------------------------------------------
+# Database Retrieval Endpoints (Direct DB Query)
+# ---------------------------------------------------------------------------
+@router.get("/case/{case_number}")
+async def get_evidence_by_case(
+    case_number: str,
+    user: dict[str, Any] = Depends(require_roles([
+        SwornRoleEnum.FIRST_RESPONDER,
+        SwornRoleEnum.LEAD_DETECTIVE,
+        SwornRoleEnum.LAB_EXAMINER,
+        SwornRoleEnum.PROSECUTOR,
+        SwornRoleEnum.VAULT_CUSTODIAN,
+    ])),
+    db: AsyncSession = Depends(get_db_session),
+) -> list[dict[str, Any]]:
+    """Retrieves all evidence items belonging to a case directly from PostgreSQL/SQLite."""
+    case_repo = CaseRepository(db)
+    ev_repo = EvidenceRepository(db)
+
+    case = await case_repo.get_by_case_number(case_number)
+    if not case:
+        raise HTTPException(status_code=404, detail=f"Case #{case_number} not found.")
+
+    items = await ev_repo.list_by_case(case.id)
+    return [it.to_dict() for it in items]
+
+
+@router.get("/item/{evidence_tag}")
+async def get_evidence_item(
+    evidence_tag: str,
+    user: dict[str, Any] = Depends(require_roles([
+        SwornRoleEnum.FIRST_RESPONDER,
+        SwornRoleEnum.LEAD_DETECTIVE,
+        SwornRoleEnum.LAB_EXAMINER,
+        SwornRoleEnum.PROSECUTOR,
+        SwornRoleEnum.VAULT_CUSTODIAN,
+    ])),
+    db: AsyncSession = Depends(get_db_session),
+) -> dict[str, Any]:
+    """Retrieves details of a specific evidence item from the database."""
+    ev_repo = EvidenceRepository(db)
+    evidence = await ev_repo.get_by_tag(evidence_tag)
+    if not evidence:
+        raise HTTPException(status_code=404, detail=f"Evidence item '{evidence_tag}' not found.")
+    return evidence.to_dict()
+
+
+@router.get("/item/{evidence_tag}/custody")
+async def get_evidence_custody_ledger(
+    evidence_tag: str,
+    user: dict[str, Any] = Depends(require_roles([
+        SwornRoleEnum.FIRST_RESPONDER,
+        SwornRoleEnum.LEAD_DETECTIVE,
+        SwornRoleEnum.LAB_EXAMINER,
+        SwornRoleEnum.PROSECUTOR,
+        SwornRoleEnum.VAULT_CUSTODIAN,
+    ])),
+    db: AsyncSession = Depends(get_db_session),
+) -> list[dict[str, Any]]:
+    """Retrieves the complete immutable chain-of-custody transfer ledger for an evidence item."""
+    ev_repo = EvidenceRepository(db)
+    evidence = await ev_repo.get_by_tag(evidence_tag)
+    if not evidence:
+        raise HTTPException(status_code=404, detail=f"Evidence item '{evidence_tag}' not found.")
+
+    transfers = await ev_repo.list_transfers_by_evidence(evidence.id)
+    return [tr.to_dict() for tr in transfers]
+
+
+@router.get("/timeline/{case_number}")
+async def get_case_timeline(
+    case_number: str,
+    user: dict[str, Any] = Depends(require_roles([
+        SwornRoleEnum.FIRST_RESPONDER,
+        SwornRoleEnum.LEAD_DETECTIVE,
+        SwornRoleEnum.LAB_EXAMINER,
+        SwornRoleEnum.PROSECUTOR,
+    ])),
+    db: AsyncSession = Depends(get_db_session),
+) -> list[dict[str, Any]]:
+    """Retrieves all chronologically sorted timeline events for a case from the database."""
+    case_repo = CaseRepository(db)
+    ev_repo = EvidenceRepository(db)
+
+    case = await case_repo.get_by_case_number(case_number)
+    if not case:
+        raise HTTPException(status_code=404, detail=f"Case #{case_number} not found.")
+
+    events = await ev_repo.list_timeline_by_case(case.id)
+    return [ev.to_dict() for ev in events]
+
+
+# ---------------------------------------------------------------------------
+# Biometric & Reasoning Endpoints
+# ---------------------------------------------------------------------------
 @router.post("/gait-match")
 async def match_gait_profile(
     req: GaitMatchRequest,
@@ -380,9 +598,7 @@ async def get_timeline(
         SwornRoleEnum.PROSECUTOR,
     ])),
 ) -> list[dict[str, Any]]:
-    """
-    Returns unified chronological timeline from K-Way Min-Heap.
-    """
+    """Returns unified chronological timeline from K-Way Min-Heap."""
     return orchestrator.get_unified_timeline()
 
 
@@ -396,9 +612,7 @@ async def get_crime_graph(
         SwornRoleEnum.PROSECUTOR,
     ])),
 ) -> dict[str, Any]:
-    """
-    Returns full Heterogeneous Temporal Crime Graph (HT-FG).
-    """
+    """Returns full Heterogeneous Temporal Crime Graph (HT-FG)."""
     return orchestrator.crime_graph.to_dict()
 
 
@@ -413,9 +627,7 @@ async def get_causal_trajectory(
         SwornRoleEnum.PROSECUTOR,
     ])),
 ) -> list[dict[str, Any]]:
-    """
-    Synthesizes causal movie-script action trajectory.
-    """
+    """Synthesizes causal movie-script action trajectory."""
     events = orchestrator.timeline_events
     trajectory = CausalActionSequencer.reconstruct_trajectory(events)
     if interpolate_blindspots:
@@ -433,17 +645,22 @@ async def get_graphrag_context(
         SwornRoleEnum.LAB_EXAMINER,
         SwornRoleEnum.PROSECUTOR,
     ])),
+    db: AsyncSession = Depends(get_db_session),
 ) -> dict[str, Any]:
-    """
-    Generates hallucination-free GraphRAG context with 100% citation grounding.
-    """
+    """Generates hallucination-free GraphRAG context with 100% citation grounding."""
     case = orchestrator.cases.get(case_number)
     if not case:
-        raise HTTPException(status_code=404, detail="Case not found.")
+        repo = CaseRepository(db)
+        case_orm = await repo.get_by_case_number(case_number)
+        if not case_orm:
+            raise HTTPException(status_code=404, detail="Case not found.")
+        case_title = case_orm.title
+    else:
+        case_title = case.title
 
     return GraphRAGPromptBuilder.build_grounded_context(
-        case_title=case.title,
-        case_number=case.case_number,
+        case_title=case_title,
+        case_number=case_number,
         graph=orchestrator.crime_graph,
         timeline_events=orchestrator.timeline_events,
     )

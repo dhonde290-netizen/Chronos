@@ -133,6 +133,14 @@ export interface GaitMatchResponse {
   };
 }
 
+export interface CustodyTransferPayload {
+  to_state: string;
+  destination?: string;
+  notes?: string;
+  court_order_reference?: string;
+  ecdsa_signature?: string;
+}
+
 export const forensicService = {
   /**
    * Upload and analyze a crime scene photo through PhotoForensicEngine and YOLO11n.
@@ -184,6 +192,111 @@ export const forensicService = {
       method: 'POST',
       body: formData,
     });
+  },
+
+  /**
+   * Ingest physical weapon evidence directly into database.
+   */
+  async ingestWeapon(data: {
+    case_number: string;
+    evidence_tag: string;
+    description: string;
+    weapon_type: string;
+    caliber?: string;
+    serial_number?: string;
+    registered_owner?: string;
+    tamper_bag_barcode?: string;
+    gps_latitude?: number;
+    gps_longitude?: number;
+  }): Promise<any> {
+    return apiClient.post('/evidence/weapon', data);
+  },
+
+  /**
+   * Ingest biological DNA evidence with cold-chain parameters into database.
+   */
+  async ingestDNA(data: {
+    case_number: string;
+    evidence_tag: string;
+    description: string;
+    sample_type: string;
+    donor_classification?: string;
+    codis_match_id?: string;
+    cold_chain_temp_celsius?: number;
+    tamper_bag_barcode?: string;
+    gps_latitude?: number;
+    gps_longitude?: number;
+  }): Promise<any> {
+    return apiClient.post('/evidence/dna', data);
+  },
+
+  /**
+   * Ingest generic physical evidence into database.
+   */
+  async ingestPhysical(data: {
+    case_number: string;
+    evidence_tag: string;
+    description: string;
+    tamper_bag_barcode?: string;
+    gps_latitude?: number;
+    gps_longitude?: number;
+    serial_number?: string;
+    weight_grams?: number;
+  }): Promise<any> {
+    return apiClient.post('/evidence/physical', data);
+  },
+
+  /**
+   * Ingest document evidence (autopsy reports, certificates) into database.
+   */
+  async ingestDocument(data: {
+    case_number: string;
+    evidence_tag: string;
+    description: string;
+    document_title: string;
+    page_count?: number;
+    author_alleged?: string;
+    contains_handwriting?: boolean;
+    tamper_bag_barcode?: string;
+    gps_latitude?: number;
+    gps_longitude?: number;
+  }): Promise<any> {
+    return apiClient.post('/evidence/document', data);
+  },
+
+  /**
+   * Record a formal chain-of-custody transfer in the PostgreSQL database.
+   */
+  async transferCustody(evidenceTag: string, transfer: CustodyTransferPayload): Promise<any> {
+    return apiClient.post(`/evidence/${encodeURIComponent(evidenceTag)}/custody-transfer`, transfer);
+  },
+
+  /**
+   * Retrieve all evidence registered under a case directly from PostgreSQL.
+   */
+  async getCaseEvidence(caseNumber: string): Promise<any[]> {
+    return apiClient.get<any[]>(`/evidence/case/${encodeURIComponent(caseNumber)}`);
+  },
+
+  /**
+   * Retrieve a specific evidence item by tag from the database.
+   */
+  async getEvidenceItem(evidenceTag: string): Promise<any> {
+    return apiClient.get<any>(`/evidence/item/${encodeURIComponent(evidenceTag)}`);
+  },
+
+  /**
+   * Retrieve the complete immutable chain-of-custody ledger for an evidence item.
+   */
+  async getCustodyLedger(evidenceTag: string): Promise<any[]> {
+    return apiClient.get<any[]>(`/evidence/item/${encodeURIComponent(evidenceTag)}/custody`);
+  },
+
+  /**
+   * Retrieve chronologically sorted timeline for a case directly from PostgreSQL.
+   */
+  async getCaseTimeline(caseNumber: string): Promise<any[]> {
+    return apiClient.get<any[]>(`/evidence/timeline/${encodeURIComponent(caseNumber)}`);
   },
 
   /**

@@ -3,6 +3,7 @@ Court-Admissible PDF/A-1b Forensic Dossier Generator for Project CHRONOS.
 Generates comprehensive judicial evidence reports complying with ISO 19005-1,
 FRE 902 self-authentication, Section 65B electronic record standards, and the Daubert standard.
 """
+import html
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional, Union
@@ -184,12 +185,15 @@ class ForensicDossierGenerator:
         ev_rows = [headers]
 
         for ev in evidence_items:
+            ev_desc = html.escape(str(ev.get("description", "")))
+            if len(ev_desc) > 35:
+                ev_desc = ev_desc[:32] + "..."
             ev_rows.append([
-                Paragraph(str(ev.get("evidence_tag", "")), body_style),
-                Paragraph(str(ev.get("evidence_type", "")), body_style),
-                Paragraph(str(ev.get("description", ""))[:35] + "...", body_style),
-                Paragraph(str(ev.get("sha256_hash", ""))[:18] + "...", code_style),
-                Paragraph(str(ev.get("custody_state", "")), body_style),
+                Paragraph(html.escape(str(ev.get("evidence_tag", ""))), body_style),
+                Paragraph(html.escape(str(ev.get("evidence_type", ""))), body_style),
+                Paragraph(ev_desc, body_style),
+                Paragraph(html.escape(str(ev.get("sha256_hash", ""))[:18] + "..."), code_style),
+                Paragraph(html.escape(str(ev.get("custody_state", ""))), body_style),
             ])
 
         t_evidence = Table(ev_rows, colWidths=[70, 70, 160, 140, 100])
@@ -215,11 +219,15 @@ class ForensicDossierGenerator:
         t_rows = [t_headers]
 
         for t in timeline_events:
+            t_title = html.escape(str(t.get('title', '')))
+            t_desc = html.escape(str(t.get('description', '')))
+            if len(t_desc) > 50:
+                t_desc = t_desc[:47] + "..."
             t_rows.append([
                 Paragraph(f"{t.get('timestamp_epoch', 0.0):.1f}s", body_style),
-                Paragraph(str(t.get("event_type", "")), body_style),
-                Paragraph(f"<b>{t.get('title', '')}</b>: {t.get('description', '')}"[:45] + "...", body_style),
-                Paragraph(str(t.get("source_ref", "")), body_style),
+                Paragraph(html.escape(str(t.get("event_type", ""))), body_style),
+                Paragraph(f"<b>{t_title}</b>: {t_desc}", body_style),
+                Paragraph(html.escape(str(t.get("source_ref", ""))), body_style),
             ])
 
         t_timeline = Table(t_rows, colWidths=[65, 110, 265, 100])

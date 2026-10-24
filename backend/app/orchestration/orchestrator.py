@@ -7,15 +7,17 @@ Ingestion pipeline:
 2. Bitstream Cryptographic Hashing
 3. AES-256-GCM Vault Commit (WORM Storage)
 4. Persist to database via EvidenceRepository
-5. K-Way Timeline Min-Heap Ingestion (in-memory, fast)
-6. Heterogeneous Temporal Crime Graph Construction (in-memory)
-7. Merkle-DAG Root Recalculation → Persist updated root to CaseORM
-8. Real-Time EventBus Notification Dispatch
+5. Initial Chain of Custody Logging to CustodyTransferORM
+6. K-Way Timeline Min-Heap Ingestion (in-memory, fast)
+7. Heterogeneous Temporal Crime Graph Construction (in-memory)
+8. Merkle-DAG Root Recalculation -> Persist updated root to CaseORM
+9. Real-Time EventBus Notification Dispatch
 """
 import uuid
+from datetime import datetime, timezone
 from typing import Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
-from backend.app.domain import BaseEvidence, Case, IncidentTypeEnum
+from backend.app.domain import BaseEvidence, Case, IncidentTypeEnum, CustodyStateEnum
 from backend.app.dsa import (
     HeteroTemporalGraph,
     MerkleDAG,
@@ -26,7 +28,7 @@ from backend.app.dsa import (
 )
 from backend.app.security import EncryptedVault
 from backend.app.orchestration.event_bus import AsyncEventBus, EventMessage, EventTopic
-from backend.app.db.models import CaseORM, EvidenceORM, TimelineEventORM
+from backend.app.db.models import CaseORM, EvidenceORM, TimelineEventORM, CustodyTransferORM
 from backend.app.db.repositories import CaseRepository, EvidenceRepository
 
 
@@ -122,7 +124,7 @@ class MasterOrchestrator:
             )
             vault_path = str(target_path)
 
-        # 4. Timeline Event → Min-Heap
+        # 4. Timeline Event -> Min-Heap
         event_dict = evidence.get_timeline_event()
         t_event = TimelineEvent(
             event_id=event_dict["event_id"],
@@ -205,6 +207,21 @@ class MasterOrchestrator:
             )
             await ev_repo.create(evidence_orm)
 
+            # Persist initial custody transfer record
+            initial_tr = CustodyTransferORM(
+                id=str(uuid.uuid4()),
+                evidence_id=str(evidence.id),
+                case_id=str(evidence.case_id),
+                from_state="ORIGIN_SCENE",
+                to_state=evidence.custody_state.value,
+                transferred_by=evidence.collected_by,
+                transferred_at=evidence.collected_at,
+                destination=f"Field Collection Point ({evidence.gps_latitude:.4f}, {evidence.gps_longitude:.4f})" if (evidence.gps_latitude or evidence.gps_longitude) else "Crime Scene Intake Point",
+                ecdsa_signature=f"INIT-SIG-{evidence.sha256_hash[:16]}",
+                notes=f"Initial evidentiary intake of tag [{evidence.evidence_tag}]",
+            )
+            await ev_repo.log_custody_transfer(initial_tr)
+
             # Persist timeline event
             tl_orm = TimelineEventORM(
                 case_id=str(evidence.case_id),
@@ -249,6 +266,122 @@ class MasterOrchestrator:
             "persisted_to_db": db is not None,
         }
 
+    # ------------------------------------------------------------------
+    # Chain of Custody Transfer (DB + In-Memory)
+    # ------------------------------------------------------------------
+    async def transfer_evidence_custody(
+        self,
+        evidence_tag: str,
+        to_state: str,
+        transferred_by: str,
+        destination: Optional[str] = None,
+        notes: Optional[str] = None,
+        ecdsa_signature: Optional[str] = None,
+        court_order_reference: Optional[str] = None,
+        db: Optional[AsyncSession] = None,
+    ) -> dict[str, Any]:
+        """
+        Executes a chain-of-custody transfer for an evidence item,
+        updating in-memory state and persisting to PostgreSQL/SQLite.
+        """
+        evidence_obj: Optional[BaseEvidence] = None
+        case_found: Optional[Case] = None
+
+        for c in self.cases.values():
+            if evidence_tag in c.evidence_catalog:
+                evidence_obj = c.evidence_catalog[evidence_tag]
+                case_found = c
+                break
+
+        from_state_val = evidence_obj.custody_state.value if evidence_obj else "UNKNOWN"
+        evidence_id_str = str(evidence_obj.id) if evidence_obj else None
+        case_id_str = str(case_found.id) if case_found else None
+        sha_val = evidence_obj.sha256_hash if evidence_obj else None
+
+        if db is not None:
+            ev_repo = EvidenceRepository(db)
+            ev_orm = await ev_repo.get_by_tag(evidence_tag)
+            if not ev_orm:
+                raise ValueError(f"Evidence tag '{evidence_tag}' not found in database.")
+
+            evidence_id_str = ev_orm.id
+            case_id_str = ev_orm.case_id
+            from_state_val = ev_orm.custody_state
+            sha_val = ev_orm.sha256_hash
+
+            # Update custody state in DB
+            await ev_repo.update_custody_state(ev_orm.id, to_state)
+
+            # Log custody transfer in DB
+            tr_record = CustodyTransferORM(
+                id=str(uuid.uuid4()),
+                evidence_id=ev_orm.id,
+                case_id=ev_orm.case_id,
+                from_state=from_state_val,
+                to_state=to_state,
+                transferred_by=transferred_by,
+                transferred_at=datetime.now(timezone.utc),
+                destination=destination,
+                court_order_reference=court_order_reference,
+                ecdsa_signature=ecdsa_signature or f"SIG-TRANS-{uuid.uuid4().hex[:12]}",
+                notes=notes,
+            )
+            await ev_repo.log_custody_transfer(tr_record)
+
+            # Create timeline event in DB
+            now_dt = datetime.now(timezone.utc)
+            tl_evt = TimelineEventORM(
+                case_id=ev_orm.case_id,
+                event_id=f"CUSTODY-{uuid.uuid4().hex[:8].upper()}",
+                timestamp_epoch=now_dt.timestamp(),
+                event_type="CUSTODIAL_TRANSFER",
+                title=f"Custody Transfer: {evidence_tag} -> {to_state}",
+                description=f"Transferred from {from_state_val} to {to_state} by {transferred_by}. Destination: {destination or 'N/A'}",
+                source_ref=evidence_tag,
+                sha256_hash=sha_val,
+                location={"destination": destination} if destination else {},
+                confidence=1.0,
+            )
+            await ev_repo.create_timeline_event(tl_evt)
+
+        # Update in-memory state if loaded
+        if evidence_obj:
+            try:
+                target_enum = CustodyStateEnum(to_state)
+                evidence_obj.transition_state(target_enum)
+            except Exception:
+                pass
+
+        # Update crime graph
+        self.crime_graph.add_edge(
+            source=f"evidence:{evidence_tag}",
+            target=f"officer:{transferred_by}",
+            edge_type="TRANSFERRED_TO",
+            timestamp_epoch=datetime.now(timezone.utc).timestamp(),
+        )
+
+        # Broadcast EventBus
+        await self.event_bus.publish(EventMessage(
+            topic=EventTopic.CUSTODY_TRANSFERRED,
+            case_id=case_found.case_number if case_found else (case_id_str or "UNKNOWN"),
+            payload={
+                "evidence_tag": evidence_tag,
+                "from_state": from_state_val,
+                "to_state": to_state,
+                "transferred_by": transferred_by,
+                "destination": destination,
+            },
+        ))
+
+        return {
+            "status": "CUSTODY_TRANSFERRED",
+            "evidence_tag": evidence_tag,
+            "from_state": from_state_val,
+            "to_state": to_state,
+            "transferred_by": transferred_by,
+            "destination": destination,
+        }
+
     def _extract_extra_metadata(self, evidence: BaseEvidence) -> dict[str, Any]:
         """Extracts type-specific fields into a JSON-serializable dict."""
         extra = {}
@@ -257,7 +390,8 @@ class MasterOrchestrator:
             "firing_pin_signature", "ballistics_match_score",
             "sample_type", "donor_classification", "codis_match_id",
             "cold_chain_temp_celsius", "str_marker_profile",
-            "camera_id", "duration_seconds",
+            "camera_id", "duration_seconds", "document_title", "page_count",
+            "author_alleged", "contains_handwriting", "redaction_status",
         ]:
             val = getattr(evidence, attr, None)
             if val is not None:
@@ -295,6 +429,8 @@ class MasterOrchestrator:
                 incident_datetime=db_case.incident_datetime,
             )
             case.merkle_root_hash = db_case.merkle_root_hash
+            case.is_court_sealed = db_case.is_court_sealed
+            case.court_attestation_signature = db_case.court_attestation_signature
             self.cases[case.case_number] = case
             self.crime_graph.add_node(
                 node_id=f"case:{case.case_number}",
@@ -302,6 +438,28 @@ class MasterOrchestrator:
                 node_type="CRIMINAL_CASE",
                 properties=db_case.to_dict(),
             )
+
+            # Restore evidence items for this case into graph & trie
+            case_items = await ev_repo.list_by_case(db_case.id)
+            for ev in case_items:
+                self.crime_graph.add_node(
+                    node_id=f"evidence:{ev.evidence_tag}",
+                    label=f"[{ev.evidence_type}] {ev.evidence_tag}",
+                    node_type="EVIDENCE",
+                    properties=ev.to_dict(),
+                )
+                self.crime_graph.add_edge(
+                    source=f"case:{case.case_number}",
+                    target=f"evidence:{ev.evidence_tag}",
+                    edge_type="CONTAINS_EVIDENCE",
+                    timestamp_epoch=ev.collected_at.timestamp() if ev.collected_at else 0.0,
+                )
+                extra = ev.extra_metadata or {}
+                if extra.get("serial_number"):
+                    self.serial_trie.insert(
+                        extra["serial_number"],
+                        {"evidence_tag": ev.evidence_tag, "type": ev.evidence_type},
+                    )
 
         # Restore timeline events into Min-Heap
         all_events = await ev_repo.list_all_timeline_events()
