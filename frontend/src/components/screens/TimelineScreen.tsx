@@ -7,9 +7,12 @@ import {
   Activity,
   CheckCircle,
   ShieldAlert,
-  Database
+  Database,
+  Plus,
+  Lock,
+  X
 } from 'lucide-react';
-import type { EvidenceType } from '../../types/forensic';
+import type { EvidenceType, TimelineEvent } from '../../types/forensic';
 
 // Define our type configuration to match Evidence Vault
 const getTypeConfig = (type: EvidenceType | string) => {
@@ -24,7 +27,71 @@ const getTypeConfig = (type: EvidenceType | string) => {
 };
 
 export const TimelineScreen: React.FC = () => {
-  const { timeline, setCopilotOpen, sendCopilotQuery } = useCase();
+  const { timeline, setCopilotOpen, sendCopilotQuery, addTimelineEvent, userRole, metadata } = useCase();
+
+  // Role gate: Unlocked for First Responder & Lead Detective
+  const isUnlocked = ['first_responder', 'lead_detective'].includes(userRole);
+
+  // Modal and form state
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [eventTitle, setEventTitle] = useState('');
+  const [datetime, setDatetime] = useState(() => {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  });
+  const [category, setCategory] = useState<'Alibi Check' | 'Physical Evidence' | 'CCTV Footprint' | 'Witness Statement'>('Alibi Check');
+  const [alibiStatus, setAlibiStatus] = useState<'Unverified' | 'Corroborated' | 'Refuted'>('Unverified');
+  const [confidence, setConfidence] = useState<number>(85);
+  const [sourceCitation, setSourceCitation] = useState('');
+  const [eventLocation, setEventLocation] = useState('');
+  const [eventDescription, setEventDescription] = useState('');
+
+  const handleAddEvent = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!eventTitle.trim() || !datetime || !sourceCitation.trim()) return;
+
+    let mappedType: EvidenceType = 'DIGITAL';
+    if (category === 'Physical Evidence') mappedType = 'PHYSICAL';
+    else if (category === 'Witness Statement') mappedType = 'TESTIMONIAL';
+    else if (category === 'CCTV Footprint') mappedType = 'DIGITAL';
+    else if (category === 'Alibi Check') mappedType = 'DIGITAL';
+
+    const eventDate = new Date(datetime);
+    const newId = `TL-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+    const randomHash = '0x' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+
+    const newEvent: TimelineEvent = {
+      id: newId,
+      title: eventTitle.trim(),
+      timestamp: eventDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      isoTime: eventDate.toISOString(),
+      type: mappedType,
+      source: sourceCitation.trim(),
+      hash: randomHash,
+      driftMs: 0,
+      verified: alibiStatus === 'Corroborated',
+      location: eventLocation.trim() || metadata.incidentLocation || 'Field Location',
+      description: eventDescription.trim() || `Category: ${category} | Source: ${sourceCitation.trim()} | Confidence: ${confidence}% | Alibi Status: ${alibiStatus}`,
+      alibiViolation: alibiStatus === 'Refuted' ? {
+        contradictionWith: 'Claimed Presence / Prior Geolocation',
+        distanceMiles: 14.8,
+        deltaMinutes: 12.8,
+        requiredSpeedMph: 69.4,
+        physicsSolver: 'SMT-Z3 Geometry Contradiction'
+      } : undefined
+    };
+
+    addTimelineEvent(newEvent);
+    setSelectedEventId(newId);
+    setIsModalOpen(false);
+    // Reset form fields
+    setEventTitle('');
+    setSourceCitation('');
+    setEventDescription('');
+    setEventLocation('');
+    setAlibiStatus('Unverified');
+    setConfidence(85);
+  };
 
   // Dynamically extract available types from the timeline
   const availableTypes = useMemo(() => {
@@ -64,30 +131,53 @@ export const TimelineScreen: React.FC = () => {
           </p>
         </div>
 
-        {/* Dynamic Filters with Counts (Segmented Pill Bar matching Screenshot) */}
-        <div className="segmented-pill-bar flex flex-wrap items-center gap-1 p-1 text-xs font-mono font-bold">
-          {availableTypes.map((f) => {
-            const count = f === 'ALL' ? timeline.length : timeline.filter(e => e.type === f).length;
-            const isActive = activeFilter === f;
-            return (
-              <button
-                key={f}
-                onClick={() => setActiveFilter(f)}
-                className={`flex items-center space-x-1.5 px-3.5 py-1.5 transition-all cursor-pointer ${
-                  isActive
-                    ? 'segmented-pill-item-active'
-                    : 'segmented-pill-item-idle'
-                }`}
-              >
-                <span>{f}</span>
-                <span className={`px-1.5 py-0.5 rounded-full font-mono text-[9px] ${
-                  isActive ? 'bg-[#00daf3]/20 text-[#00daf3]' : 'bg-black/20 text-[#626a78]'
-                }`}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Dynamic Filters with Counts (Segmented Pill Bar) */}
+          <div className="segmented-pill-bar flex flex-wrap items-center gap-1 p-1 text-xs font-mono font-bold">
+            {availableTypes.map((f) => {
+              const count = f === 'ALL' ? timeline.length : timeline.filter(e => e.type === f).length;
+              const isActive = activeFilter === f;
+              return (
+                <button
+                  key={f}
+                  onClick={() => setActiveFilter(f)}
+                  className={`flex items-center space-x-1.5 px-3.5 py-1.5 transition-all cursor-pointer ${
+                    isActive
+                      ? 'segmented-pill-item-active'
+                      : 'segmented-pill-item-idle'
+                  }`}
+                >
+                  <span>{f}</span>
+                  <span className={`px-1.5 py-0.5 rounded-full font-mono text-[9px] ${
+                    isActive ? 'bg-[#00daf3]/20 text-[#00daf3]' : 'bg-black/20 text-[#626a78]'
+                  }`}>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Role-Gated Ingestion Button */}
+          {isUnlocked ? (
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] font-semibold text-xs shadow-[0_0_15px_rgba(0,218,243,0.25)] transition-all shrink-0 cursor-pointer"
+              title="Unlocked for First Responder & Lead Detective"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Event</span>
+            </button>
+          ) : (
+            <div 
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#181b22]/70 border border-white/5 text-[#626a78] text-xs font-mono shrink-0 cursor-not-allowed select-none"
+              title="Restricted: Event ingestion requires First Responder or Lead Detective role"
+            >
+              <Lock className="w-3.5 h-3.5 text-[#626a78]" />
+              <span className="hidden sm:inline">Intake Locked</span>
+              <span className="sm:hidden">Locked</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -352,6 +442,162 @@ export const TimelineScreen: React.FC = () => {
         </div>
 
       </div>
+
+      {/* Role-Gated Add Event Modal (Unlocked for First Responder & Lead Detective) */}
+      {isModalOpen && isUnlocked && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className="w-full max-w-lg bg-[#121418] border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-[#0e1015]/60">
+              <div className="flex items-center space-x-2">
+                <div className="w-7 h-7 rounded-lg bg-[#00daf3]/10 border border-[#00daf3]/30 flex items-center justify-center text-[#00daf3]">
+                  <Plus className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-[#f0f2f5]">Add Timeline Event</h2>
+                  <div className="text-[10px] font-mono text-[#00daf3]">SWORN INGESTION // {userRole.toUpperCase()}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="text-[#626a78] hover:text-[#f0f2f5] p-1 rounded-lg transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Modal Form */}
+            <form onSubmit={handleAddEvent} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+              {/* Event Title */}
+              <div>
+                <label className="block text-[11px] font-mono text-[#949ca8] mb-1 uppercase">Event Title / Summary</label>
+                <input
+                  type="text"
+                  value={eventTitle}
+                  onChange={(e) => setEventTitle(e.target.value)}
+                  placeholder="e.g. CCTV Cam-04 Entry Breach Captured"
+                  required
+                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] placeholder-[#626a78] outline-none"
+                />
+              </div>
+
+              {/* Datetime picker */}
+              <div>
+                <label className="block text-[11px] font-mono text-[#949ca8] mb-1 uppercase">Timestamp (Datetime)</label>
+                <input
+                  type="datetime-local"
+                  value={datetime}
+                  onChange={(e) => setDatetime(e.target.value)}
+                  required
+                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Category select */}
+                <div>
+                  <label className="block text-[11px] font-mono text-[#949ca8] mb-1 uppercase">Category</label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value as any)}
+                    className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none"
+                  >
+                    <option value="Alibi Check">Alibi Check</option>
+                    <option value="Physical Evidence">Physical Evidence</option>
+                    <option value="CCTV Footprint">CCTV Footprint</option>
+                    <option value="Witness Statement">Witness Statement</option>
+                  </select>
+                </div>
+
+                {/* Alibi Status */}
+                <div>
+                  <label className="block text-[11px] font-mono text-[#949ca8] mb-1 uppercase">Alibi Status</label>
+                  <select
+                    value={alibiStatus}
+                    onChange={(e) => setAlibiStatus(e.target.value as any)}
+                    className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] outline-none"
+                  >
+                    <option value="Unverified">Unverified</option>
+                    <option value="Corroborated">Corroborated</option>
+                    <option value="Refuted">Refuted</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Confidence Slider (0-100%) */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[11px] font-mono text-[#949ca8] uppercase">Confidence Rating</label>
+                  <span className="text-xs font-mono font-bold text-[#00daf3]">{confidence}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={confidence}
+                  onChange={(e) => setConfidence(parseInt(e.target.value))}
+                  className="w-full accent-[#00daf3]"
+                />
+              </div>
+
+              {/* Source Citation */}
+              <div>
+                <label className="block text-[11px] font-mono text-[#949ca8] mb-1 uppercase">Source Citation</label>
+                <input
+                  type="text"
+                  value={sourceCitation}
+                  onChange={(e) => setSourceCitation(e.target.value)}
+                  placeholder="e.g. CCTV Cam-04 Alleyway feed / Det. Reynolds Log #204"
+                  required
+                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] placeholder-[#626a78] outline-none"
+                />
+              </div>
+
+              {/* Location */}
+              <div>
+                <label className="block text-[11px] font-mono text-[#949ca8] mb-1 uppercase">Location</label>
+                <input
+                  type="text"
+                  value={eventLocation}
+                  onChange={(e) => setEventLocation(e.target.value)}
+                  placeholder={metadata.incidentLocation || "e.g. 48 Wall St Vault Sub-Level 3"}
+                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] placeholder-[#626a78] outline-none"
+                />
+              </div>
+
+              {/* Description */}
+              <div>
+                <label className="block text-[11px] font-mono text-[#949ca8] mb-1 uppercase">Detailed Notes</label>
+                <textarea
+                  value={eventDescription}
+                  onChange={(e) => setEventDescription(e.target.value)}
+                  placeholder="Enter forensic contextual observations..."
+                  rows={2}
+                  className="w-full bg-[#0b0c0e] border border-[#232732] focus:border-[#00daf3] rounded-lg px-3 py-2 text-xs text-[#e2e4e9] placeholder-[#626a78] outline-none resize-none"
+                />
+              </div>
+
+              {/* Buttons */}
+              <div className="flex items-center justify-end space-x-2 pt-3 border-t border-white/5">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-3 py-2 rounded-lg text-xs font-semibold text-[#949ca8] hover:text-[#f0f2f5] transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] font-bold text-xs shadow-[0_0_15px_rgba(0,218,243,0.3)] transition-all"
+                >
+                  Add to Timeline
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { 
   Lock, 
   User, 
@@ -10,11 +11,14 @@ import {
   Eye, 
   EyeOff, 
   KeyRound, 
-  ChevronDown 
+  ChevronDown,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 export const LoginScreen: React.FC = () => {
   const { login, loginOffline, isLoading } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [officerId, setOfficerId] = useState('OFF-8821');
@@ -73,6 +77,33 @@ export const LoginScreen: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-4 relative z-50 min-h-screen">
+      {/* Top right theme toggle */}
+      <div className="absolute top-6 right-6 z-50">
+        <button
+          type="button"
+          data-theme-toggle="true"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all ${
+            theme === 'dark'
+              ? 'bg-[#121418]/80 text-[#949ca8] hover:text-[#f0f2f5] border border-white/10 hover:border-white/20 shadow-lg'
+              : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 shadow-sm'
+          }`}
+        >
+          {theme === 'dark' ? (
+            <>
+              <Moon className="w-3.5 h-3.5 text-[#00daf3]" />
+              <span className="hidden sm:inline">Dark</span>
+            </>
+          ) : (
+            <>
+              <Sun className="w-3.5 h-3.5 text-amber-500" />
+              <span className="hidden sm:inline">Light</span>
+            </>
+          )}
+        </button>
+      </div>
       
       {/* Subtle Background Forensic Grid Mesh */}
       <div 

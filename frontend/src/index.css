@@ -1817,7 +1817,8 @@ html.light .cd-status-pending {
      ========================================================= */
 
   body.cd-print-ready > *:not(.cd-print-report),
-  body:has(.cd-print-report) > *:not(.cd-print-report) {
+  body:has(.cd-print-report) > *:not(.cd-print-report),
+  .no-print {
     display: none !important;
   }
 
