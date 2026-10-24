@@ -2,6 +2,7 @@
 Tests for Chronos Forensic Database Seeder and CLI Suite.
 """
 import pytest
+from backend.app.db.session import engine
 from backend.app.db.seed import seed_database
 from backend.app.db.cli import (
     cmd_status,
@@ -12,6 +13,12 @@ from backend.app.db.cli import (
     cmd_verify,
     cmd_sql,
 )
+
+
+@pytest.fixture(autouse=True)
+async def cleanup_db_engine():
+    yield
+    await engine.dispose()
 
 
 @pytest.mark.asyncio
@@ -26,7 +33,6 @@ async def test_seed_database_execution():
 
 @pytest.mark.asyncio
 async def test_cli_commands_smoke(capsys):
-    # Ensure commands execute cleanly without exceptions
     await cmd_status()
     out = capsys.readouterr().out
     assert "PROJECT CHRONOS FORENSIC DATABASE STATUS" in out
