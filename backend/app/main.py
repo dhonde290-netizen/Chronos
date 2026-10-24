@@ -55,6 +55,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             )
             await orchestrator.register_case_db(case_alias, session)
 
+        await session.commit()
+
     # Ensure YOLO11n ONNX model is present (downloads ~6MB on first run)
     ensure_yolo_model()
 

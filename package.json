@@ -5,7 +5,11 @@
   "description": "Project CHRONOS - Forensic Intelligence Platform",
   "scripts": {
     "start": "cmd /c start.bat",
-    "dev:backend": ".venv\\Scripts\\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload",
-    "dev:frontend": "npm --prefix frontend run dev"
+    "dev:backend": "python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "db": "python chronos_db.py status",
+    "db:cases": "python chronos_db.py cases",
+    "db:verify": "python chronos_db.py verify CASE-MH-8821",
+    "db:seed": "python chronos_db.py seed --reset"
   }
 }
