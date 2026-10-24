@@ -14,6 +14,7 @@ from typing import Any, Optional
 import os
 import tempfile
 import hashlib
+import base64
 from dataclasses import dataclass, field
 import numpy as np
 import cv2
@@ -389,6 +390,10 @@ class VideoForensicEngine:
                 except Exception:
                     gait_profile_dict = None
 
+            thumbnail_b64: Optional[str] = None
+            if keyframes and keyframes[0].image_bytes:
+                thumbnail_b64 = f"data:image/jpeg;base64,{base64.b64encode(keyframes[0].image_bytes).decode('ascii')}"
+
             return {
                 "status": "ANALYZED",
                 "sha256_hash": sha256_hash,
@@ -399,6 +404,7 @@ class VideoForensicEngine:
                 "sightings": all_sightings,
                 "trajectories": [t.to_dict() for t in trajectories],
                 "gait_profile": gait_profile_dict,
+                "thumbnail_base64": thumbnail_b64,
             }
 
         finally:

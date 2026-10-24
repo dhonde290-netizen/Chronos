@@ -27,9 +27,12 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
-    background-color: #0b0c0e;
-    color: #e2e4e9;
+    background-color: #d1deea;
+    color: #021024;
     font-family: var(--font-sans);
     letter-spacing: -0.01em;
     line-height: 1.6;
@@ -41,7 +44,7 @@
   /* Headings: Futuristic & Sharp */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    color: #ffffff;
+    color: #021024;
   }
   
   h1 { 
@@ -77,20 +80,25 @@
   }
 }
 
-/* Sleek Minimal Scrollbar */
+/* Sleek Minimal Floating Scrollbar with Smooth Transitions */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 8px !important;
+  height: 8px !important;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0c0e;
+  background: transparent !important;
 }
 ::-webkit-scrollbar-thumb {
-  background: #232732;
-  border-radius: 9999px;
+  background-color: rgba(125, 160, 202, 0.55) !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  transition: background-color 0.2s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #00daf3;
+  background-color: #052659 !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
 }
 
 /* Clean Soft Glass */
@@ -108,49 +116,11 @@
 }
 
 /* ==========================================================================
-   CHRONOS THEME TOKENS (DARK & LIGHT)
+   CHRONOS THEME TOKENS (LIGHT ONLY - PERMANENT)
    ========================================================================== */
 
 :root,
-html.dark {
-  color-scheme: dark;
-  --theme-bg-app: #0e0e0e;
-  --theme-bg-surface: #0b0c0e;
-  --theme-bg-card: #121418;
-  --theme-bg-elevated: #181b22;
-  --theme-bg-panel: #0e1015;
-  --theme-bg-terminal: #0a0b0d;
-
-  --theme-text-primary: #f0f2f5;
-  --theme-text-secondary: #e2e4e9;
-  --theme-text-muted: #949ca8;
-  --theme-text-dim: #626a78;
-
-  --theme-border-subtle: rgba(255, 255, 255, 0.05);
-  --theme-border-strong: rgba(255, 255, 255, 0.1);
-  --theme-border-grid: #232732;
-
-  --theme-cyan: #00daf3;
-  --theme-cyan-dim: rgba(0, 218, 243, 0.12);
-  --theme-cyan-border: rgba(0, 218, 243, 0.3);
-
-  --theme-emerald: #10b981;
-  --theme-emerald-dim: rgba(16, 185, 129, 0.12);
-
-  --theme-amber: #f59e0b;
-  --theme-amber-dim: rgba(245, 158, 11, 0.12);
-
-  --theme-red: #ef4444;
-  --theme-red-dim: rgba(239, 68, 68, 0.12);
-
-  --theme-violet: #8b5cf6;
-  --theme-violet-dim: rgba(139, 92, 246, 0.12);
-
-  --theme-scrollbar-track: #0b0c0e;
-  --theme-scrollbar-thumb: #232732;
-  --theme-scrollbar-hover: #00daf3;
-}
-
+html,
 html.light {
   color-scheme: light;
   
@@ -167,7 +137,7 @@ html.light {
   --pin-periwinkle: #7DA0CA;
   --pin-crystal-ice: #C1E8FF;
 
-  --color-surface: #f4f8fc;
+  --color-surface: #d1deea;
   --color-surface-card: #ffffff;
   --color-surface-hover: #eaf3fb;
   --color-surface-container: #dceaf7;
@@ -178,8 +148,8 @@ html.light {
   --color-text-secondary: #052659;
   --color-text-muted: #5483B3;
 
-  /* Luminous ice-tinted application background & surfaces */
-  --theme-bg-app: #f4f8fc;
+  /* Refined steel-ice application background: noticeably darker than white cards for high contrast and visible depth */
+  --theme-bg-app: #d1deea;
   --theme-bg-surface: #ffffff;
   --theme-bg-card: #ffffff;
   --theme-bg-elevated: #eaf3fb;
@@ -195,7 +165,7 @@ html.light {
   /* Structural borders with periwinkle and steel tones */
   --theme-border-subtle: rgba(125, 160, 202, 0.25);
   --theme-border-strong: rgba(84, 131, 179, 0.35);
-  --theme-border-grid: #dceaf7;
+  --theme-border-grid: #c4d6e6;
 
   /* Primary brand navy with crystal ice accents */
   --theme-cyan: #052659;
@@ -215,7 +185,7 @@ html.light {
   --theme-violet: #6d28d9;
   --theme-violet-dim: rgba(109, 40, 217, 0.12);
 
-  --theme-scrollbar-track: #f4f8fc;
+  --theme-scrollbar-track: #d1deea;
   --theme-scrollbar-thumb: #7DA0CA;
   --theme-scrollbar-hover: #5483B3;
 }
@@ -482,18 +452,39 @@ html.light body {
   color: var(--theme-text-secondary);
 }
 
-/* Atmospheric Layer in Light Mode - Luminous Ice-Sky Aura from Pinterest Scheme */
+/* Dark Mode Atmospheric Layer - Forensic Mesh Grid & Ambient Radiance */
+.stitch-atmospheric-bg {
+  opacity: 0.75;
+  mix-blend-mode: screen;
+  background-image: 
+    radial-gradient(rgba(0, 218, 243, 0.16) 1.5px, transparent 1.5px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    url('https://lh3.googleusercontent.com/aida/AP1WRLvNh70lyc5oANTxovb14AjhH1vZpN6gfz2bLBgcaaiwl-_ODYqQhe-WcV08ECw3xHNh1zEz33SFwM79b_RLWRKj5ZmaOmM4yXz4VPCr4j7AwcJECELesm0zeNDXFfpGeBxb70oM6al_PbJJYO3fpOdKWLPdK6kkTuN4Vjbj6OVs1qS4PK4Jl_gKiCU5cSFdbPnOEtDR2wxAtsQmGThufSvRpNCcmZMWuEDkp7wqtdbJt5mVUUZ1u3swOhA') !important;
+  background-size: 24px 24px, 48px 48px, 48px 48px, cover !important;
+}
+
+.stitch-atmospheric-gradient {
+  background: radial-gradient(circle at 50% 15%, rgba(0, 218, 243, 0.08) 0%, transparent 60%),
+              linear-gradient(135deg, rgba(11, 12, 14, 0.78) 0%, rgba(14, 16, 21, 0.68) 50%, rgba(20, 23, 31, 0.78) 100%) !important;
+}
+
+/* Atmospheric Layer in Light Mode - Prominently Visible Forensic Mesh & Ambient Depth */
 html.light .stitch-atmospheric-bg {
   opacity: 1 !important;
   mix-blend-mode: normal !important;
   background-image: 
-    radial-gradient(circle at 50% -12%, rgba(193, 232, 255, 0.75) 0%, rgba(193, 232, 255, 0.25) 45%, transparent 75%),
-    radial-gradient(circle at 85% 15%, rgba(125, 160, 202, 0.20) 0%, transparent 50%),
-    radial-gradient(circle at 10% 80%, rgba(84, 131, 179, 0.12) 0%, transparent 45%) !important;
+    radial-gradient(rgba(84, 131, 179, 0.35) 1.5px, transparent 1.5px),
+    linear-gradient(to right, rgba(125, 160, 202, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 160, 202, 0.16) 1px, transparent 1px),
+    radial-gradient(circle at 50% -5%, rgba(193, 232, 255, 0.95) 0%, rgba(125, 160, 202, 0.45) 40%, transparent 75%),
+    radial-gradient(circle at 85% 20%, rgba(84, 131, 179, 0.35) 0%, transparent 55%),
+    radial-gradient(circle at 12% 70%, rgba(125, 160, 202, 0.30) 0%, transparent 55%) !important;
+  background-size: 24px 24px, 48px 48px, 48px 48px, 100% 100%, 100% 100%, 100% 100% !important;
 }
 
 html.light .stitch-atmospheric-gradient {
-  background: linear-gradient(180deg, rgba(244, 248, 252, 0.88) 0%, rgba(240, 246, 252, 0.96) 100%) !important;
+  background: linear-gradient(180deg, rgba(209, 222, 234, 0.65) 0%, rgba(218, 229, 239, 0.78) 100%) !important;
 }
 
 /* App & Screen Viewport Backgrounds */
@@ -509,25 +500,26 @@ html.light .bg-\[\#0b0c0e\] {
 /* Light-Theme Top Navigation Bar: Frosted crystalline glass with periwinkle border */
 html.light header,
 html.light .bg-\[\#0b0c0e\]\/80 {
-  background-color: rgba(255, 255, 255, 0.90) !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
 }
 html.light header {
-  border-bottom-color: rgba(125, 160, 202, 0.30) !important;
-  box-shadow: 0 4px 25px -4px rgba(5, 38, 89, 0.06) !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  background-color: #ffffff !important;
 }
 
-/* Light-Theme Left Sidebar: Subtle ice-tinted drawer with steel slate accents */
+/* Light-Theme Left Sidebar: Pure white container creating crisp contrast against darker app background */
 html.light aside,
 html.light .bg-\[\#0b0c0e\]\/60 {
-  background-color: rgba(246, 250, 254, 0.96) !important;
+  background-color: #ffffff !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
 }
 html.light aside {
-  border-right-color: rgba(125, 160, 202, 0.28) !important;
-  box-shadow: 4px 0 20px rgba(5, 38, 89, 0.03) !important;
+  border-right: none !important;
+  box-shadow: none !important;
 }
 
 html.light .bg-\[\#0b0c0e\]\/50 {
@@ -545,11 +537,18 @@ html.light .bg-\[\#121418\] {
 
 html.light .bg-\[\#121418\]\/90,
 html.light .bg-\[\#121418\]\/80,
+html.light .bg-\[\#121418\]\/75,
+html.light .bg-\[\#121418\]\/70,
 html.light .bg-\[\#121418\]\/65,
 html.light .bg-\[\#121418\]\/60,
 html.light .bg-\[\#121418\]\/50,
 html.light .bg-\[\#121418\]\/40 {
   background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+html.light .bg-\[\#0b0c0e\]\/75,
+html.light .bg-\[\#0b0c0e\]\/70 {
+  background-color: rgba(255, 255, 255, 0.92) !important;
 }
 
 html.light .bg-\[\#121418\]\/30 {
@@ -681,9 +680,55 @@ html.light h6 {
   color: var(--theme-text-primary) !important;
 }
 
-html.light .text-\[\#f0f2f5\],
-html.light .text-white {
+html.light .text-\[\#f0f2f5\] {
   color: var(--theme-text-primary) !important;
+}
+
+html.light .text-white:not(button):not(button *):not([data-dark]):not([data-dark] *):not(.force-white):not(.force-white *) {
+  color: var(--theme-text-primary) !important;
+}
+
+.force-white,
+.force-white * {
+  color: #ffffff !important;
+}
+
+/* Forensic Login / Auth Primary Button */
+html.light .btn-forensic-primary,
+html.light button.btn-forensic-primary,
+.btn-forensic-primary {
+  background: linear-gradient(135deg, #021024 0%, #052659 55%, #021024 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(0, 218, 243, 0.45) !important;
+  box-shadow: 0 4px 18px rgba(5, 38, 89, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+html.light .btn-forensic-primary:hover,
+html.light button.btn-forensic-primary:hover,
+.btn-forensic-primary:hover {
+  background: linear-gradient(135deg, #052659 0%, #0a3d82 55%, #052659 100%) !important;
+  box-shadow: 0 6px 26px rgba(0, 218, 243, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  border-color: #00daf3 !important;
+  transform: translateY(-1px);
+}
+html.light .btn-forensic-primary:active,
+html.light button.btn-forensic-primary:active,
+.btn-forensic-primary:active {
+  transform: translateY(0px) scale(0.99);
+}
+html.light .btn-forensic-primary span,
+.btn-forensic-primary span,
+html.light .btn-forensic-primary svg,
+.btn-forensic-primary svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+html.light .btn-forensic-primary svg.accent-cyan,
+.btn-forensic-primary svg.accent-cyan,
+html.light .btn-forensic-primary .accent-cyan,
+.btn-forensic-primary .accent-cyan {
+  color: #00daf3 !important;
+  stroke: #00daf3 !important;
 }
 
 html.light .text-\[\#e2e4e9\] {
@@ -704,7 +749,11 @@ html.light .text-\[\#3b4252\] {
 
 /* Subtle Borders & Dividers */
 html.light .border-white\/5,
-html.light .border-white\/10 {
+html.light .border-white\/10,
+html.light .border-white\/\[0\.06\],
+html.light .border-white\/\[0\.05\],
+html.light .border-white\/\[0\.04\],
+html.light .border-white\/\[0\.03\] {
   border-color: var(--theme-border-subtle) !important;
 }
 
@@ -911,15 +960,33 @@ html.light .glass-panel-cyan {
   border-color: var(--theme-cyan-border) !important;
 }
 
-/* Scrollbars in light mode */
+/* Refined Custom Scrollbars in Light Mode (Pinterest-Blue palette) */
+html.light ::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+}
 html.light ::-webkit-scrollbar-track {
-  background: var(--theme-scrollbar-track);
+  background: transparent !important;
 }
 html.light ::-webkit-scrollbar-thumb {
-  background: var(--theme-scrollbar-thumb);
+  background-color: rgba(125, 160, 202, 0.55) !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  transition: background-color 0.2s ease;
 }
 html.light ::-webkit-scrollbar-thumb:hover {
-  background: var(--theme-scrollbar-hover);
+  background-color: #052659 !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+}
+
+/* Firefox-only fallback to avoid disabling ::-webkit-scrollbar in modern Chromium */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(125, 160, 202, 0.55) transparent;
+  }
 }
 
 /* Knowledge Graph SVGs in Light Mode */
@@ -1750,7 +1817,8 @@ html.light .cd-status-pending {
      ========================================================= */
 
   body.cd-print-ready > *:not(.cd-print-report),
-  body:has(.cd-print-report) > *:not(.cd-print-report) {
+  body:has(.cd-print-report) > *:not(.cd-print-report),
+  .no-print {
     display: none !important;
   }
 
@@ -2296,15 +2364,48 @@ html.light .cd-status-pending {
 }
 
 /* Light Mode Overrides (Pinterest Blue Palette) */
+.copilot-hud-panel {
+  border-top: none !important;
+  border-bottom-left-radius: 28px;
+  outline: none !important;
+}
+.copilot-hud-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -28px;
+  width: 28.5px;
+  height: 28px;
+  background: radial-gradient(circle at 0 28px, transparent 27.5px, #ffffff 28px);
+  -webkit-mask: radial-gradient(circle 28px at 0 28px, transparent 98%, black 100%);
+  mask: radial-gradient(circle 28px at 0 28px, transparent 98%, black 100%);
+  pointer-events: none;
+  z-index: 50;
+}
+
 html.light .copilot-hud-panel {
-  background: rgba(255, 255, 255, 0.98) !important;
-  border-left: 1px solid rgba(125, 160, 202, 0.35) !important;
-  box-shadow: -15px 0 45px rgba(5, 38, 89, 0.12) !important;
+  background: #ffffff !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  border-left: 1px solid rgba(125, 160, 202, 0.25) !important;
+  border-bottom-left-radius: 28px !important;
+  box-shadow: -12px 10px 28px -4px rgba(5, 38, 89, 0.08) !important;
+  outline: none !important;
+}
+html.light .copilot-hud-panel::before {
+  background: radial-gradient(circle at 0 28px, transparent 27.5px, #ffffff 28px) !important;
 }
 
 html.light .copilot-hud-header {
   background: #ffffff !important;
-  border-bottom: 1px solid rgba(125, 160, 202, 0.3) !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: 1px solid rgba(125, 160, 202, 0.15) !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 html.light .copilot-hud-footer {
@@ -2359,4 +2460,661 @@ html.light .copilot-input-container {
 html.light .copilot-input-container:focus-within {
   border-color: #5483b3 !important;
   box-shadow: 0 0 15px rgba(84, 131, 179, 0.2) !important;
+}
+
+/* =========================================================
+   UI/UX MOTION & TRANSITIONS SYSTEM (Project CHRONOS)
+   ========================================================= */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(0, 218, 243, 0.4));
+  }
+  50% {
+    opacity: 0.6;
+    filter: drop-shadow(0 0 14px rgba(0, 218, 243, 0.8));
+  }
+}
+
+/* Page Transition Wrapper */
+.page-enter {
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Reusable Animation Utilities */
+.animate-fade-in {
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-down {
+  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2.5s infinite ease-in-out;
+}
+
+/* Stagger Delays */
+.delay-50 {
+  animation-delay: 50ms;
+}
+.delay-100 {
+  animation-delay: 100ms;
+}
+.delay-150 {
+  animation-delay: 150ms;
+}
+.delay-200 {
+  animation-delay: 200ms;
+}
+.delay-300 {
+  animation-delay: 300ms;
+}
+
+/* Smooth Interactive Card Lift & Press Physics */
+.hover-lift {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  will-change: transform, box-shadow;
+}
+.hover-lift:hover {
+  transform: translateY(-5px) scale(1.008);
+  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.45), 0 0 20px rgba(0, 218, 243, 0.14);
+}
+.hover-lift:active {
+  transform: translateY(-1px) scale(0.986);
+  box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.07s ease, box-shadow 0.07s ease;
+}
+html.light .hover-lift:hover {
+  box-shadow: 0 16px 36px -6px rgba(5, 38, 89, 0.14), 0 0 20px rgba(125, 160, 202, 0.25) !important;
+}
+html.light .hover-lift:active {
+  box-shadow: 0 4px 14px rgba(5, 38, 89, 0.09) !important;
+}
+
+.interactive-press {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease, box-shadow 0.2s ease;
+  will-change: transform;
+}
+.interactive-press:hover {
+  transform: translateY(-1.5px);
+}
+.interactive-press:active {
+  transform: scale(0.95) translateY(0);
+  transition: transform 0.06s ease;
+}
+
+/* Keyframe Micro-Animations */
+@keyframes navTabPop {
+  0% {
+    transform: scale(0.96) translateX(-6px);
+    opacity: 0.8;
+  }
+  65% {
+    transform: scale(1.01) translateX(1px);
+  }
+  100% {
+    transform: scale(1) translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pillPop {
+  0% {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Smooth Horizontal & Vertical Scrolling Containers */
+.smooth-scroll {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Glass Tabs Smooth Transition */
+.tab-transition {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   PILL & CAPSULE ORGANIC DESIGN SYSTEM (Referenced from Design Screenshot)
+   ========================================================================== */
+
+/* Signature Curved Active Tab with Concave Fillet Insets */
+.sidebar-curve-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-top-left-radius: 9999px;
+  border-bottom-left-radius: 9999px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  cursor: pointer;
+}
+
+.sidebar-curve-nav-item-idle {
+  color: #949ca8;
+  background-color: transparent;
+  margin-right: 0.75rem;
+  border-radius: 9999px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sidebar-curve-nav-item-idle:hover {
+  color: #f0f2f5;
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(6px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+.sidebar-curve-nav-item-idle:active {
+  transform: translateX(3px) scale(0.96);
+  background: rgba(255, 255, 255, 0.12);
+  transition: transform 0.06s ease;
+}
+.sidebar-curve-nav-item-idle .nav-item-icon {
+  color: #626a78;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease, filter 0.2s ease;
+}
+.sidebar-curve-nav-item-idle:hover .nav-item-icon {
+  color: var(--theme-cyan);
+  transform: scale(1.2) rotate(-5deg);
+  filter: drop-shadow(0 0 8px var(--theme-cyan));
+}
+.sidebar-curve-nav-item-idle:active .nav-item-icon {
+  transform: scale(0.92);
+}
+
+/* Signature Sliding Curved Active Tab Indicator that smoothly scrolls between sections */
+.sidebar-curve-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: calc(100% + 1.5px);
+  background-color: var(--theme-bg-app);
+  border-top-left-radius: 9999px;
+  border-bottom-left-radius: 9999px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+  will-change: transform;
+}
+
+/* Top Concave Inverted Corner on Slider */
+.sidebar-curve-slider::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  background-color: var(--theme-bg-app);
+  background: radial-gradient(circle at 0 0, transparent 19.5px, var(--theme-bg-app) 20px);
+  -webkit-mask: radial-gradient(circle 20px at 0 0, transparent 98%, black 100%);
+  mask: radial-gradient(circle 20px at 0 0, transparent 98%, black 100%);
+  pointer-events: none;
+  z-index: 10;
+  transition: background-color 0.25s ease;
+}
+
+/* Bottom Concave Inverted Corner on Slider */
+.sidebar-curve-slider::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  background-color: var(--theme-bg-app);
+  background: radial-gradient(circle at 0 100%, transparent 19.5px, var(--theme-bg-app) 20px);
+  -webkit-mask: radial-gradient(circle 20px at 0 100%, transparent 98%, black 100%);
+  mask: radial-gradient(circle 20px at 0 100%, transparent 98%, black 100%);
+  pointer-events: none;
+  z-index: 10;
+  transition: background-color 0.25s ease;
+}
+
+html.light .sidebar-curve-slider {
+  background-color: var(--theme-bg-app) !important;
+}
+html.light .sidebar-curve-slider::before {
+  background-color: var(--theme-bg-app) !important;
+  background: radial-gradient(circle at 0 0, transparent 19.5px, var(--theme-bg-app) 20px) !important;
+}
+html.light .sidebar-curve-slider::after {
+  background-color: var(--theme-bg-app) !important;
+  background: radial-gradient(circle at 0 100%, transparent 19.5px, var(--theme-bg-app) 20px) !important;
+}
+
+/* Active State: Text & icon typography when active (background is provided by .sidebar-curve-slider) */
+.sidebar-curve-nav-item-active {
+  background-color: transparent !important;
+  color: var(--theme-cyan) !important;
+  font-weight: 700;
+  margin-right: -1.5px !important;
+  width: calc(100% + 1.5px) !important;
+  padding-right: 1.5rem !important;
+  box-shadow: none !important;
+  z-index: 20;
+}
+.sidebar-curve-nav-item-active:active {
+  transform: scale(0.985);
+  transition: transform 0.06s ease;
+}
+.sidebar-curve-nav-item-active .nav-item-icon {
+  color: var(--theme-cyan) !important;
+  filter: drop-shadow(0 0 8px var(--theme-cyan));
+  transform: scale(1.1);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sidebar-curve-nav-item-active::before,
+.sidebar-curve-nav-item-active::after {
+  display: none !important;
+}
+
+/* Light Theme Overrides for Curved Active Tab */
+html.light .sidebar-curve-nav-item-idle {
+  color: #5483B3;
+}
+html.light .sidebar-curve-nav-item-idle:hover {
+  color: #021024;
+  background: #c1e8ff;
+  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.10);
+}
+html.light .sidebar-curve-nav-item-idle:active {
+  background: #aadbff;
+  color: #021024;
+}
+html.light .sidebar-curve-nav-item-idle .nav-item-icon {
+  color: #5483B3;
+}
+html.light .sidebar-curve-nav-item-idle:hover .nav-item-icon {
+  color: #052659;
+  transform: scale(1.2) rotate(-5deg);
+  filter: drop-shadow(0 0 6px rgba(5, 38, 89, 0.25));
+}
+html.light .sidebar-curve-nav-item-active {
+  background-color: transparent !important;
+  color: #052659 !important;
+  box-shadow: none !important;
+}
+html.light .sidebar-curve-nav-item-active .nav-item-icon {
+  color: #052659 !important;
+  filter: drop-shadow(0 0 6px rgba(5, 38, 89, 0.3));
+}
+
+/* ==========================================================================
+   MERGED HEADER & SIDEBAR WITH ORGANIC CURVED CANVAS JUNCTION
+   ========================================================================== */
+
+.app-shell-row {
+  background-color: #ffffff !important;
+}
+html.light .app-shell-row {
+  background-color: #ffffff !important;
+}
+
+/* Merged Outer Frame: White strip along the right and bottom that merges seamlessly with taskbar and menu bar */
+.main-canvas-frame {
+  background-color: #ffffff !important;
+  padding-right: 16px;
+  padding-bottom: 16px;
+}
+html.light .main-canvas-frame {
+  background-color: #ffffff !important;
+  padding-right: 16px;
+  padding-bottom: 16px;
+}
+
+.main-canvas-curved {
+  border-radius: 28px !important;
+  border: none !important;
+  border-left: none !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  background-color: var(--theme-bg-app) !important;
+  box-shadow: none !important;
+  position: relative;
+  z-index: 10;
+}
+
+html.light .main-canvas-curved {
+  border-radius: 28px !important;
+  border: none !important;
+  border-left: none !important;
+  border-top: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  background-color: var(--theme-bg-app) !important;
+  box-shadow: none !important;
+}
+
+/* Dedicated curved canvas scrollbar margins to cleanly avoid 28px corner clips */
+.main-canvas-curved::-webkit-scrollbar {
+  width: 8px !important;
+}
+.main-canvas-curved::-webkit-scrollbar-track {
+  background: transparent !important;
+  margin-top: 24px !important;
+  margin-bottom: 24px !important;
+}
+.main-canvas-curved::-webkit-scrollbar-thumb {
+  background-color: rgba(125, 160, 202, 0.55) !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+  transition: background-color 0.2s ease;
+}
+.main-canvas-curved::-webkit-scrollbar-thumb:hover {
+  background-color: #052659 !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+}
+
+/* Header merged with sidebar: Remove bottom border & shadow so header merges seamlessly into sidebar */
+.header-merged-with-sidebar {
+  border-bottom: none !important;
+  box-shadow: none !important;
+  background-color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.light .header-merged-with-sidebar {
+  border-bottom: none !important;
+  box-shadow: none !important;
+  background-color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Sidebar merged with header: Remove right border & shadow so the curved canvas defines the junction */
+.sidebar-merged {
+  border-right: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-color: #ffffff !important;
+}
+html.light .sidebar-merged {
+  border-right: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  background-color: #ffffff !important;
+}
+
+/* Capsule Card Containers (Referenced from Screenshot Top Bar & Cards) */
+.capsule-panel {
+  border-radius: 2rem;
+  background: rgba(18, 20, 24, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+html.light .capsule-panel {
+  background: #ffffff !important;
+  border: 1px solid rgba(125, 160, 202, 0.3) !important;
+  box-shadow: 0 12px 32px -4px rgba(5, 38, 89, 0.07) !important;
+}
+
+/* Pill Input / Telemetry Chips */
+.pill-chip {
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
+}
+.pill-chip:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(0, 218, 243, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18), 0 0 10px rgba(0, 218, 243, 0.15);
+}
+.pill-chip:active {
+  transform: scale(0.95) translateY(0);
+  transition: transform 0.06s ease;
+}
+html.light .pill-chip {
+  background: #ffffff !important;
+  border: 1px solid rgba(125, 160, 202, 0.35) !important;
+  color: #021024 !important;
+  box-shadow: 0 2px 8px rgba(5, 38, 89, 0.04) !important;
+}
+html.light .pill-chip:hover {
+  background: #eaf3fb !important;
+  border-color: #5483b3 !important;
+  box-shadow: 0 6px 18px rgba(5, 38, 89, 0.10) !important;
+}
+html.light .pill-chip:active {
+  background: #dceaf7 !important;
+}
+
+/* Segmented Pill Container (Like ONE WAY | ROUND TRIP | MULTI CITY) */
+.segmented-pill-bar {
+  border-radius: 9999px;
+  background: rgba(11, 12, 14, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0.25rem;
+}
+html.light .segmented-pill-bar {
+  background: #eaf3fb !important;
+  border: 1px solid rgba(125, 160, 202, 0.25) !important;
+}
+
+.segmented-pill-item-active {
+  border-radius: 9999px;
+  background: #1e222b;
+  color: var(--theme-cyan);
+  font-weight: 700;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  animation: pillPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.segmented-pill-item-active:hover {
+  transform: scale(1.02);
+  filter: brightness(1.08);
+}
+.segmented-pill-item-active:active {
+  transform: scale(0.95);
+  transition: transform 0.06s ease;
+}
+html.light .segmented-pill-item-active {
+  background: #052659 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(5, 38, 89, 0.3) !important;
+}
+
+.segmented-pill-item-idle {
+  border-radius: 9999px;
+  color: var(--theme-text-muted);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease, background 0.2s ease;
+}
+.segmented-pill-item-idle:hover {
+  color: var(--theme-text-primary);
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateY(-1.5px);
+}
+.segmented-pill-item-idle:active {
+  transform: scale(0.94);
+  transition: transform 0.06s ease;
+}
+html.light .segmented-pill-item-idle {
+  color: #5483B3 !important;
+}
+html.light .segmented-pill-item-idle:hover {
+  color: #021024 !important;
+  background: #dceaf7 !important;
+}
+
+/* Pill Action Buttons (Like "BOOK NOW" & "SEARCH" in screenshot) */
+.pill-btn-primary {
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--theme-cyan) 0%, rgba(0, 218, 243, 0.85) 100%);
+  color: #05282e;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(0, 218, 243, 0.28);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
+  will-change: transform;
+}
+.pill-btn-primary:hover {
+  box-shadow: 0 8px 28px rgba(0, 218, 243, 0.45);
+  transform: translateY(-2.5px) scale(1.025);
+  filter: brightness(1.06);
+}
+.pill-btn-primary:active {
+  transform: scale(0.95) translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 218, 243, 0.3);
+  filter: brightness(0.94);
+  transition: transform 0.05s ease;
+}
+html.light .pill-btn-primary {
+  background: linear-gradient(135deg, #052659 0%, #021024 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(5, 38, 89, 0.28) !important;
+}
+html.light .pill-btn-primary:hover {
+  box-shadow: 0 8px 28px rgba(5, 38, 89, 0.42) !important;
+  filter: brightness(1.12);
+}
+html.light .pill-btn-primary:active {
+  filter: brightness(0.92);
+}
+
+/* Amber / Gold Pill Button (Like SEARCH and BOOK NOW in screenshot) */
+.pill-btn-amber {
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #1a0f00;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.28);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
+  will-change: transform;
+}
+.pill-btn-amber:hover {
+  box-shadow: 0 8px 28px rgba(245, 158, 11, 0.48);
+  transform: translateY(-2.5px) scale(1.025);
+  filter: brightness(1.06);
+}
+.pill-btn-amber:active {
+  transform: scale(0.95) translateY(0);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+  filter: brightness(0.94);
+  transition: transform 0.05s ease;
+}
+
+/* Dashed ticket separator line (From Screenshot List Items) */
+.dashed-separator {
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+}
+html.light .dashed-separator {
+  border-bottom: 1px dashed rgba(125, 160, 202, 0.4) !important;
+}
+
+/* Organic 3xl Cards */
+.organic-card {
+  border-radius: 1.75rem;
+  background: rgba(18, 20, 24, 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+html.light .organic-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(125, 160, 202, 0.28) !important;
+  box-shadow: 0 8px 25px rgba(5, 38, 89, 0.05) !important;
 }

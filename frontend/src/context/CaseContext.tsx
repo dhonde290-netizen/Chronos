@@ -7,11 +7,15 @@ import type {
   ConstitutionalAuditItem, 
   DebateTurn,
   CopilotMessage,
-  CaseItem
+  CaseItem,
+  LegalAnnotation,
+  CustomGraphNode,
+  CustomGraphEdge
 } from '../types/forensic';
 import { 
   INITIAL_CASES 
 } from '../data/mockCase8821';
+import { useAuth } from './AuthContext';
 
 interface CaseContextType {
   cases: CaseItem[];
@@ -33,6 +37,16 @@ interface CaseContextType {
   sendCopilotQuery: (query: string) => void;
   clearCopilotMessages: () => void;
   addEvidenceItem: (item: EvidenceItem) => void;
+  addTimelineEvent: (event: TimelineEvent) => void;
+  addSuspect: (suspect: Suspect) => void;
+  customGraphNodes: CustomGraphNode[];
+  customGraphEdges: CustomGraphEdge[];
+  addGraphNode: (node: CustomGraphNode) => void;
+  addGraphEdge: (edge: CustomGraphEdge) => void;
+  addDebateTurn: (turn: DebateTurn) => void;
+  legalAnnotations: LegalAnnotation[];
+  addLegalAnnotation: (annotation: LegalAnnotation) => void;
+  userRole: string;
   isMerkleVerified: boolean;
   verifyMerkleChain: () => boolean;
   switchCase: (caseId: string) => void;
@@ -272,10 +286,102 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
           signature: "ECDSA-secp256k1: autogen_sig_field_pwa",
           status: "CRYPTOGRAPHICALLY_VERIFIED"
         };
+
+        const newTimelineEvent: TimelineEvent = {
+          id: `TL-${item.id}`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          isoTime: item.timestamp,
+          title: item.title,
+          type: item.type,
+          source: item.collector,
+          hash: item.hash.slice(0, 16),
+          driftMs: 0,
+          verified: true,
+          location: item.location,
+          description: item.description,
+          mediaUrl: item.imageSrc,
+        };
+
         return {
           ...c,
           evidence: [item, ...c.evidence],
+          timeline: [newTimelineEvent, ...c.timeline],
           merkleBlocks: [...c.merkleBlocks, newBlock]
+        };
+      }
+      return c;
+    }));
+  };
+
+  const { user } = useAuth();
+  const userRole = (user?.role || sessionStorage.getItem('chronos_role') || '').toLowerCase();
+
+  const addTimelineEvent = (event: TimelineEvent) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          timeline: [event, ...c.timeline]
+        };
+      }
+      return c;
+    }));
+  };
+
+  const addSuspect = (suspect: Suspect) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          suspects: [suspect, ...c.suspects]
+        };
+      }
+      return c;
+    }));
+  };
+
+  const addGraphNode = (node: CustomGraphNode) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          customGraphNodes: [...(c.customGraphNodes || []), node]
+        };
+      }
+      return c;
+    }));
+  };
+
+  const addGraphEdge = (edge: CustomGraphEdge) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          customGraphEdges: [...(c.customGraphEdges || []), edge]
+        };
+      }
+      return c;
+    }));
+  };
+
+  const addDebateTurn = (turn: DebateTurn) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          debateTurns: [...c.debateTurns, turn]
+        };
+      }
+      return c;
+    }));
+  };
+
+  const addLegalAnnotation = (annotation: LegalAnnotation) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          legalAnnotations: [annotation, ...(c.legalAnnotations || [])]
         };
       }
       return c;
@@ -298,6 +404,9 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       merkleBlocks: activeCase.merkleBlocks,
       constitutionalItems: activeCase.constitutionalItems,
       debateTurns: activeCase.debateTurns,
+      customGraphNodes: activeCase.customGraphNodes || [],
+      customGraphEdges: activeCase.customGraphEdges || [],
+      legalAnnotations: activeCase.legalAnnotations || [],
       copilotMessages,
       selectedEvidence,
       setSelectedEvidence,
@@ -308,6 +417,13 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       sendCopilotQuery,
       clearCopilotMessages,
       addEvidenceItem,
+      addTimelineEvent,
+      addSuspect,
+      addGraphNode,
+      addGraphEdge,
+      addDebateTurn,
+      addLegalAnnotation,
+      userRole,
       isMerkleVerified,
       verifyMerkleChain,
       switchCase,

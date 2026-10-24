@@ -37,7 +37,7 @@ export const CourtDossierScreen: React.FC = () => {
   return (
     <>
       {/* ===== SCREEN VIEW ===== */}
-      <div className="court-dossier-screen flex-1 min-h-[calc(100vh-3.5rem)] p-6 lg:p-8 space-y-6 overflow-y-auto max-w-5xl mx-auto w-full">
+      <div className="court-dossier-screen flex-1 p-6 lg:p-8 space-y-6 max-w-5xl mx-auto w-full">
 
         {/* ── Header ── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">

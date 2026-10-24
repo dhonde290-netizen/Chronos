@@ -10,7 +10,11 @@ export interface LoginCredentials {
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<TokenResponse> {
-    const response = await apiClient.post<TokenResponse>('/auth/token', credentials);
+    const payload = {
+      ...credentials,
+      role: credentials.role.toUpperCase(),
+    };
+    const response = await apiClient.post<TokenResponse>('/auth/token', payload);
     apiClient.setToken(response.access_token);
     return response;
   },
