@@ -6,7 +6,7 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
-from backend.app.db.models import CaseORM, EvidenceORM
+from backend.app.db.models import CaseORM
 
 
 class CaseRepository:

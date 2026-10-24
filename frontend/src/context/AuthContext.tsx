@@ -8,6 +8,7 @@ interface AuthState {
   user: Omit<TokenResponse, 'access_token' | 'token_type'> | null;
   role: string | null;
   login: (credentials: LoginCredentials) => Promise<void>;
+  loginOffline: (role?: string) => void;
   logout: () => void;
   isLoading: boolean;
 }
@@ -23,7 +24,7 @@ function parseJwt(token: string) {
     }).join(''));
 
     return JSON.parse(jsonPayload);
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -68,7 +69,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const loginOffline = (role = 'lead_detective') => {
+    const activeRole = role.toLowerCase();
+    const authUser = {
+      role: activeRole,
+      officer_id: 'OFF-8821',
+      badge_number: '7749',
+    };
+    setUser(authUser);
+    sessionStorage.setItem('chronos_role', activeRole);
+    sessionStorage.setItem('chronos_user', JSON.stringify(authUser));
+  };
+
   const logout = () => {
+    sessionStorage.removeItem('chronos_case_selected');
     authService.logout();
     sessionStorage.removeItem('chronos_role');
     sessionStorage.removeItem('chronos_user');
@@ -76,7 +90,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated: !!user, user, role: user?.role || null, login, logout, isLoading }}>
+    <AuthContext.Provider value={{ isAuthenticated: !!user, user, role: user?.role || null, login, loginOffline, logout, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

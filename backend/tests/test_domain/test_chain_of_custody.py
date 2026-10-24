@@ -6,11 +6,6 @@ import pytest
 from backend.app.domain import (
     ChainOfCustodyManager,
     CustodyStateEnum,
-    SceneCollectedState,
-    StoredInVaultState,
-    UnderLabAnalysisState,
-    TransferredToCourtState,
-    ReleasedOrArchivedState,
     WeaponEvidence,
 )
 

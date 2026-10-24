@@ -35,6 +35,7 @@ interface CaseContextType {
   copilotOpen: boolean;
   setCopilotOpen: (open: boolean) => void;
   sendCopilotQuery: (query: string) => void;
+  clearCopilotMessages: () => void;
   addEvidenceItem: (item: EvidenceItem) => void;
   addTimelineEvent: (event: TimelineEvent) => void;
   addSuspect: (suspect: Suspect) => void;
@@ -51,6 +52,9 @@ interface CaseContextType {
   switchCase: (caseId: string) => void;
   createCase: (caseData: { caseId: string; codeName: string; location: string; lead: string; description: string }) => void;
   deleteCase: (caseId: string) => void;
+  isCaseSelected: boolean;
+  enterCase: (caseId: string) => void;
+  exitToArchives: () => void;
 }
 
 const CaseContext = createContext<CaseContextType | undefined>(undefined);
@@ -62,6 +66,9 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [selectedSuspect, setSelectedSuspect] = useState<Suspect | null>(INITIAL_CASES[0].suspects[0]);
   const [copilotOpen, setCopilotOpen] = useState<boolean>(false);
   const [isMerkleVerified, setIsMerkleVerified] = useState<boolean>(true);
+  const [isCaseSelected, setIsCaseSelected] = useState<boolean>(() => {
+    return sessionStorage.getItem('chronos_case_selected') === 'true';
+  });
 
   // Derive active case
   const activeCase = useMemo(() => {
@@ -96,6 +103,17 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const enterCase = (caseId: string) => {
+    switchCase(caseId);
+    setIsCaseSelected(true);
+    sessionStorage.setItem('chronos_case_selected', 'true');
+  };
+
+  const exitToArchives = () => {
+    setIsCaseSelected(false);
+    sessionStorage.removeItem('chronos_case_selected');
+  };
+
   const createCase = ({ caseId, codeName, location, lead, description }: {
     caseId: string;
     codeName: string;
@@ -103,32 +121,39 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     lead: string;
     description: string;
   }) => {
+    const normalizedCaseId = caseId.trim().toUpperCase();
+    const normalizedCodeName = codeName.trim().toUpperCase();
+    const trimmedLocation = location.trim();
+    const trimmedLead = lead.trim();
+    const trimmedDescription = description.trim();
+    const genesisHash = Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+
     const newCase: CaseItem = {
       id: `case-${Date.now()}`,
-      caseId: caseId.trim().toUpperCase(),
-      codeName: codeName.trim().toUpperCase(),
+      caseId: normalizedCaseId,
+      codeName: normalizedCodeName,
       status: "ACTIVE_RECONSTRUCTION",
-      incidentDate: new Date().toISOString().replace('T', ' ').substring(0, 16) + ' EST',
-      incidentLocation: location.trim(),
-      leadInvestigator: lead.trim(),
-      jurisdiction: "NYPD SPECIAL INVESTIGATIONS DIVISION",
-      courtReadinessScore: 85.0,
-      currentMerkleRoot: "0x" + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
-      description: description.trim() || "New forensic investigation initiated via CHRONOS platform.",
+      incidentDate: new Date().toISOString().replace('T', ' ').substring(0, 16) + ' IST',
+      incidentLocation: trimmedLocation,
+      leadInvestigator: trimmedLead,
+      jurisdiction: "MUMBAI POLICE // SPECIAL CYBER CRIME & FORENSICS WING",
+      courtReadinessScore: 0,
+      currentMerkleRoot: genesisHash,
+      description: trimmedDescription || "New forensic investigation docket initialized in local workspace. Awaiting evidence intake.",
       evidence: [],
       timeline: [
         {
           id: `TL-GENESIS-${Date.now()}`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           isoTime: new Date().toISOString(),
-          title: "Investigation Opened & Incident Logged",
+          title: "Investigation Docket Initialized",
           type: "DIGITAL",
-          source: "Dispatch Log",
-          hash: "0x" + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
+          source: "Case Registry",
+          hash: genesisHash.slice(0, 16),
           driftMs: 0,
           verified: true,
-          location: location.trim(),
-          description: `Case ${caseId} officially assigned to ${lead}.`
+          location: trimmedLocation,
+          description: `Local investigation docket ${normalizedCaseId} initialized and assigned to ${trimmedLead}.`
         }
       ],
       suspects: [],
@@ -136,10 +161,10 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
         {
           blockIndex: 1,
           timestamp: new Date().toLocaleString(),
-          actor: lead,
-          action: `GENESIS // ${codeName}`,
+          actor: trimmedLead,
+          action: `GENESIS // ${normalizedCodeName}`,
           previousHash: "0000000000000000000000000000000000000000000000000000000000000000",
-          blockHash: "0x" + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join(''),
+          blockHash: genesisHash,
           evidenceId: "GENESIS",
           signature: "ECDSA-secp256k1: autogen_case_genesis",
           status: "CRYPTOGRAPHICALLY_VERIFIED"
@@ -148,19 +173,32 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       constitutionalItems: [
         {
           id: `CONST-${Date.now()}`,
-          amendment: "4TH AMENDMENT",
-          title: "Initial Probable Cause Assessment",
-          status: "COMPLIANT",
-          description: "Preliminary warrant threshold established.",
+          amendment: "SEC 63 BSA / IEA 65B",
+          title: "Pending Warrant & Section 65B Evidence Intake",
+          status: "WARNING",
+          description: "Local investigation docket initialized with 0 evidence items. Panch witness attestations, statutory search warrants, and Sec 65B electronic certificates must be recorded as evidence is ingested.",
           evidenceId: "GENESIS",
-          mitigation: "Judicial oversight logged."
+          mitigation: "Attach Section 65B (BSA Sec 63) certificate and dual Panch witness custody records during field evidence intake."
         }
       ],
       debateTurns: []
     };
 
+    setIsCaseSelected(true);
+    sessionStorage.setItem('chronos_case_selected', 'true');
     setCases(prev => [newCase, ...prev]);
-    switchCase(newCase.id);
+    setActiveCaseId(newCase.id);
+    setSelectedEvidence(null);
+    setSelectedSuspect(null);
+    setCopilotMessages(prev => [
+      ...prev,
+      {
+        id: `msg-${Date.now()}`,
+        sender: "CHRONOS_AI",
+        text: `Initialized local investigation docket ${newCase.caseId} (${newCase.codeName}) assigned to ${newCase.leadInvestigator}. 0 evidence items loaded — ready for field intake.`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      }
+    ]);
   };
 
   const deleteCase = (caseId: string) => {
@@ -190,18 +228,21 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       let hash = "a4f8d2e...91";
       const q = query.toLowerCase();
 
-      if (q.includes("alibi") || q.includes("speed") || q.includes("diner") || q.includes("queens")) {
-        reply = "⚡ SMT-Z3 Contradiction Verified: Suspect Marcus Vance swiped POS card at Queens diner at 23:42:10 EST. CCTV Alleyway Cam #04 captures his gait signature at 48 Wall St at 23:55:00 EST. Delta time: 12.8 minutes over 14.8 miles requires constant 69.4 mph through downtown Manhattan traffic grid (Speed Limit: 25 mph). Mathematically proven physically impossible under Z3 theorem prover.";
+      if (q.includes("alibi") || q.includes("speed") || q.includes("powai") || q.includes("diner") || q.includes("sameer") || q.includes("marcus")) {
+        reply = "⚡ SMT-Z3 Contradiction Verified: Suspect Sameer Khan initiated UPI transaction at Powai café at 23:42:10 IST. CCTV BKC Cam #04 captures his gait signature at BKC Vault at 23:55:00 IST. Delta time: 12.8 minutes over 18.2 km requires sustained 85.3 km/h through JVLR/SCLR congestion. Mathematically proven physically impossible under Z3 theorem prover.";
         hash = "98234fa...20";
       } else if (q.includes("gait") || q.includes("cctv") || q.includes("video") || q.includes("skeleton")) {
-        reply = "📹 Biometric Gait Analysis complete: 2D Pose estimation extracted 34.2° left knee flexion and 118 spm cadence. Correlates with Marcus Vance orthopedic surgery record (2024 left ACL repair) with 94.2% cosine similarity match.";
+        reply = "📹 Biometric Gait Analysis complete: 2D Pose estimation extracted 34.2° left knee flexion and 118 spm cadence. Correlates with Sameer Khan's orthopedic hospital record (left ACL reconstruction) with 94.2% cosine similarity match under Sec 65B certified CCTV stream.";
         hash = "c901284...ca";
       } else if (q.includes("dna") || q.includes("swab") || q.includes("fingerprint")) {
-        reply = "🧬 Epithelial DNA Swab from Keypad #7 yielded 16-locus CODIS STR profile matching Marcus Vance. Random Match Probability: 1 in 4.8 Billion. Chain of Custody signed by Tech Gomez (Block #3).";
+        reply = "🧬 Epithelial DNA Swab from Keypad #7 yielded 16-locus CFSL STR profile matching suspect Sameer Khan. Random Match Probability: 1 in 5.2 Billion. Chain of Custody signed by Tech Smita Jadhav with dual Panch witness attestation (Block #3).";
         hash = "3b927e1...02";
-      } else if (q.includes("warrant") || q.includes("4th") || q.includes("legal") || q.includes("admissible")) {
-        reply = "⚖️ Constitutional Audit: Exigent circumstances entry into Sub-Level 3 validated under Warrant #2026-CR-901. Zero Fruit-of-the-Poisonous-Tree taint detected. Daubert Standard satisfied for Z3 physics and gait neural network.";
+      } else if (q.includes("warrant") || q.includes("legal") || q.includes("admissible") || q.includes("65b") || q.includes("bsa") || q.includes("4th")) {
+        reply = "⚖️ Statutory & Constitutional Audit: Exigent entry into Sub-Level 2 validated under Warrant #CMM-MUM-2026-901. Section 65B IEA / Sec 63 BSA certificate verified for electronic bitstreams. Article 20(3) and 21 (Puttaswamy privacy doctrine) fully satisfied.";
         hash = "e3b0c44...55";
+      } else if (q.includes("prosecutor") || q.includes("argument") || q.includes("charge")) {
+        reply = "🏛️ Special Public Prosecutor Argument Synthesis:\n1. Direct Physical Link: Locus match on Keypad #7 DNA (RMP 1:5.2B) under dual Panch attestation.\n2. SMT Physical Contradiction: Powai cafe UPI timestamp to BKC vault entry refutes alibi beyond mathematical doubt (Z3 UNSAT).\n3. Statutory Admissibility: CCTV streams and Merkle hashes comply strictly with Sec 65B BSA & IT Act warrant #CMM-MUM-2026-901.\nRecommendation: File charges under Sections 303(2) & 336(3) BNS with forensic dossier as Exhibit P-1.";
+        hash = "b7194f0...38";
       } else {
         reply = `🔍 GraphRAG Subgraph Query: Cross-referencing "${query}" across active case (${activeCase.caseId}) evidence nodes and Merkle-DAG ledger entries.`;
         hash = "7f83b16...69";
@@ -219,6 +260,18 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, 500);
   };
 
+  const clearCopilotMessages = () => {
+    setCopilotMessages([
+      {
+        id: `msg-${Date.now()}`,
+        sender: "CHRONOS_AI",
+        text: "CHRONOS Autonomous Forensic Copilot initialized. Active Case loaded. All cryptographic Merkle-DAG blocks verified. How can I assist your investigation?",
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        hashRef: "e3b0c44...55"
+      }
+    ]);
+  };
+
   const addEvidenceItem = (item: EvidenceItem) => {
     setCases(prev => prev.map(c => {
       if (c.id === activeCaseId) {
@@ -233,9 +286,26 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
           signature: "ECDSA-secp256k1: autogen_sig_field_pwa",
           status: "CRYPTOGRAPHICALLY_VERIFIED"
         };
+
+        const newTimelineEvent: TimelineEvent = {
+          id: `TL-${item.id}`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          isoTime: item.timestamp,
+          title: item.title,
+          type: item.type,
+          source: item.collector,
+          hash: item.hash.slice(0, 16),
+          driftMs: 0,
+          verified: true,
+          location: item.location,
+          description: item.description,
+          mediaUrl: item.imageSrc,
+        };
+
         return {
           ...c,
           evidence: [item, ...c.evidence],
+          timeline: [newTimelineEvent, ...c.timeline],
           merkleBlocks: [...c.merkleBlocks, newBlock]
         };
       }
@@ -345,6 +415,7 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       copilotOpen,
       setCopilotOpen,
       sendCopilotQuery,
+      clearCopilotMessages,
       addEvidenceItem,
       addTimelineEvent,
       addSuspect,
@@ -357,7 +428,10 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       verifyMerkleChain,
       switchCase,
       createCase,
-      deleteCase
+      deleteCase,
+      isCaseSelected,
+      enterCase,
+      exitToArchives
     }}>
       {children}
     </CaseContext.Provider>

@@ -1,4 +1,4 @@
-﻿"""
+"""
 YOLO11n ONNX Model Loader for Project CHRONOS.
 Downloads the pre-exported yolo11n.onnx from Ultralytics GitHub releases on
 first startup (~6MB) and caches it in backend/models/. All subsequent
@@ -15,7 +15,9 @@ logger = logging.getLogger(__name__)
 YOLO11N_ONNX_URL = (
     "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.onnx"
 )
-DEFAULT_MODEL_DIR = Path(__file__).resolve().parents[3] / "models"
+_root_models = Path(__file__).resolve().parents[3] / "models"
+_backend_models = Path(__file__).resolve().parents[2] / "models"
+DEFAULT_MODEL_DIR = _backend_models if (_backend_models / "yolo11n.onnx").exists() else _root_models
 DEFAULT_MODEL_PATH = DEFAULT_MODEL_DIR / "yolo11n.onnx"
 
 # Lazily-cached ONNX InferenceSession (one per process)

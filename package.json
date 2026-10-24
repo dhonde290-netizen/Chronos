@@ -1,0 +1,11 @@
+{
+  "name": "chronos-forensic-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Project CHRONOS - Forensic Intelligence Platform",
+  "scripts": {
+    "start": "cmd /c start.bat",
+    "dev:backend": ".venv\\Scripts\\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload",
+    "dev:frontend": "npm --prefix frontend run dev"
+  }
+}

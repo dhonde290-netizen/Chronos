@@ -2,9 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { useCase } from '../../context/CaseContext';
 import { 
   AlertTriangle, 
-  Sliders, 
   MapPin, 
-  ArrowRight,
+  ArrowRight, 
   Activity,
   CheckCircle,
   ShieldAlert,
@@ -105,9 +104,6 @@ export const TimelineScreen: React.FC = () => {
   
   // Default to first event if any
   const [selectedEventId, setSelectedEventId] = useState<string | null>(timeline[0]?.id || null);
-  
-  // We're keeping driftAdjustment as state to not break anything, but not wiring it functionally.
-  const [driftAdjustment, setDriftAdjustment] = useState<number>(0);
 
   const filteredTimeline = useMemo(() => {
     return activeFilter === 'ALL'
@@ -118,23 +114,26 @@ export const TimelineScreen: React.FC = () => {
   const selectedEvent = timeline.find(e => e.id === selectedEventId) || timeline[0];
 
   return (
-    <div className="flex-1 bg-transparent min-h-[calc(100vh-4rem)] p-6 lg:p-8 space-y-8 overflow-y-auto max-w-7xl mx-auto w-full">
+    <div className="flex-1 bg-transparent p-6 lg:p-8 space-y-8 max-w-7xl mx-auto w-full">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
         <div>
-          <div className="text-xs font-mono text-[#00daf3] mb-1">CHRONOLOGICAL SYNTHESIS</div>
-          <h1 className="text-2xl font-bold text-[var(--theme-text-primary)] tracking-tight">
+          <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+            <span>Chronological Synthesis</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
             Case Timeline
           </h1>
-          <p className="text-xs text-[var(--theme-text-muted)] mt-1">
+          <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
             Synthesized event stream across CCTV, Cell Towers, and System Logs
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          {/* Dynamic Filters with Counts */}
-          <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-lg border text-xs evidence-filter-bar">
+          {/* Dynamic Filters with Counts (Segmented Pill Bar) */}
+          <div className="segmented-pill-bar flex flex-wrap items-center gap-1 p-1 text-xs font-mono font-bold">
             {availableTypes.map((f) => {
               const count = f === 'ALL' ? timeline.length : timeline.filter(e => e.type === f).length;
               const isActive = activeFilter === f;
@@ -142,15 +141,15 @@ export const TimelineScreen: React.FC = () => {
                 <button
                   key={f}
                   onClick={() => setActiveFilter(f)}
-                  className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-md transition-all ${
+                  className={`flex items-center space-x-1.5 px-3.5 py-1.5 transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#00daf3]/10 border border-[#00daf3]/30 text-[#00daf3] shadow-[0_0_10px_rgba(0,218,243,0.1)]'
-                      : 'border border-transparent text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] hover:bg-[var(--theme-bg-elevated)]'
+                      ? 'segmented-pill-item-active'
+                      : 'segmented-pill-item-idle'
                   }`}
                 >
-                  <span className={isActive ? 'font-semibold' : 'font-medium'}>{f}</span>
-                  <span className={`px-1.5 py-0.5 rounded font-mono text-[9px] ${
-                    isActive ? 'bg-[#00daf3]/20 text-[#00daf3]' : 'bg-[#181b22] text-[#626a78] timeline-filter-badge-inactive'
+                  <span>{f}</span>
+                  <span className={`px-1.5 py-0.5 rounded-full font-mono text-[9px] ${
+                    isActive ? 'bg-[#00daf3]/20 text-[#00daf3]' : 'bg-black/20 text-[#626a78]'
                   }`}>
                     {count}
                   </span>
@@ -163,7 +162,7 @@ export const TimelineScreen: React.FC = () => {
           {isUnlocked ? (
             <button
               onClick={() => setIsModalOpen(true)}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] font-semibold text-xs shadow-[0_0_15px_rgba(0,218,243,0.25)] transition-all shrink-0"
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] font-semibold text-xs shadow-[0_0_15px_rgba(0,218,243,0.25)] transition-all shrink-0 cursor-pointer"
               title="Unlocked for First Responder & Lead Detective"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -191,12 +190,13 @@ export const TimelineScreen: React.FC = () => {
               const isSelected = selectedEvent?.id === event.id;
               const isViolation = !!event.alibiViolation;
               const tConf = getTypeConfig(event.type);
+              const isVideoEvent = event.mediaUrl && (event.mediaUrl.startsWith('blob:') || event.mediaUrl.startsWith('data:video') || event.mediaUrl.endsWith('.mp4'));
 
               return (
                 <div
                   key={event.id}
                   onClick={() => setSelectedEventId(event.id)}
-                  className={`relative p-4 rounded-xl border transition-all cursor-pointer bg-[#121418]/80 backdrop-blur-md shadow-lg group timeline-event-card ${
+                  className={`relative p-5 rounded-2xl border transition-all duration-300 ease-out cursor-pointer bg-[#121418]/80 backdrop-blur-md shadow-lg group timeline-event-card hover-lift active:scale-[0.99] ${
                     isViolation
                       ? isSelected 
                         ? 'border-[#ef4444] shadow-[0_0_20px_rgba(239,68,68,0.15)] ring-1 ring-[#ef4444]/50 timeline-event-card-violation-selected'
@@ -245,12 +245,31 @@ export const TimelineScreen: React.FC = () => {
                   {/* Media Snapshot Preview */}
                   {event.mediaUrl && (
                     <div className="mb-4 h-28 rounded-lg overflow-hidden border border-[var(--theme-border-subtle)] bg-[#0a0b0d] relative group/img">
-                      <img src={event.mediaUrl} alt={event.title} className="w-full h-full object-cover grayscale opacity-60 transition-all duration-500 group-hover/img:grayscale-0 group-hover/img:opacity-100" />
+                      {isVideoEvent ? (
+                        <video 
+                          src={event.mediaUrl} 
+                          muted 
+                          loop 
+                          playsInline 
+                          className="w-full h-full object-cover opacity-80 group-hover/img:opacity-100" 
+                        />
+                      ) : (
+                        <img 
+                          src={event.mediaUrl} 
+                          alt={event.title} 
+                          className="w-full h-full object-cover grayscale opacity-60 transition-all duration-500 group-hover/img:grayscale-0 group-hover/img:opacity-100" 
+                        />
+                      )}
+                      {isVideoEvent && (
+                        <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/75 text-[9px] font-mono text-[#00daf3] border border-[#00daf3]/30 pointer-events-none">
+                          CCTV VIDEO
+                        </div>
+                      )}
                     </div>
                   )}
 
-                  {/* Metadata */}
-                  <div className="pt-3 border-t border-[var(--theme-border-subtle)] flex items-center text-[11px] text-[var(--theme-text-dim)]">
+                  {/* Metadata with Dashed Separator */}
+                  <div className="dashed-separator pt-3 flex items-center text-[11px] text-[var(--theme-text-dim)]">
                     <div className="flex items-center space-x-1.5 min-w-0">
                       <MapPin className="w-3.5 h-3.5 text-[var(--theme-text-dim)] shrink-0" />
                       <span className="truncate">{event.location}</span>
@@ -261,7 +280,7 @@ export const TimelineScreen: React.FC = () => {
             })}
             
             {filteredTimeline.length === 0 && (
-              <div className="text-sm text-[var(--theme-text-dim)] p-4 text-center border border-dashed border-[var(--theme-border-grid)] bg-[var(--theme-bg-card)] rounded-lg">
+              <div className="text-sm text-[var(--theme-text-dim)] p-4 text-center border border-dashed border-[var(--theme-border-grid)] bg-[var(--theme-bg-card)] rounded-2xl">
                 No events found for this filter.
               </div>
             )}
@@ -269,15 +288,15 @@ export const TimelineScreen: React.FC = () => {
         </div>
 
         {/* Right Inspector (5 cols) */}
-        <div className="lg:col-span-5 space-y-5">
+        <div key={selectedEvent?.id} className="lg:col-span-5 space-y-5 animate-slide-up">
           
           {selectedEvent ? (
             selectedEvent.alibiViolation ? (
-              <div className="rounded-xl bg-[#121418]/80 backdrop-blur-md border border-[#ef4444]/50 p-5 space-y-5 shadow-xl relative overflow-hidden alibi-contradiction-card">
+              <div className="capsule-panel rounded-3xl p-6 space-y-5 shadow-2xl relative overflow-hidden border border-[#ef4444]/40 alibi-contradiction-card">
                 {/* Alibi Buster Card - Dynamic */}
                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#ef4444] to-[#f59e0b]" />
                 
-                <div className="flex items-start justify-between pb-4 border-b border-[var(--theme-border-subtle)]">
+                <div className="flex items-start justify-between pb-4 border-b border-white/10">
                   <div>
                     <div className="flex items-center space-x-2 text-[#ef4444] mb-1">
                       <ShieldAlert className="w-4 h-4" />
@@ -285,14 +304,14 @@ export const TimelineScreen: React.FC = () => {
                     </div>
                     <div className="text-[10px] text-[var(--theme-text-muted)]">{selectedEvent.title}</div>
                   </div>
-                  <span className="text-[10px] font-mono bg-[#ef4444]/10 text-[#ef4444] px-2 py-1 rounded border border-[#ef4444]/20 font-bold uppercase tracking-wider">
-                    SMT Solver Proof
+                  <span className="text-[10px] font-mono bg-[#ef4444]/15 text-[#ef4444] px-3 py-1 rounded-full border border-[#ef4444]/30 font-bold uppercase tracking-wider">
+                    SMT Proof
                   </span>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="bg-[#181b22]/70 p-4 rounded-lg border border-[var(--theme-border-subtle)] shadow-inner alibi-metrics-container">
-                    <div className="flex items-center justify-between text-xs text-[var(--theme-text-muted)] mb-3">
+                  <div className="bg-[#181b22]/70 p-4 rounded-2xl border border-white/10 shadow-inner alibi-metrics-container">
+                    <div className="flex items-center justify-between text-xs text-[var(--theme-text-muted)] mb-3 font-mono">
                       <span className="truncate max-w-[140px]" title={selectedEvent.alibiViolation.contradictionWith}>
                         {selectedEvent.alibiViolation.contradictionWith.split(' at ')[0] || "Reported Location"}
                       </span>
@@ -302,23 +321,23 @@ export const TimelineScreen: React.FC = () => {
                       </span>
                     </div>
                     
-                    <div className="grid grid-cols-3 gap-3 text-center">
-                      <div className="bg-[#0a0b0d]/80 p-2.5 rounded border border-[var(--theme-border-subtle)] timeline-metric-tile">
+                    <div className="grid grid-cols-3 gap-2.5 text-center">
+                      <div className="bg-[#0a0b0d]/80 p-3 rounded-xl border border-white/5 timeline-metric-tile">
                         <span className="text-[9px] font-mono text-[var(--theme-text-dim)] block mb-1">DISTANCE</span>
                         <span className="text-sm font-bold text-[#f59e0b]">{selectedEvent.alibiViolation.distanceMiles.toFixed(1)} mi</span>
                       </div>
-                      <div className="bg-[#0a0b0d]/80 p-2.5 rounded border border-[var(--theme-border-subtle)] timeline-metric-tile">
+                      <div className="bg-[#0a0b0d]/80 p-3 rounded-xl border border-white/5 timeline-metric-tile">
                         <span className="text-[9px] font-mono text-[var(--theme-text-dim)] block mb-1">TIME DELTA</span>
                         <span className="text-sm font-bold text-[#00daf3]">{selectedEvent.alibiViolation.deltaMinutes.toFixed(1)} min</span>
                       </div>
-                      <div className="bg-[#0a0b0d]/80 p-2.5 rounded border border-[var(--theme-border-subtle)] timeline-metric-tile">
+                      <div className="bg-[#0a0b0d]/80 p-3 rounded-xl border border-white/5 timeline-metric-tile">
                         <span className="text-[9px] font-mono text-[var(--theme-text-dim)] block mb-1">REQ. SPEED</span>
                         <span className="text-sm font-bold text-[#ef4444]">{selectedEvent.alibiViolation.requiredSpeedMph.toFixed(1)} mph</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="text-xs text-[var(--theme-text-primary)] leading-relaxed bg-[#ef4444]/5 p-3 rounded border-l-2 border-[#ef4444]">
+                  <div className="text-xs text-[var(--theme-text-primary)] leading-relaxed bg-[#ef4444]/5 p-3 rounded-xl border-l-2 border-[#ef4444]">
                     <span className="font-semibold text-[#ef4444]">SMT Solver Verdict:</span> Speed limit exceeded. Traversing downtown Manhattan at {selectedEvent.alibiViolation.requiredSpeedMph.toFixed(1)} mph is physically impossible.
                   </div>
 
@@ -328,18 +347,18 @@ export const TimelineScreen: React.FC = () => {
                         setCopilotOpen(true);
                         sendCopilotQuery(`Explain SMT solver proof for event ${selectedEvent.id}: ${selectedEvent.alibiViolation?.physicsSolver}`);
                       }}
-                      className="w-full px-4 py-2 bg-[#ef4444]/10 hover:bg-[#ef4444]/20 text-[#ef4444] border border-[#ef4444]/30 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center space-x-2"
+                      className="pill-btn-amber w-full py-2.5 px-6 rounded-full text-xs font-mono font-bold flex items-center justify-center space-x-2 cursor-pointer"
                     >
                       <Activity className="w-3.5 h-3.5" />
-                      <span>Inspect Proof</span>
+                      <span>Inspect SMT Proof</span>
                     </button>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl bg-[#121418]/80 backdrop-blur-md border border-[var(--theme-border-subtle)] flex flex-col shadow-xl overflow-hidden timeline-inspector-card">
+              <div className="capsule-panel rounded-3xl overflow-hidden border border-white/10 shadow-2xl timeline-inspector-card">
                 {/* Standard Event Details Card */}
-                <div className="p-4 border-b border-[var(--theme-border-subtle)] bg-[#181b22]/50 flex items-start justify-between timeline-inspector-header">
+                <div className="p-5 border-b border-white/10 bg-[#181b22]/50 flex items-start justify-between timeline-inspector-header">
                   <div>
                     <h2 className="text-sm font-bold text-[var(--theme-text-primary)] mb-1">{selectedEvent.title}</h2>
                     <div className="flex items-center space-x-2 text-[10px] font-mono text-[var(--theme-text-muted)]">
@@ -348,18 +367,30 @@ export const TimelineScreen: React.FC = () => {
                       <span>{selectedEvent.isoTime}</span>
                     </div>
                   </div>
-                  <span className={`text-[10px] font-mono font-bold px-2 py-1 rounded bg-[#181b22] border border-[var(--theme-border-subtle)] ${getTypeConfig(selectedEvent.type).text}`}>
+                  <span className={`text-[10px] font-mono font-bold px-3 py-1 rounded-full bg-[#181b22] border border-white/10 ${getTypeConfig(selectedEvent.type).text}`}>
                     {selectedEvent.type}
                   </span>
                 </div>
 
                 {selectedEvent.mediaUrl && (
-                  <div className="h-48 w-full bg-[#0a0b0d] relative group">
-                    <img src={selectedEvent.mediaUrl} alt="Event Media" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                  <div className="h-56 w-full bg-[#0a0b0d] relative group overflow-hidden">
+                    {(selectedEvent.mediaUrl.startsWith('blob:') || selectedEvent.mediaUrl.startsWith('data:video') || selectedEvent.mediaUrl.endsWith('.mp4')) ? (
+                      <video 
+                        src={selectedEvent.mediaUrl} 
+                        controls 
+                        className="w-full h-full object-cover" 
+                      />
+                    ) : (
+                      <img 
+                        src={selectedEvent.mediaUrl} 
+                        alt="Event Media" 
+                        className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" 
+                      />
+                    )}
                   </div>
                 )}
 
-                <div className="p-5 space-y-5 flex-1">
+                <div className="p-6 space-y-5 flex-1">
                   <div className="space-y-1.5">
                     <h3 className="text-[10px] font-bold text-[var(--theme-text-dim)] uppercase tracking-wider">Event Description</h3>
                     <p className="text-sm text-[var(--theme-text-secondary)] leading-relaxed">
@@ -378,28 +409,24 @@ export const TimelineScreen: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-[var(--theme-border-subtle)] space-y-3">
+                  <div className="pt-4 dashed-separator space-y-3">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-[var(--theme-text-dim)]">Verification Status</span>
                       {selectedEvent.verified ? (
-                        <span className="flex items-center text-[#10b981] space-x-1 font-medium bg-[#10b981]/10 px-2 py-0.5 rounded border border-[#10b981]/20">
+                        <span className="flex items-center text-[#10b981] space-x-1 font-medium bg-[#10b981]/10 px-3 py-0.5 rounded-full border border-[#10b981]/20">
                           <CheckCircle className="w-3 h-3" />
                           <span>Verified</span>
                         </span>
                       ) : (
-                        <span className="text-[#f59e0b] bg-[#f59e0b]/10 px-2 py-0.5 rounded border border-[#f59e0b]/20 font-medium">
-                          Unverified / Pending
+                        <span className="text-[#f59e0b] bg-[#f59e0b]/10 px-3 py-0.5 rounded-full border border-[#f59e0b]/20 font-medium">
+                          Unverified
                         </span>
                       )}
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-[var(--theme-text-dim)]">Telemetry Drift</span>
-                      <span className="font-mono text-[#00daf3]">{selectedEvent.driftMs > 0 ? `+${selectedEvent.driftMs}` : selectedEvent.driftMs} ms</span>
-                    </div>
-                    <div className="flex flex-col space-y-1.5 pt-2">
-                      <span className="text-[10px] font-bold text-[var(--theme-text-dim)] uppercase tracking-wider">Cryptographic Hash</span>
-                      <span className="timeline-hash-block font-mono text-[10px] text-[var(--theme-text-muted)] break-all bg-[#0a0b0d] p-2 rounded border border-[var(--theme-border-subtle)] selection:bg-[#00daf3]/30">
-                        {selectedEvent.hash}
+                      <span className="text-[var(--theme-text-dim)]">Cryptographic Hash</span>
+                      <span className="font-mono text-[10px] text-[var(--theme-text-muted)] truncate max-w-[200px]" title={selectedEvent.hash}>
+                        {selectedEvent.hash}...
                       </span>
                     </div>
                   </div>
@@ -407,31 +434,13 @@ export const TimelineScreen: React.FC = () => {
               </div>
             )
           ) : (
-            <div className="rounded-xl border border-dashed border-[var(--theme-border-grid)] p-8 text-center text-[var(--theme-text-dim)] bg-[var(--theme-bg-card)]">
-              Select an event to view forensic details
+            <div className="rounded-xl bg-[#121418]/50 border border-[var(--theme-border-subtle)] p-8 text-center text-xs text-[var(--theme-text-muted)]">
+              Select an event to view full forensic telemetry and SMT verification.
             </div>
           )}
 
-          {/* Clock Drift Slider (Preserved statically) */}
-          <div className="rounded-xl bg-[#121418]/60 backdrop-blur-md border border-[var(--theme-border-subtle)] p-4 space-y-3 shadow-lg clock-drift-panel">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[var(--theme-text-primary)] flex items-center space-x-1.5">
-                <Sliders className="w-3.5 h-3.5 text-[#00daf3]" />
-                <span>Clock Drift Calibration</span>
-              </span>
-              <span className="text-[10px] font-mono text-[var(--theme-text-muted)]">{driftAdjustment} ms</span>
-            </div>
-            <input
-              type="range"
-              min="-100"
-              max="100"
-              value={driftAdjustment}
-              onChange={(e) => setDriftAdjustment(parseInt(e.target.value))}
-              className="w-full accent-[#00daf3]"
-            />
-          </div>
-
         </div>
+
       </div>
 
       {/* Role-Gated Add Event Modal (Unlocked for First Responder & Lead Detective) */}
@@ -592,4 +601,3 @@ export const TimelineScreen: React.FC = () => {
     </div>
   );
 };
-

@@ -37,19 +37,20 @@ export const CourtDossierScreen: React.FC = () => {
   return (
     <>
       {/* ===== SCREEN VIEW ===== */}
-      <div className="court-dossier-screen flex-1 min-h-[calc(100vh-3.5rem)] p-6 lg:p-8 space-y-6 overflow-y-auto max-w-5xl mx-auto w-full">
+      <div className="court-dossier-screen flex-1 p-6 lg:p-8 space-y-6 max-w-5xl mx-auto w-full">
 
         {/* ── Header ── */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
           <div>
-            <div className="cd-label-mono text-xs tracking-widest" style={{ color: 'var(--theme-cyan)', fontFamily: "'JetBrains Mono', monospace" }}>
-              COURT DOSSIER
+            <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
+              <span>Court Dossier</span>
             </div>
-            <h1 className="text-2xl tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 700, color: 'var(--theme-text-primary)' }}>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
               Forensic Intelligence Report
             </h1>
-            <p className="text-xs mt-1" style={{ color: 'var(--theme-text-muted)', fontFamily: "'Inter', sans-serif" }}>
-              Evidentiary affidavit — {metadata.jurisdiction || 'NYPD Special Investigations Division'}
+            <p className="text-xs sm:text-sm text-[var(--theme-text-muted)] mt-1.5 max-w-2xl leading-relaxed">
+              Evidentiary affidavit — {metadata.jurisdiction || 'Mumbai Police Crime Branch // Cyber & Forensics'}
             </p>
           </div>
 
@@ -144,7 +145,7 @@ export const CourtDossierScreen: React.FC = () => {
         <div className="cd-card">
           <h2 className="cd-section-title mb-3">I. Investigative Summary</h2>
           <p className="cd-body-text">
-            I, Detective Inspector Sarah Jenkins, sworn officer of the Major Case Squad, affirm under penalty of perjury that the evidentiary objects, biometric re-identification signatures, and temporal proofs documented herein have been compiled in strict accordance with the 4th Amendment of the United States Constitution and verified using zero-knowledge SHA-256 Merkle proofs.
+            I, {metadata.leadInvestigator || 'ACP Vikram Rathore, IPS'}, sworn investigating officer of {metadata.jurisdiction || 'Mumbai Police Crime Branch'}, affirm under solemn oath pursuant to Section 65B of the Indian Evidence Act (Sec 63, Bharatiya Sakshya Adhiniyam, 2023) and Article 20(3) &amp; 21 of the Constitution of India that the evidentiary objects, biometric re-identification signatures, and temporal proofs documented herein have been cryptographically preserved, hashed with SHA-256, and verified using zero-knowledge Merkle-DAG chain integrity.
           </p>
         </div>
 
@@ -182,7 +183,7 @@ export const CourtDossierScreen: React.FC = () => {
             <h2 className="cd-section-title">III. Formal Temporal Alibi Refutation</h2>
           </div>
           <p className="cd-body-text mt-3">
-            Defendant Marcus Vance claims presence at Queens Blvd Diner at 23:42:00 EST. Forensic CCTV Cam-04 proves presence at Manhattan Vault Sub-Level 3 at 23:54:48 EST. Transit time (12.8 min) across 14.8 miles requires average ground velocity of 69.4 mph through downtown traffic, refuting the claimed alibi with zero residual uncertainty under Z3 Theorem Prover verification.
+            Accused {metadata.suspects?.[0]?.name || 'Sameer Khan'} claims alibi presence at {metadata.timeline?.find(t => t.type === 'TESTIMONIAL')?.location || 'Powai Café'} at 23:42:10 IST. Forensic CCTV feed proves presence at {metadata.incidentLocation || 'BKC Vault'} at 23:55:00 IST. Transit time (12.8 min) across 18.2 km through urban traffic requires average speed of 85.3 km/h (speed limit 25 km/h in congestion), refuting the claimed alibi with zero residual uncertainty under Z3 SMT Theorem Prover verification.
           </p>
         </div>
 
@@ -233,9 +234,9 @@ export const CourtDossierScreen: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="cd-sub-panel">
-              <div className="cd-field-label">Sworn Affiant</div>
-              <div style={{ color: 'var(--theme-text-primary)', fontWeight: 600, fontSize: '0.875rem' }}>Det. Insp. Sarah Jenkins</div>
-              <div style={{ color: 'var(--theme-text-muted)', fontSize: '0.6875rem', fontFamily: "'JetBrains Mono', monospace" }}>Shield #4829, NYPD Major Case</div>
+              <div className="cd-field-label">Sworn Investigating Officer</div>
+              <div style={{ color: 'var(--theme-text-primary)', fontWeight: 600, fontSize: '0.875rem' }}>{metadata.leadInvestigator || 'ACP Vikram Rathore, IPS'}</div>
+              <div style={{ color: 'var(--theme-text-muted)', fontSize: '0.6875rem', fontFamily: "'JetBrains Mono', monospace" }}>{metadata.jurisdiction || 'Mumbai Police Crime Branch'}</div>
             </div>
             <div className="cd-sub-panel" style={{ textAlign: 'right' }}>
               <div className="cd-field-label">Root Cryptographic Anchor</div>
@@ -301,7 +302,7 @@ export const CourtDossierScreen: React.FC = () => {
         {/* Section I */}
         <h2 className="cd-print-section-heading">I. Investigative Summary</h2>
         <p className="cd-print-body">
-          I, Detective Inspector Sarah Jenkins, sworn officer of the Major Case Squad, affirm under penalty of perjury that the evidentiary objects, biometric re-identification signatures, and temporal proofs documented herein have been compiled in strict accordance with the 4th Amendment of the United States Constitution and verified using zero-knowledge SHA-256 Merkle proofs.
+          I, {metadata.leadInvestigator || 'ACP Vikram Rathore, IPS'}, sworn investigating officer of {metadata.jurisdiction || 'Mumbai Police Crime Branch'}, affirm under solemn oath pursuant to Section 65B of the Indian Evidence Act (Sec 63, Bharatiya Sakshya Adhiniyam, 2023) and Article 20(3) &amp; 21 of the Constitution of India that the evidentiary objects, biometric re-identification signatures, and temporal proofs documented herein have been cryptographically preserved, hashed with SHA-256, and verified using zero-knowledge Merkle-DAG chain integrity.
         </p>
 
         {/* Section II */}
@@ -330,7 +331,7 @@ export const CourtDossierScreen: React.FC = () => {
         {/* Section III */}
         <h2 className="cd-print-section-heading">III. Formal Temporal Alibi Refutation</h2>
         <p className="cd-print-body">
-          Defendant Marcus Vance claims presence at Queens Blvd Diner at 23:42:00 EST. Forensic CCTV Cam-04 proves presence at Manhattan Vault Sub-Level 3 at 23:54:48 EST. Transit time (12.8 min) across 14.8 miles requires average ground velocity of 69.4 mph through downtown traffic, refuting the claimed alibi with zero residual uncertainty under Z3 Theorem Prover verification.
+          Accused {metadata.suspects?.[0]?.name || 'Sameer Khan'} claims alibi presence at {metadata.timeline?.find(t => t.type === 'TESTIMONIAL')?.location || 'Powai Café'} at 23:42:10 IST. Forensic CCTV feed proves presence at {metadata.incidentLocation || 'BKC Vault'} at 23:55:00 IST. Transit time (12.8 min) across 18.2 km through urban traffic requires average speed of 85.3 km/h (speed limit 25 km/h in congestion), refuting the claimed alibi with zero residual uncertainty under Z3 SMT Theorem Prover verification.
         </p>
 
         {/* Section IV - Chain of Custody */}
@@ -366,9 +367,9 @@ export const CourtDossierScreen: React.FC = () => {
         <h2 className="cd-print-section-heading">V. Attestation &amp; Cryptographic Seal</h2>
         <div className="cd-print-signatures">
           <div className="cd-print-sig-block">
-            <div className="cd-print-sig-label">SWORN AFFIANT</div>
-            <div className="cd-print-sig-name">Det. Insp. Sarah Jenkins</div>
-            <div className="cd-print-sig-detail">Shield #4829, NYPD Major Case</div>
+            <div className="cd-print-sig-label">SWORN INVESTIGATING OFFICER</div>
+            <div className="cd-print-sig-name">{metadata.leadInvestigator || 'ACP Vikram Rathore, IPS'}</div>
+            <div className="cd-print-sig-detail">{metadata.jurisdiction || 'Mumbai Police Crime Branch'}</div>
             <div className="cd-print-sig-line"></div>
             <div className="cd-print-sig-label" style={{ marginTop: '4pt' }}>Signature</div>
           </div>

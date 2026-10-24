@@ -3,10 +3,15 @@ Custom K-Way Min-Heap Priority Queue & Multi-Stream Timeline Merger.
 Engineered from mathematical first principles in pure Python.
 Provides O(log N) push/pop and O(M log K) multi-stream event sorting.
 """
-from typing import Any, Generic, Optional, TypeVar
-import json
+from typing import Any, Generic, Optional, Protocol, TypeVar
 
-T = TypeVar("T")
+
+class Comparable(Protocol):
+    def __lt__(self, other: Any, /) -> bool:
+        ...
+
+
+T = TypeVar("T", bound=Comparable)
 
 
 class TimelineEvent:

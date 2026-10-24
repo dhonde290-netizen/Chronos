@@ -83,7 +83,7 @@ export interface MerkleDAGBlock {
 
 export interface ConstitutionalAuditItem {
   id: string;
-  amendment: '4TH AMENDMENT' | '5TH AMENDMENT' | '6TH AMENDMENT' | 'FRUIT_OF_POISONOUS_TREE';
+  amendment: '4TH AMENDMENT' | '5TH AMENDMENT' | '6TH AMENDMENT' | 'FRUIT_OF_POISONOUS_TREE' | 'SEC 63 BSA / IEA 65B' | 'ART 20(3) CONSTITUTION' | 'ART 21 PRIVACY' | 'SEC 69 IT ACT' | string;
   title: string;
   status: 'COMPLIANT' | 'WARNING' | 'EXCLUDED';
   description: string;
