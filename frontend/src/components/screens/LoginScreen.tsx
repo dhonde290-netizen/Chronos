@@ -49,10 +49,21 @@ export const LoginScreen: React.FC = () => {
       sessionStorage.removeItem('chronos_case_selected');
       navigate('/cases');
     } catch (err: any) {
-      const msg = err.detail || err.message || '';
-      if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || !msg) {
-        setIsNetworkError(true);
-        setError('Cannot connect to CHRONOS backend (http://localhost:8000). The Python FastAPI server must be running.');
+      const msg = err?.detail || err?.message || '';
+      const isConnectionIssue = 
+        msg.includes('Failed to fetch') || 
+        msg.includes('NetworkError') || 
+        msg.includes('Load failed') ||
+        msg.includes('fetch') ||
+        !msg;
+
+      if (isConnectionIssue) {
+        // Backend is offline or app is running on cloud static hosting (e.g. Vercel)
+        // Automatically proceed into Standalone Forensic Simulation Mode so the user is never blocked!
+        console.warn('CHRONOS Backend unreachable. Auto-authorizing in Standalone Forensic Mode.');
+        loginOffline(role);
+        sessionStorage.removeItem('chronos_case_selected');
+        navigate('/cases');
       } else {
         setIsNetworkError(false);
         setError(msg || 'Authentication failed. Please verify credentials.');
@@ -257,7 +268,7 @@ export const LoginScreen: React.FC = () => {
           </div>
 
           {/* Primary Action Button */}
-          <div className="pt-2">
+          <div className="pt-2 space-y-2">
             <button
               type="submit"
               disabled={isLoading}
@@ -279,6 +290,15 @@ export const LoginScreen: React.FC = () => {
                   </span>
                 </>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOfflineEnter}
+              className="w-full py-2.5 px-3 rounded-xl border border-[#cbdfeF] hover:border-[#00daf3]/60 bg-white hover:bg-[#f4f8fc] text-[#5483B3] hover:text-[#052659] text-xs font-bold font-mono transition-all flex items-center justify-center space-x-1.5 cursor-pointer shadow-xs"
+            >
+              <Fingerprint className="w-3.5 h-3.5 text-[#00daf3]" />
+              <span>Instant Simulation Demo Mode &rarr;</span>
             </button>
           </div>
         </form>
