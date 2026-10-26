@@ -56,20 +56,21 @@ export const CaseLogScreen: React.FC = () => {
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const normalizedCaseId = newCaseId.trim().toUpperCase();
-    const normalizedCodeName = newCodeName.trim().toUpperCase();
-    const trimmedLocation = newLocation.trim();
-    const trimmedLead = newLead.trim();
-    const trimmedDescription = newDescription.trim();
 
-    if (!normalizedCaseId || !normalizedCodeName || !trimmedLocation || !trimmedLead) {
-      setFormError('Case Identifier, Operation Code Name, Incident Location, and Lead Investigator are all required.');
+    if (!normalizedCaseId) {
+      setFormError('Case Identifier is required (e.g. CASE-1234).');
       return;
     }
 
     if (!/^[A-Z0-9][A-Z0-9-_]{2,23}$/.test(normalizedCaseId)) {
-      setFormError('Case Identifier must be 3–24 characters using letters, numbers, hyphens, or underscores (e.g., CASE-9104).');
+      setFormError('Case Identifier must be 3–24 characters using letters, numbers, hyphens, or underscores (e.g., CASE-1234).');
       return;
     }
+
+    const normalizedCodeName = (newCodeName.trim() || `OPERATION ${normalizedCaseId}`).toUpperCase();
+    const trimmedLocation = newLocation.trim() || 'Central District Forensic Field Office';
+    const trimmedLead = newLead.trim() || 'Lead Investigator';
+    const trimmedDescription = newDescription.trim() || `Active investigation docket for ${normalizedCaseId}.`;
 
     const duplicateCaseId = cases.some(c => c.caseId.trim().toUpperCase() === normalizedCaseId);
     if (duplicateCaseId) {
