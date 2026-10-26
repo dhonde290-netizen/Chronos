@@ -216,46 +216,46 @@ export const VisionGaitScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 bg-transparent p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
+    <div className="flex-1 bg-transparent p-3 sm:p-5 md:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto w-full">
       
       {/* Top Combined Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-mono text-[#0284c7] dark:text-[#00daf3] mb-1 flex items-center space-x-1.5">
-            <Activity className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#00daf3]" />
+          <div className="text-xs font-mono text-[#0284c7] mb-1 flex items-center space-x-1.5">
+            <Activity className="w-3.5 h-3.5 text-[#0284c7]" />
             <span>MULTIMODAL VISION, VIDEO & BIOMETRIC SUITE</span>
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-[#f0f2f5] tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Vision & Gait Forensics
           </h1>
-          <p className="text-xs text-slate-600 dark:text-[#949ca8] mt-1">
+          <p className="text-xs text-slate-600 mt-1">
             Unified computer vision intake, 3D kinematic pose reconstruction, and clinical orthopedic corroboration
           </p>
         </div>
 
-        {/* Segmented Pill Selector (Referenced directly from Screenshot) */}
-        <div className="segmented-pill-bar flex items-center text-xs font-mono font-bold self-start sm:self-auto">
+        {/* Segmented Pill Selector */}
+        <div className="segmented-pill-bar flex items-center text-xs font-mono font-bold self-start sm:self-auto overflow-x-auto max-w-full no-scrollbar flex-nowrap shrink-0">
           <button
             onClick={() => handleTabChange('gait')}
-            className={`px-5 py-2.5 flex items-center space-x-2 transition-all cursor-pointer ${
+            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 flex items-center space-x-1.5 sm:space-x-2 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'gait'
                 ? 'segmented-pill-item-active'
                 : 'segmented-pill-item-idle'
             }`}
           >
-            <Activity className="w-3.5 h-3.5" />
-            <span>BIOMETRIC GAIT & 3D POSE</span>
+            <Activity className="w-3.5 h-3.5 shrink-0" />
+            <span><span className="hidden xs:inline">BIOMETRIC </span>GAIT & 3D POSE</span>
           </button>
 
           <button
             onClick={() => handleTabChange('intake')}
-            className={`px-5 py-2.5 flex items-center space-x-2 transition-all cursor-pointer ${
+            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 flex items-center space-x-1.5 sm:space-x-2 transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'intake'
                 ? 'segmented-pill-item-active'
                 : 'segmented-pill-item-idle'
             }`}
           >
-            <Camera className="w-3.5 h-3.5" />
+            <Camera className="w-3.5 h-3.5 shrink-0" />
             <span>FIELD & VIDEO INTAKE</span>
           </button>
         </div>
@@ -278,7 +278,7 @@ export const VisionGaitScreen: React.FC = () => {
             
             {/* Ingestion Form (6 cols) */}
             <div className="lg:col-span-6 space-y-4">
-              <form onSubmit={handleCaptureSubmit} className="capsule-panel rounded-3xl p-6 sm:p-7 space-y-4 text-xs shadow-2xl">
+              <form onSubmit={handleCaptureSubmit} className="capsule-panel rounded-3xl p-4 sm:p-6 md:p-7 space-y-4 text-xs shadow-2xl">
                 
                 <div className="space-y-1.5">
                   <label className="text-[#f0f2f5] font-semibold">Evidence Title / Description</label>
@@ -292,7 +292,7 @@ export const VisionGaitScreen: React.FC = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <label className="text-[#f0f2f5] font-semibold">Category</label>
                     <select

@@ -87,16 +87,16 @@ export const LoginScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-4 relative z-50 min-h-screen">
+    <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-4 relative z-50 min-h-screen">
       {/* Top right theme toggle */}
-      <div className="absolute top-6 right-6 z-50">
+      <div className="absolute top-3 sm:top-6 right-3 sm:right-6 z-50">
         <button
           type="button"
           data-theme-toggle="true"
           onClick={toggleTheme}
           title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
           aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
-          className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all ${
+          className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all ${
             theme === 'dark'
               ? 'bg-[#121418]/80 text-[#949ca8] hover:text-[#f0f2f5] border border-white/10 hover:border-white/20 shadow-lg'
               : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 shadow-sm'
@@ -126,10 +126,10 @@ export const LoginScreen: React.FC = () => {
       />
 
       {/* Ambient Radial Glow */}
-      <div className="absolute w-[540px] h-[540px] bg-gradient-to-tr from-[#00daf3]/14 via-[#052659]/10 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute w-[540px] h-[540px] max-w-full bg-gradient-to-tr from-[#00daf3]/14 via-[#052659]/10 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
 
       {/* Clean Glass Card */}
-      <div className="w-full max-w-[440px] bg-white/98 backdrop-blur-2xl rounded-3xl border border-[#7da0ca]/45 shadow-[0_24px_50px_-12px_rgba(2,16,36,0.18),0_0_0_1px_rgba(255,255,255,0.95)] overflow-hidden transition-all duration-300 p-7 sm:p-8">
+      <div className="w-full max-w-[440px] bg-white/98 backdrop-blur-2xl rounded-3xl border border-[#7da0ca]/45 shadow-[0_24px_50px_-12px_rgba(2,16,36,0.18),0_0_0_1px_rgba(255,255,255,0.95)] overflow-hidden transition-all duration-300 p-5 sm:p-7 md:p-8">
         
         {/* Card Header & Brand Emblem */}
         <div className="text-center mb-6">

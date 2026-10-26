@@ -37,7 +37,7 @@ export const CourtDossierScreen: React.FC = () => {
   return (
     <>
       {/* ===== SCREEN VIEW ===== */}
-      <div className="court-dossier-screen flex-1 p-6 lg:p-8 space-y-6 max-w-5xl mx-auto w-full">
+      <div className="court-dossier-screen flex-1 p-3 sm:p-5 md:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-5xl mx-auto w-full">
 
         {/* ── Header ── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
@@ -54,7 +54,7 @@ export const CourtDossierScreen: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handlePrint}
               className="cd-btn-secondary"

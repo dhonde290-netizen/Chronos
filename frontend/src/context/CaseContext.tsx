@@ -34,6 +34,8 @@ interface CaseContextType {
   setSelectedSuspect: (suspect: Suspect | null) => void;
   copilotOpen: boolean;
   setCopilotOpen: (open: boolean) => void;
+  mobileNavOpen: boolean;
+  setMobileNavOpen: (open: boolean) => void;
   sendCopilotQuery: (query: string) => void;
   clearCopilotMessages: () => void;
   addEvidenceItem: (item: EvidenceItem) => void;
@@ -65,6 +67,7 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceItem | null>(INITIAL_CASES[0].evidence[0]);
   const [selectedSuspect, setSelectedSuspect] = useState<Suspect | null>(INITIAL_CASES[0].suspects[0]);
   const [copilotOpen, setCopilotOpen] = useState<boolean>(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [isMerkleVerified, setIsMerkleVerified] = useState<boolean>(true);
   const [isCaseSelected, setIsCaseSelected] = useState<boolean>(() => {
     return sessionStorage.getItem('chronos_case_selected') === 'true';
@@ -414,6 +417,8 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSelectedSuspect,
       copilotOpen,
       setCopilotOpen,
+      mobileNavOpen,
+      setMobileNavOpen,
       sendCopilotQuery,
       clearCopilotMessages,
       addEvidenceItem,

@@ -114,7 +114,7 @@ export const TimelineScreen: React.FC = () => {
   const selectedEvent = timeline.find(e => e.id === selectedEventId) || timeline[0];
 
   return (
-    <div className="flex-1 bg-transparent p-6 lg:p-8 space-y-8 max-w-7xl mx-auto w-full">
+    <div className="flex-1 bg-transparent p-3 sm:p-5 md:p-6 lg:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto w-full">
       
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
@@ -131,9 +131,9 @@ export const TimelineScreen: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Dynamic Filters with Counts (Segmented Pill Bar) */}
-          <div className="segmented-pill-bar flex flex-wrap items-center gap-1 p-1 text-xs font-mono font-bold">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          {/* Dynamic Filters with Counts (Segmented Pill Bar with horizontal swipe) */}
+          <div className="segmented-pill-bar flex items-center gap-1 p-1 text-xs font-mono font-bold overflow-x-auto max-w-full no-scrollbar flex-nowrap shrink-0">
             {availableTypes.map((f) => {
               const count = f === 'ALL' ? timeline.length : timeline.filter(e => e.type === f).length;
               const isActive = activeFilter === f;
@@ -141,7 +141,7 @@ export const TimelineScreen: React.FC = () => {
                 <button
                   key={f}
                   onClick={() => setActiveFilter(f)}
-                  className={`flex items-center space-x-1.5 px-3.5 py-1.5 transition-all cursor-pointer ${
+                  className={`flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 transition-all cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'segmented-pill-item-active'
                       : 'segmented-pill-item-idle'
@@ -185,7 +185,7 @@ export const TimelineScreen: React.FC = () => {
         
         {/* Events (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="relative border-l border-[var(--theme-border-grid)] ml-3 pl-6 space-y-6 pb-8 timeline-track-spine">
+          <div className="relative border-l border-[var(--theme-border-grid)] ml-2 sm:ml-3 pl-4 sm:pl-6 space-y-5 sm:space-y-6 pb-8 timeline-track-spine">
             {filteredTimeline.map((event) => {
               const isSelected = selectedEvent?.id === event.id;
               const isViolation = !!event.alibiViolation;
@@ -196,7 +196,7 @@ export const TimelineScreen: React.FC = () => {
                 <div
                   key={event.id}
                   onClick={() => setSelectedEventId(event.id)}
-                  className={`relative p-5 rounded-2xl border transition-all duration-300 ease-out cursor-pointer bg-[#121418]/80 backdrop-blur-md shadow-lg group timeline-event-card hover-lift active:scale-[0.99] ${
+                  className={`relative p-4 sm:p-5 rounded-2xl border transition-all duration-300 ease-out cursor-pointer bg-[#121418]/80 backdrop-blur-md shadow-lg group timeline-event-card hover-lift active:scale-[0.99] ${
                     isViolation
                       ? isSelected 
                         ? 'border-[#ef4444] shadow-[0_0_20px_rgba(239,68,68,0.15)] ring-1 ring-[#ef4444]/50 timeline-event-card-violation-selected'
@@ -207,7 +207,7 @@ export const TimelineScreen: React.FC = () => {
                   }`}
                 >
                   {/* Timeline Dot */}
-                  <div className={`absolute -left-[31px] top-4 w-3.5 h-3.5 rounded-full border-2 transition-all duration-300 ${
+                  <div className={`absolute -left-[23px] sm:-left-[31px] top-4 w-3.5 h-3.5 rounded-full border-2 transition-all duration-300 ${
                     isViolation
                       ? 'bg-[#ef4444] border-[var(--theme-bg-app)] ring-2 ring-[#ef4444]/40 shadow-[0_0_8px_rgba(239,68,68,0.6)]'
                       : isSelected
@@ -443,12 +443,12 @@ export const TimelineScreen: React.FC = () => {
 
       </div>
 
-      {/* Role-Gated Add Event Modal (Unlocked for First Responder & Lead Detective) */}
+      {/* Role-Gated Add Event Modal */}
       {isModalOpen && isUnlocked && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-          <div className="w-full max-w-lg bg-[#121418] border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm">
+          <div className="w-full max-w-lg bg-[#121418] border border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] max-h-[85dvh] flex flex-col">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-[#0e1015]/60">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-white/5 bg-[#0e1015]/60 shrink-0">
               <div className="flex items-center space-x-2">
                 <div className="w-7 h-7 rounded-lg bg-[#00daf3]/10 border border-[#00daf3]/30 flex items-center justify-center text-[#00daf3]">
                   <Plus className="w-4 h-4" />
@@ -461,14 +461,14 @@ export const TimelineScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-[#626a78] hover:text-[#f0f2f5] p-1 rounded-lg transition-colors"
+                className="text-[#626a78] hover:text-[#f0f2f5] p-1 rounded-lg transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Form */}
-            <form onSubmit={handleAddEvent} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+            <form onSubmit={handleAddEvent} className="p-4 sm:p-6 space-y-4 overflow-y-auto smooth-scroll">
               {/* Event Title */}
               <div>
                 <label className="block text-[11px] font-mono text-[#949ca8] mb-1 uppercase">Event Title / Summary</label>

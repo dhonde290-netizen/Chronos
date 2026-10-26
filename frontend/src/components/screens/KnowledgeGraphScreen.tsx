@@ -744,7 +744,7 @@ export const KnowledgeGraphScreen: React.FC = () => {
   ];
 
   return (
-    <div className="flex-1 bg-transparent p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
+    <div className="flex-1 bg-transparent p-3 sm:p-5 md:p-6 lg:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto w-full">
 
       {/* Screen Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[var(--theme-border-subtle)]">
@@ -803,7 +803,7 @@ export const KnowledgeGraphScreen: React.FC = () => {
           }}
         >
           {/* Card Top Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[var(--theme-border-subtle)] bg-[var(--theme-bg-elevated)]/30 backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-5 py-3 border-b border-[var(--theme-border-subtle)] bg-[var(--theme-bg-elevated)]/30 backdrop-blur-md">
             {/* Left: Engine Status Badge */}
             <div className="flex items-center space-x-2.5">
               <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md bg-[#00daf3]/10 border border-[#00daf3]/25 text-[#00daf3] text-[10px] font-mono font-bold tracking-wider uppercase">
@@ -815,8 +815,8 @@ export const KnowledgeGraphScreen: React.FC = () => {
               </span>
             </div>
 
-            {/* Center: Category Filter Chips */}
-            <div className="flex items-center space-x-1 bg-[var(--theme-bg-surface)] p-1 rounded-lg border border-[var(--theme-border-subtle)] shadow-inner">
+            {/* Center: Category Filter Chips with horizontal scroll */}
+            <div className="flex items-center space-x-1 bg-[var(--theme-bg-surface)] p-1 rounded-lg border border-[var(--theme-border-subtle)] shadow-inner overflow-x-auto max-w-full no-scrollbar flex-nowrap shrink-0">
               {[
                 { id: 'ALL', label: `All (${nodes.length})` },
                 { id: 'SUSPECTS', label: `Suspects (${suspects.length})` },
@@ -826,7 +826,7 @@ export const KnowledgeGraphScreen: React.FC = () => {
                 <button
                   key={f.id}
                   onClick={() => setActiveFilter(f.id as any)}
-                  className={`px-2.5 py-1 rounded text-[10px] font-mono font-bold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded text-[10px] font-mono font-bold transition-all cursor-pointer whitespace-nowrap ${
                     activeFilter === f.id
                       ? f.isAlert
                         ? 'bg-[#ef4444] text-white shadow-sm'
@@ -874,7 +874,7 @@ export const KnowledgeGraphScreen: React.FC = () => {
           </div>
 
           {/* SVG Canvas Viewport */}
-          <div className="relative w-full overflow-hidden flex items-center justify-center p-2 sm:p-4 min-h-[480px]">
+          <div className="relative w-full overflow-hidden flex items-center justify-center p-2 sm:p-4 min-h-[340px] sm:min-h-[440px] md:min-h-[480px]">
             <svg
               ref={svgRef}
               onPointerMove={handlePointerMove}
