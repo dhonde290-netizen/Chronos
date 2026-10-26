@@ -418,11 +418,16 @@ class MasterOrchestrator:
         # Restore cases
         db_cases = await case_repo.list_all()
         for db_case in db_cases:
+            try:
+                inc_type = IncidentTypeEnum(db_case.incident_type)
+            except Exception:
+                inc_type = IncidentTypeEnum.OTHER
+
             case = Case(
                 id=uuid.UUID(db_case.id),
                 case_number=db_case.case_number,
                 title=db_case.title,
-                incident_type=IncidentTypeEnum(db_case.incident_type),
+                incident_type=inc_type,
                 description=db_case.description or "",
                 lead_investigator_id=db_case.lead_investigator_id,
                 incident_location=db_case.incident_location or {},
