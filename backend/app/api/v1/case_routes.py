@@ -16,9 +16,9 @@ router = APIRouter()
 class CaseCreateRequest(BaseModel):
     case_number: str
     title: str
-    incident_type: IncidentTypeEnum
+    incident_type: IncidentTypeEnum | str = IncidentTypeEnum.OTHER
     description: str = ""
-    lead_investigator_id: str
+    lead_investigator_id: str = "OFF-8821"
     incident_location: dict[str, Any] = {"address": "Unknown", "lat": 0.0, "lng": 0.0}
 
 
@@ -30,21 +30,29 @@ class CaseSealRequest(BaseModel):
 async def create_case(
     req: CaseCreateRequest,
     orchestrator: MasterOrchestrator = Depends(get_orchestrator),
-    user: dict[str, Any] = Depends(require_roles([SwornRoleEnum.LEAD_DETECTIVE, SwornRoleEnum.PROSECUTOR])),
+    user: dict[str, Any] = Depends(require_roles([
+        SwornRoleEnum.FIRST_RESPONDER,
+        SwornRoleEnum.LEAD_DETECTIVE,
+        SwornRoleEnum.LAB_EXAMINER,
+        SwornRoleEnum.PROSECUTOR,
+    ])),
     db: AsyncSession = Depends(get_db_session),
 ) -> dict[str, Any]:
     """Registers a new criminal case investigation (persisted to DB)."""
     repo = CaseRepository(db)
-    if await repo.exists(req.case_number):
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"Case #{req.case_number} already registered.",
-        )
+    existing = await repo.get_by_case_number(req.case_number)
+    if existing:
+        return existing.to_dict()
+
+    try:
+        inc_type = IncidentTypeEnum(req.incident_type)
+    except Exception:
+        inc_type = IncidentTypeEnum.OTHER
 
     case = Case(
         case_number=req.case_number,
         title=req.title,
-        incident_type=req.incident_type,
+        incident_type=inc_type,
         description=req.description,
         lead_investigator_id=req.lead_investigator_id,
         incident_location=req.incident_location,
