@@ -110,7 +110,7 @@ export const CaseLogScreen: React.FC = () => {
 
 
   return (
-    <div className="flex-1 bg-transparent p-4 md:p-6 lg:p-8 space-y-6 w-full">
+    <div className="flex-1 bg-transparent p-3 sm:p-5 md:p-6 lg:p-8 space-y-5 sm:space-y-6 w-full">
       
       {/* Header Section */}
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 pb-5 border-b border-[var(--theme-border-subtle)]">
@@ -279,12 +279,14 @@ export const CaseLogScreen: React.FC = () => {
       {/* Create New Case Modal */}
       {isCreateModalOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
           onClick={(e) => {
             if (e.target === e.currentTarget) handleCloseModal();
           }}
-          className="fixed inset-0 z-50 bg-[#0b0c0e]/80 backdrop-blur-xl flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-50 bg-[#0b0c0e]/80 backdrop-blur-xl flex items-center justify-center p-3 sm:p-4 animate-fade-in"
         >
-          <div className="case-modal-dialog bg-[#121418] border border-[var(--theme-border-subtle)] rounded-2xl p-6 sm:p-8 max-w-xl w-full space-y-5 shadow-[0_10px_50px_rgba(0,0,0,0.5)] animate-scale-in smooth-scroll">
+          <div className="case-modal-dialog bg-[#121418] border border-[var(--theme-border-subtle)] rounded-2xl p-4 sm:p-6 md:p-8 max-w-xl w-full space-y-4 sm:space-y-5 shadow-[0_10px_50px_rgba(0,0,0,0.5)] max-h-[85vh] max-h-[85dvh] overflow-y-auto animate-scale-in smooth-scroll">
             <div className="flex items-center justify-between border-b border-[var(--theme-border-subtle)] pb-4">
               <div className="flex items-center space-x-3">
                 <div className="p-2 bg-[#00daf3]/10 rounded-lg border border-[#00daf3]/20 text-[#00daf3]">

@@ -7,11 +7,15 @@ import type {
   ConstitutionalAuditItem, 
   DebateTurn,
   CopilotMessage,
-  CaseItem
+  CaseItem,
+  LegalAnnotation,
+  CustomGraphNode,
+  CustomGraphEdge
 } from '../types/forensic';
 import { 
   INITIAL_CASES 
 } from '../data/mockCase8821';
+import { useAuth } from './AuthContext';
 
 interface CaseContextType {
   cases: CaseItem[];
@@ -30,9 +34,21 @@ interface CaseContextType {
   setSelectedSuspect: (suspect: Suspect | null) => void;
   copilotOpen: boolean;
   setCopilotOpen: (open: boolean) => void;
+  mobileNavOpen: boolean;
+  setMobileNavOpen: (open: boolean) => void;
   sendCopilotQuery: (query: string) => void;
   clearCopilotMessages: () => void;
   addEvidenceItem: (item: EvidenceItem) => void;
+  addTimelineEvent: (event: TimelineEvent) => void;
+  addSuspect: (suspect: Suspect) => void;
+  customGraphNodes: CustomGraphNode[];
+  customGraphEdges: CustomGraphEdge[];
+  addGraphNode: (node: CustomGraphNode) => void;
+  addGraphEdge: (edge: CustomGraphEdge) => void;
+  addDebateTurn: (turn: DebateTurn) => void;
+  legalAnnotations: LegalAnnotation[];
+  addLegalAnnotation: (annotation: LegalAnnotation) => void;
+  userRole: string;
   isMerkleVerified: boolean;
   verifyMerkleChain: () => boolean;
   switchCase: (caseId: string) => void;
@@ -51,6 +67,7 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceItem | null>(INITIAL_CASES[0].evidence[0]);
   const [selectedSuspect, setSelectedSuspect] = useState<Suspect | null>(INITIAL_CASES[0].suspects[0]);
   const [copilotOpen, setCopilotOpen] = useState<boolean>(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [isMerkleVerified, setIsMerkleVerified] = useState<boolean>(true);
   const [isCaseSelected, setIsCaseSelected] = useState<boolean>(() => {
     return sessionStorage.getItem('chronos_case_selected') === 'true';
@@ -299,6 +316,81 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }));
   };
 
+  const { user } = useAuth();
+  const userRole = (user?.role || sessionStorage.getItem('chronos_role') || '').toLowerCase();
+
+  const addTimelineEvent = (event: TimelineEvent) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          timeline: [event, ...c.timeline]
+        };
+      }
+      return c;
+    }));
+  };
+
+  const addSuspect = (suspect: Suspect) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          suspects: [suspect, ...c.suspects]
+        };
+      }
+      return c;
+    }));
+  };
+
+  const addGraphNode = (node: CustomGraphNode) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          customGraphNodes: [...(c.customGraphNodes || []), node]
+        };
+      }
+      return c;
+    }));
+  };
+
+  const addGraphEdge = (edge: CustomGraphEdge) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          customGraphEdges: [...(c.customGraphEdges || []), edge]
+        };
+      }
+      return c;
+    }));
+  };
+
+  const addDebateTurn = (turn: DebateTurn) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          debateTurns: [...c.debateTurns, turn]
+        };
+      }
+      return c;
+    }));
+  };
+
+  const addLegalAnnotation = (annotation: LegalAnnotation) => {
+    setCases(prev => prev.map(c => {
+      if (c.id === activeCaseId) {
+        return {
+          ...c,
+          legalAnnotations: [annotation, ...(c.legalAnnotations || [])]
+        };
+      }
+      return c;
+    }));
+  };
+
   const verifyMerkleChain = () => {
     setIsMerkleVerified(true);
     return true;
@@ -315,6 +407,9 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       merkleBlocks: activeCase.merkleBlocks,
       constitutionalItems: activeCase.constitutionalItems,
       debateTurns: activeCase.debateTurns,
+      customGraphNodes: activeCase.customGraphNodes || [],
+      customGraphEdges: activeCase.customGraphEdges || [],
+      legalAnnotations: activeCase.legalAnnotations || [],
       copilotMessages,
       selectedEvidence,
       setSelectedEvidence,
@@ -322,9 +417,18 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSelectedSuspect,
       copilotOpen,
       setCopilotOpen,
+      mobileNavOpen,
+      setMobileNavOpen,
       sendCopilotQuery,
       clearCopilotMessages,
       addEvidenceItem,
+      addTimelineEvent,
+      addSuspect,
+      addGraphNode,
+      addGraphEdge,
+      addDebateTurn,
+      addLegalAnnotation,
+      userRole,
       isMerkleVerified,
       verifyMerkleChain,
       switchCase,

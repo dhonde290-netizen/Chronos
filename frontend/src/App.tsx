@@ -18,6 +18,8 @@ import { KnowledgeGraphScreen } from './components/screens/KnowledgeGraphScreen'
 import { DebateArenaScreen } from './components/screens/DebateArenaScreen';
 import { ProtectedRoute } from './components/guards/ProtectedRoute';
 
+import { BottomNavBar } from './components/layout/BottomNavBar';
+
 const CaseGuard = () => {
   const { isCaseSelected } = useCase();
   const location = useLocation();
@@ -62,11 +64,21 @@ const MainLayout = () => {
           >
             <div key={location.pathname} className="page-enter flex-1 flex flex-col min-w-0 min-h-0">
               <Outlet />
+
+              {/* Dedicated clearance spacer so fixed mobile bottom navigation bar never obscures card contents */}
+              {hasSidebar && (
+                <div 
+                  aria-hidden="true" 
+                  className="w-full shrink-0 pointer-events-none lg:hidden"
+                  style={{ height: 'calc(5.5rem + max(16px, env(safe-area-inset-bottom, 0px)))' }}
+                />
+              )}
             </div>
           </main>
         </div>
       </div>
 
+      <BottomNavBar />
       <CopilotHUD />
     </div>
   );

@@ -5,8 +5,9 @@
   "description": "Project CHRONOS - Forensic Intelligence Platform",
   "scripts": {
     "start": "cmd /c start.bat",
-    "dev:backend": "python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload",
+    "dev:backend": ".venv\\Scripts\\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload",
     "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
     "db": "python chronos_db.py status",
     "db:cases": "python chronos_db.py cases",
     "db:verify": "python chronos_db.py verify CASE-MH-8821",

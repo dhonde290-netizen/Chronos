@@ -54,14 +54,14 @@ export const DashboardScreen: React.FC = () => {
   );
 
   return (
-    <div className="flex-1 bg-transparent p-4 md:p-6 lg:p-8 space-y-6 w-full">
+    <div className="flex-1 bg-transparent p-3 sm:p-5 md:p-6 lg:p-8 space-y-4 sm:space-y-6 w-full">
       
-      {/* Top Pill Capsule Bar (Referenced directly from Design Screenshot) */}
-      <div className="capsule-panel p-5 sm:p-6 space-y-4">
+      {/* Top Pill Capsule Bar */}
+      <div className="capsule-panel p-3.5 sm:p-5 md:p-6 space-y-3 sm:space-y-4">
         {/* Row 1: Telemetry & Coordinate Pills */}
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 sm:gap-3">
           {/* Location Origin Pill */}
-          <div className="pill-chip px-3.5 py-2 flex items-center space-x-2 text-xs font-mono">
+          <div className="pill-chip px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center space-x-2 text-[11px] sm:text-xs font-mono">
             <MapPin className="w-3.5 h-3.5 text-[#00daf3] shrink-0" />
             <span className="text-[#f0f2f5] font-semibold">BKC MUMBAI (VAULT)</span>
           </div>
@@ -70,34 +70,34 @@ export const DashboardScreen: React.FC = () => {
           <button
             type="button"
             title="Correlation Direction"
-            className="w-8 h-8 rounded-full bg-[#181b22] border border-white/10 flex items-center justify-center text-[#00daf3] hover:scale-105 active:scale-95 transition-all shadow-sm"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#181b22] border border-white/10 flex items-center justify-center text-[#00daf3] hover:scale-105 active:scale-95 transition-all shadow-sm shrink-0"
           >
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
 
           {/* Crime Scene / Target Sector Pill */}
-          <div className="pill-chip px-3.5 py-2 flex items-center space-x-2 text-xs font-mono">
+          <div className="pill-chip px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center space-x-2 text-[11px] sm:text-xs font-mono">
             <Crosshair className="w-3.5 h-3.5 text-[#f59e0b] shrink-0" />
             <span className="text-[#f0f2f5] font-semibold">{metadata.caseId} // SUB-LEVEL 2</span>
           </div>
 
           {/* Incident Timeline Date Pill */}
-          <div className="pill-chip px-3.5 py-2 flex items-center space-x-2 text-xs font-mono">
+          <div className="pill-chip px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center space-x-2 text-[11px] sm:text-xs font-mono">
             <Clock className="w-3.5 h-3.5 text-[#949ca8] shrink-0" />
             <span className="text-[#f0f2f5] font-semibold">14 OCT 2026 // 02:45 UTC</span>
           </div>
 
           {/* Lead Investigator Pill */}
-          <div className="pill-chip px-3.5 py-2 flex items-center space-x-2 text-xs font-mono">
+          <div className="pill-chip px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center space-x-2 text-[11px] sm:text-xs font-mono">
             <Users className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
             <span className="text-[#f0f2f5] font-semibold">{suspects.length} POIs ON FILE</span>
           </div>
         </div>
 
         {/* Row 2: Segmented Pill Category Selector + Action Pill */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          {/* Segmented Pill Selector (ONE WAY | ROUND TRIP in screenshot -> ALL | DIGITAL | BIOMETRIC | BALLISTICS) */}
-          <div className="segmented-pill-bar flex items-center text-xs font-mono font-bold tracking-wider">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          {/* Segmented Pill Selector with smooth horizontal scroll for small screens */}
+          <div className="segmented-pill-bar flex items-center text-xs font-mono font-bold tracking-wider overflow-x-auto max-w-full no-scrollbar flex-nowrap shrink-0">
             {(['ALL', 'BALLISTICS', 'DIGITAL', 'BIOMETRIC'] as const).map((tab) => {
               const count = tab === 'ALL' ? evidence.length : evidence.filter(e => e.type === tab).length;
               const isActive = filterType === tab;
@@ -106,7 +106,7 @@ export const DashboardScreen: React.FC = () => {
                   key={tab}
                   type="button"
                   onClick={() => setFilterType(tab)}
-                  className={`px-4 py-2 transition-all cursor-pointer ${
+                  className={`px-3 sm:px-4 py-2 transition-all cursor-pointer whitespace-nowrap ${
                     isActive ? 'segmented-pill-item-active' : 'segmented-pill-item-idle'
                   }`}
                 >
@@ -117,21 +117,21 @@ export const DashboardScreen: React.FC = () => {
             })}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             {/* SMT Status Pill */}
-            <div className="pill-chip px-4 py-2 flex items-center space-x-2 text-xs font-mono text-[#949ca8]">
+            <div className="pill-chip px-3 sm:px-4 py-2 flex items-center space-x-2 text-xs font-mono text-[#949ca8]">
               <Cpu className="w-3.5 h-3.5 text-[#00daf3]" />
               <span className="font-semibold text-[#f0f2f5]">Z3 SMT VERIFIED</span>
             </div>
 
-            {/* Amber / Gold Search Action Pill Button (Matching Screenshot) */}
+            {/* Amber / Gold Search Action Pill Button */}
             <button
               type="button"
               onClick={() => {
                 setCopilotOpen(true);
                 sendCopilotQuery('Synthesize all active crime scene evidence and run Z3 SMT alibi audit');
               }}
-              className="pill-btn-amber px-6 py-2.5 text-xs flex items-center space-x-2 font-mono uppercase tracking-wider cursor-pointer"
+              className="pill-btn-amber px-4 sm:px-6 py-2.5 text-xs flex items-center space-x-2 font-mono uppercase tracking-wider cursor-pointer"
             >
               <Cpu className="w-3.5 h-3.5 shrink-0" />
               <span>SEARCH / AUDIT</span>
@@ -299,7 +299,7 @@ export const DashboardScreen: React.FC = () => {
           {selectedEvidence && (
             <div className="capsule-panel rounded-3xl overflow-hidden border border-white/10 shadow-2xl animate-slide-up">
               {/* Panel header */}
-              <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-white/5">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 px-4 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-white/5">
                 <div>
                   <div className="flex items-center space-x-2 mb-1.5">
                     <span className="w-2 h-2 rounded-full bg-[#00daf3] animate-pulse" />
@@ -307,16 +307,16 @@ export const DashboardScreen: React.FC = () => {
                       Evidence Inspection // Active Selection
                     </span>
                   </div>
-                  <h3 className="text-xl font-extrabold text-[var(--theme-text-primary)] tracking-tight leading-tight">
+                  <h3 className="text-lg sm:text-xl font-extrabold text-[var(--theme-text-primary)] tracking-tight leading-tight">
                     {selectedEvidence.title}
                   </h3>
-                  <div className="flex items-center space-x-2 mt-1.5">
+                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
                     <span className="pill-chip px-2.5 py-0.5 text-[10px] font-mono text-[var(--theme-text-dim)] tracking-wider">{selectedEvidence.tagNumber}</span>
                     <span className="text-[var(--theme-text-dim)]">//</span>
                     <span className="text-[10px] font-mono text-[var(--theme-text-muted)]">{selectedEvidence.timestamp}</span>
                   </div>
                 </div>
-                <div className="flex items-center space-x-2 shrink-0 ml-4">
+                <div className="flex items-center space-x-2 shrink-0 sm:ml-4 self-end sm:self-auto">
                   <div className="text-[10px] font-mono font-bold tracking-wider px-3 py-1 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30">
                     {selectedEvidence.status.replace('_', ' ')}
                   </div>
@@ -502,7 +502,7 @@ export const DashboardScreen: React.FC = () => {
           }}
           className="fixed inset-0 z-50 bg-[#0b0c0e]/80 backdrop-blur-xl flex items-center justify-center p-4 animate-fade-in"
         >
-          <div className="case-modal-dialog capsule-panel rounded-3xl p-6 sm:p-7 max-w-2xl w-full space-y-5 shadow-[0_20px_60px_rgba(0,0,0,0.6)] max-h-[90vh] overflow-y-auto animate-scale-in smooth-scroll border border-white/10">
+          <div className="case-modal-dialog capsule-panel rounded-3xl p-4 sm:p-6 md:p-7 max-w-2xl w-full space-y-4 sm:space-y-5 shadow-[0_20px_60px_rgba(0,0,0,0.6)] max-h-[85vh] max-h-[85dvh] overflow-y-auto animate-scale-in smooth-scroll border border-white/10">
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-white/10 pb-4">
               <div className="flex items-center space-x-3">
@@ -642,7 +642,7 @@ export const DashboardScreen: React.FC = () => {
             )}
 
             {/* Modal Actions with Pill Buttons */}
-            <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => {
@@ -650,7 +650,7 @@ export const DashboardScreen: React.FC = () => {
                   sendCopilotQuery(`Run Z3 SMT Alibi Verification on Suspect ${activeSuspectModal.name}`);
                   setActiveSuspectModal(null);
                 }}
-                className="pill-btn-primary px-6 py-2.5 text-xs flex items-center space-x-2 cursor-pointer font-mono"
+                className="pill-btn-primary px-5 py-2.5 text-xs flex items-center justify-center space-x-2 cursor-pointer font-mono"
               >
                 <Cpu className="w-3.5 h-3.5" />
                 <span>Verify Alibi in Copilot</span>
@@ -659,7 +659,7 @@ export const DashboardScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveSuspectModal(null)}
-                className="pill-chip px-5 py-2.5 text-xs font-semibold text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] cursor-pointer"
+                className="pill-chip px-5 py-2.5 text-xs font-semibold text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] cursor-pointer text-center"
               >
                 Close Dossier
               </button>

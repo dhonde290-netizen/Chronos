@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { 
   Lock, 
   User, 
@@ -10,14 +11,16 @@ import {
   Eye, 
   EyeOff, 
   KeyRound, 
-  ChevronDown,
   Activity,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 export const LoginScreen: React.FC = () => {
   const { login, loginOffline, isLoading } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [officerId, setOfficerId] = useState('OFF-8821');
@@ -48,11 +51,25 @@ export const LoginScreen: React.FC = () => {
       });
       sessionStorage.setItem('chronos_case_selected', 'true');
       navigate('/cases');
-    } catch (err: any) {
-      console.warn('Backend login error, falling back to seamless demo access:', err);
-      loginOffline(finalRole);
-      sessionStorage.setItem('chronos_case_selected', 'true');
-      navigate('/cases');
+      const msg = err?.detail || err?.message || '';
+      const isConnectionIssue = 
+        msg.includes('Failed to fetch') || 
+        msg.includes('NetworkError') || 
+        msg.includes('Load failed') || 
+        msg.includes('fetch') ||
+        !msg;
+
+      if (isConnectionIssue) {
+        // Backend is offline or app is running on cloud static hosting (e.g. Vercel)
+        // Automatically proceed into Standalone Forensic Simulation Mode so the user is never blocked!
+        console.warn('CHRONOS Backend unreachable. Auto-authorizing in Standalone Forensic Mode.');
+        loginOffline(finalRole);
+        sessionStorage.setItem('chronos_case_selected', 'true');
+        navigate('/cases');
+      } else {
+        setIsNetworkError(false);
+        setError(msg || 'Authentication failed. Please verify credentials.');
+      }
     }
   };
 
@@ -108,7 +125,34 @@ export const LoginScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-4 relative z-50 min-h-screen">
+    <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-4 relative z-50 min-h-screen">
+      {/* Top right theme toggle */}
+      <div className="absolute top-3 sm:top-6 right-3 sm:right-6 z-50">
+        <button
+          type="button"
+          data-theme-toggle="true"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+          className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all ${
+            theme === 'dark'
+              ? 'bg-[#121418]/80 text-[#949ca8] hover:text-[#f0f2f5] border border-white/10 hover:border-white/20 shadow-lg'
+              : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 shadow-sm'
+          }`}
+        >
+          {theme === 'dark' ? (
+            <>
+              <Moon className="w-3.5 h-3.5 text-[#00daf3]" />
+              <span className="hidden sm:inline">Dark</span>
+            </>
+          ) : (
+            <>
+              <Sun className="w-3.5 h-3.5 text-amber-500" />
+              <span className="hidden sm:inline">Light</span>
+            </>
+          )}
+        </button>
+      </div>
       
       {/* Subtle Background Forensic Grid Mesh */}
       <div 
@@ -120,10 +164,10 @@ export const LoginScreen: React.FC = () => {
       />
 
       {/* Ambient Radial Glow */}
-      <div className="absolute w-[540px] h-[540px] bg-gradient-to-tr from-[#00daf3]/14 via-[#052659]/10 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
+      <div className="absolute w-[540px] h-[540px] max-w-full bg-gradient-to-tr from-[#00daf3]/14 via-[#052659]/10 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
 
       {/* Clean Glass Card */}
-      <div className="w-full max-w-[440px] bg-white/98 backdrop-blur-2xl rounded-3xl border border-[#7da0ca]/45 shadow-[0_24px_50px_-12px_rgba(2,16,36,0.18),0_0_0_1px_rgba(255,255,255,0.95)] overflow-hidden transition-all duration-300 p-7 sm:p-8">
+      <div className="w-full max-w-[440px] bg-white/98 backdrop-blur-2xl rounded-3xl border border-[#7da0ca]/45 shadow-[0_24px_50px_-12px_rgba(2,16,36,0.18),0_0_0_1px_rgba(255,255,255,0.95)] overflow-hidden transition-all duration-300 p-5 sm:p-7 md:p-8">
         
         {/* Card Header & Brand Emblem */}
         <div className="text-center mb-6">
@@ -310,15 +354,15 @@ export const LoginScreen: React.FC = () => {
               <span>Instant Launch: Vision & Gait Studio</span>
             </button>
 
-            {/* Quick 1-Click Demo Login to Case Archives */}
+            {/* Simulation Demo Mode Button */}
             <button
               type="button"
               onClick={handleQuickDemoLogin}
               disabled={isLoading}
-              className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[#5483B3] hover:text-[#021024] font-medium text-xs transition-all flex items-center justify-center space-x-1.5 cursor-pointer"
+              className="w-full py-2.5 px-3 rounded-xl border border-[#cbdfeF] hover:border-[#00daf3]/60 bg-white hover:bg-[#f4f8fc] text-[#5483B3] hover:text-[#052659] text-xs font-bold font-mono transition-all flex items-center justify-center space-x-1.5 cursor-pointer shadow-xs"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#00daf3]" />
-              <span>Auto-Login as Detective (Case Archives)</span>
+              <Fingerprint className="w-3.5 h-3.5 text-[#00daf3]" />
+              <span>Instant Simulation Demo Mode &rarr;</span>
             </button>
           </div>
         </form>
