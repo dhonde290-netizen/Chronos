@@ -350,4 +350,32 @@ export const forensicService = {
   async getGraphRAGContext(caseNumber: string): Promise<any> {
     return apiClient.get<any>(`/evidence/graphrag-context/${encodeURIComponent(caseNumber)}`);
   },
+
+  /**
+   * List all cases registered in PostgreSQL.
+   */
+  async listCases(): Promise<any[]> {
+    return apiClient.get<any[]>('/cases/');
+  },
+
+  /**
+   * Get single case by case number from PostgreSQL.
+   */
+  async getCase(caseNumber: string): Promise<any> {
+    return apiClient.get<any>(`/cases/${encodeURIComponent(caseNumber)}`);
+  },
+
+  /**
+   * Register a new case in PostgreSQL.
+   */
+  async createCase(data: {
+    case_number: string;
+    title: string;
+    incident_type?: string;
+    description?: string;
+    lead_investigator_id?: string;
+    incident_location?: Record<string, any>;
+  }): Promise<any> {
+    return apiClient.post('/cases/', data);
+  },
 };

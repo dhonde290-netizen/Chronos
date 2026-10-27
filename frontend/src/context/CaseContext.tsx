@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
+import { forensicService } from '../services/forensicService';
 import type { 
   EvidenceItem, 
   TimelineEvent, 
@@ -63,6 +64,51 @@ const CaseContext = createContext<CaseContextType | undefined>(undefined);
 
 export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cases, setCases] = useState<CaseItem[]>(INITIAL_CASES);
+
+  // Automatically synchronize cases from PostgreSQL database
+  useEffect(() => {
+    let isMounted = true;
+    forensicService.listCases().then(dbCases => {
+      if (!isMounted || !Array.isArray(dbCases) || dbCases.length === 0) return;
+      setCases(prev => {
+        const existingCaseNumbers = new Set(prev.map(c => c.caseId.toUpperCase()));
+        const incoming: CaseItem[] = dbCases
+          .filter(dc => !existingCaseNumbers.has(dc.case_number.toUpperCase()))
+          .map(dc => {
+            const locStr = typeof dc.incident_location === 'object' && dc.incident_location !== null
+              ? (dc.incident_location.address || 'Scene')
+              : String(dc.incident_location || 'Scene');
+            return {
+              id: dc.id || `case-${dc.case_number}`,
+              caseId: dc.case_number,
+              codeName: dc.title?.split('//')[0]?.trim() || dc.title || dc.case_number,
+              status: dc.status || 'ACTIVE_INVESTIGATION',
+              incidentDate: dc.created_at ? new Date(dc.created_at).toLocaleString() : new Date().toLocaleString(),
+              incidentLocation: locStr,
+              leadInvestigator: dc.lead_investigator_id || 'OFF-8821',
+              jurisdiction: 'MUMBAI POLICE // SPECIAL FORENSICS WING',
+              courtReadinessScore: 85,
+              currentMerkleRoot: dc.merkle_root_hash || 'UNSEALED',
+              description: dc.description || dc.title || '',
+              evidence: [],
+              timeline: [],
+              suspects: [],
+              merkleBlocks: [],
+              constitutionalItems: [],
+              debateTurns: [],
+              customGraphNodes: [],
+              customGraphEdges: [],
+              legalAnnotations: []
+            };
+          });
+        return [...incoming, ...prev];
+      });
+    }).catch(err => {
+      console.warn('Could not load cases from PostgreSQL:', err);
+    });
+    return () => { isMounted = false; };
+  }, []);
+
   const [activeCaseId, setActiveCaseId] = useState<string>("case-8821");
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceItem | null>(INITIAL_CASES[0].evidence[0]);
   const [selectedSuspect, setSelectedSuspect] = useState<Suspect | null>(INITIAL_CASES[0].suspects[0]);
@@ -103,6 +149,29 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
+
+      // Sync evidence from PostgreSQL database
+      forensicService.getCaseEvidence(targetCase.caseId).then(dbEvidence => {
+        if (Array.isArray(dbEvidence) && dbEvidence.length > 0) {
+          const mappedEv: EvidenceItem[] = dbEvidence.map((it: any) => ({
+            id: it.id,
+            tagNumber: it.evidence_tag,
+            title: it.description?.split('(')[0]?.trim() || it.evidence_tag,
+            type: (['BALLISTICS', 'BIOMETRIC', 'DIGITAL', 'PHYSICAL'].includes(it.evidence_type) ? it.evidence_type : 'PHYSICAL') as any,
+            description: it.description || '',
+            location: it.extra_metadata?.location_name || targetCase.incidentLocation || 'Scene',
+            timestamp: it.collected_at ? new Date(it.collected_at).toISOString().replace('T', ' ').substring(0, 19) : new Date().toISOString(),
+            collector: it.collected_by || 'Officer',
+            status: it.tamper_seal_broken ? 'EXCLUDED' : 'COURT_ADMISSIBLE',
+            hash: it.sha256_hash,
+            confidenceScore: 99.0,
+            tags: [it.evidence_type, it.custody_state],
+            imageSrc: it.extra_metadata?.thumbnail_base64 || undefined
+          }));
+          setCases(prev => prev.map(c => c.id === targetCase.id ? { ...c, evidence: mappedEv } : c));
+          setSelectedEvidence(mappedEv[0] || null);
+        }
+      }).catch(() => {});
     }
   };
 
@@ -189,6 +258,18 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       customGraphEdges: [],
       legalAnnotations: []
     };
+
+    // Persist new case to PostgreSQL backend
+    forensicService.createCase({
+      case_number: normalizedCaseId,
+      title: `${normalizedCodeName} // ${trimmedLocation || 'Field Investigation'}`,
+      incident_type: 'OTHER',
+      description: trimmedDescription || `Investigation docket ${normalizedCaseId}`,
+      lead_investigator_id: trimmedLead || 'OFF-8821',
+      incident_location: { address: trimmedLocation, lat: 0.0, lng: 0.0 }
+    }).catch(err => {
+      console.warn('Failed to persist case to backend database:', err);
+    });
 
     setIsCaseSelected(true);
     sessionStorage.setItem('chronos_case_selected', 'true');
