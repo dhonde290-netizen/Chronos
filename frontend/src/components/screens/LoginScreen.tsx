@@ -11,6 +11,7 @@ import {
   Eye, 
   EyeOff, 
   KeyRound, 
+  ChevronDown,
   Activity,
   Sparkles,
   ArrowRight,
@@ -51,6 +52,7 @@ export const LoginScreen: React.FC = () => {
       });
       sessionStorage.setItem('chronos_case_selected', 'true');
       navigate('/cases');
+    } catch (err: any) {
       const msg = err?.detail || err?.message || '';
       const isConnectionIssue = 
         msg.includes('Failed to fetch') || 

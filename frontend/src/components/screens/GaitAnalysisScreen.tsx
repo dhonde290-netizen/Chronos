@@ -1449,7 +1449,6 @@ export const GaitAnalysisScreen: React.FC<GaitAnalysisScreenProps> = ({
 
               <span className="text-[10px] font-mono text-slate-600 dark:text-[#949ca8] font-semibold shrink-0">F#{frame}</span>
             </div>
-            </div>
           </div>
         </Panel>
 
