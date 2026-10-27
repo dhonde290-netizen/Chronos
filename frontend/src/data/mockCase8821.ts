@@ -1,4 +1,4 @@
-import type { EvidenceItem, TimelineEvent, Suspect, MerkleDAGBlock, ConstitutionalAuditItem, DebateTurn } from '../types/forensic';
+import type { EvidenceItem, TimelineEvent, Suspect, MerkleDAGBlock, ConstitutionalAuditItem, DebateTurn, CaseItem } from '../types/forensic';
 
 export const CASE_METADATA = {
   caseId: "CASE-MH-8821",
@@ -300,7 +300,7 @@ export const MOCK_DEBATE_TURNS: DebateTurn[] = [
   }
 ];
 
-export const INITIAL_CASES = [
+export const INITIAL_CASES: CaseItem[] = [
   {
     id: "case-8821",
     caseId: "CASE-MH-8821",
@@ -318,7 +318,10 @@ export const INITIAL_CASES = [
     suspects: MOCK_SUSPECTS,
     merkleBlocks: MOCK_MERKLE_BLOCKS,
     constitutionalItems: MOCK_CONSTITUTIONAL_AUDIT,
-    debateTurns: MOCK_DEBATE_TURNS
+    debateTurns: MOCK_DEBATE_TURNS,
+    customGraphNodes: [],
+    customGraphEdges: [],
+    legalAnnotations: []
   },
   {
     id: "case-9042",
@@ -440,7 +443,10 @@ export const INITIAL_CASES = [
         confidenceScore: 94.8,
         statusBadge: "HARDWARE LINK CONFIRMED"
       }
-    ]
+    ],
+    customGraphNodes: [],
+    customGraphEdges: [],
+    legalAnnotations: []
   },
   {
     id: "case-7130",
@@ -535,6 +541,9 @@ export const INITIAL_CASES = [
         confidenceScore: 82.0,
         statusBadge: "MODUS OPERANDI MATCH"
       }
-    ]
+    ],
+    customGraphNodes: [],
+    customGraphEdges: [],
+    legalAnnotations: []
   }
 ];

@@ -62,7 +62,7 @@ interface CaseContextType {
 const CaseContext = createContext<CaseContextType | undefined>(undefined);
 
 export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cases, setCases] = useState<CaseItem[]>(INITIAL_CASES as unknown as CaseItem[]);
+  const [cases, setCases] = useState<CaseItem[]>(INITIAL_CASES);
   const [activeCaseId, setActiveCaseId] = useState<string>("case-8821");
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceItem | null>(INITIAL_CASES[0].evidence[0]);
   const [selectedSuspect, setSelectedSuspect] = useState<Suspect | null>(INITIAL_CASES[0].suspects[0]);
@@ -74,8 +74,8 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   // Derive active case
-  const activeCase = useMemo(() => {
-    return cases.find(c => c.id === activeCaseId) || cases[0] || INITIAL_CASES[0];
+  const activeCase: CaseItem = useMemo((): CaseItem => {
+    return (cases.find(c => c.id === activeCaseId) || cases[0] || INITIAL_CASES[0]) as CaseItem;
   }, [cases, activeCaseId]);
 
   const [copilotMessages, setCopilotMessages] = useState<CopilotMessage[]>([
@@ -184,7 +184,10 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
           mitigation: "Attach Section 65B (BSA Sec 63) certificate and dual Panch witness custody records during field evidence intake."
         }
       ],
-      debateTurns: []
+      debateTurns: [],
+      customGraphNodes: [],
+      customGraphEdges: [],
+      legalAnnotations: []
     };
 
     setIsCaseSelected(true);
