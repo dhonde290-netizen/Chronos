@@ -19,6 +19,11 @@ def _build_engine() -> AsyncEngine:
     SQLite gets check_same_thread=False; PostgreSQL gets a pool of 10.
     """
     url = settings.DATABASE_URL
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql+asyncpg://", 1)
+    elif url.startswith("postgresql://") and not url.startswith("postgresql+asyncpg://"):
+        url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+
     if url.startswith("sqlite"):
         return create_async_engine(
             url,

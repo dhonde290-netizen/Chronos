@@ -1,4 +1,6 @@
+import hashlib
 import math
+import time
 import uuid
 from typing import Any, Optional
 import numpy as np
@@ -29,9 +31,11 @@ from backend.app.vision.photo_engine import PhotoForensicEngine
 from backend.app.vision.video_engine import VideoForensicEngine
 from backend.app.vision.gait_engine import BiometricGaitEngine, GaitKinematicProfile
 from backend.app.vision.model_loader import get_onnx_session
+from backend.app.db.models import TimelineEventORM
 from backend.app.db.repositories import CaseRepository, EvidenceRepository
 
 router = APIRouter()
+
 
 
 async def _get_or_create_case(
@@ -141,6 +145,17 @@ class DocumentIngestRequest(BaseModel):
     gps_longitude: float = 0.0
 
 
+class TimelineEventCreateRequest(BaseModel):
+    case_number: str
+    title: str
+    event_type: str = "DIGITAL"
+    description: str = ""
+    source_ref: Optional[str] = None
+    location: Optional[dict[str, Any] | str] = None
+    timestamp_epoch: Optional[float] = None
+    confidence: float = 1.0
+
+
 class CustodyTransferApiRequest(BaseModel):
     to_state: CustodyStateEnum | str
     destination: Optional[str] = None
@@ -152,8 +167,43 @@ class CustodyTransferApiRequest(BaseModel):
 # ---------------------------------------------------------------------------
 # Ingestion Endpoints (Persisted to Database)
 # ---------------------------------------------------------------------------
+@router.post("/timeline-event", status_code=status.HTTP_201_CREATED)
+async def create_timeline_event(
+    req: TimelineEventCreateRequest,
+    orchestrator: MasterOrchestrator = Depends(get_orchestrator),
+    user: dict[str, Any] = Depends(require_roles([SwornRoleEnum.FIRST_RESPONDER, SwornRoleEnum.LEAD_DETECTIVE, SwornRoleEnum.LAB_EXAMINER, SwornRoleEnum.PROSECUTOR])),
+    db: AsyncSession = Depends(get_db_session),
+) -> dict[str, Any]:
+    """Manually records an investigation timeline event and persists to DB."""
+    case = await _get_or_create_case(req.case_number, orchestrator, db, user)
+    t_epoch = req.timestamp_epoch or time.time()
+    event_id = str(uuid.uuid4())
+    raw_content = f"{case.id}:{event_id}:{t_epoch}:{req.title}:{req.description}"
+    event_hash = hashlib.sha256(raw_content.encode("utf-8")).hexdigest()
+
+    loc_data = {"address": req.location} if isinstance(req.location, str) else (req.location or {})
+
+    orm_event = TimelineEventORM(
+        case_id=case.id,
+        event_id=event_id,
+        timestamp_epoch=t_epoch,
+        event_type=req.event_type,
+        title=req.title,
+        description=req.description,
+        source_ref=req.source_ref,
+        sha256_hash=event_hash,
+        location=loc_data,
+        confidence=req.confidence,
+    )
+    repo = EvidenceRepository(db)
+    saved = await repo.create_timeline_event(orm_event)
+    await db.commit()
+    return saved.to_dict()
+
+
 @router.post("/weapon", status_code=status.HTTP_201_CREATED)
 async def ingest_weapon(
+
     req: WeaponIngestRequest,
     orchestrator: MasterOrchestrator = Depends(get_orchestrator),
     user: dict[str, Any] = Depends(require_roles([SwornRoleEnum.FIRST_RESPONDER, SwornRoleEnum.LEAD_DETECTIVE, SwornRoleEnum.LAB_EXAMINER])),

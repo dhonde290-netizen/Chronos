@@ -12,7 +12,9 @@ import {
   Lock,
   X
 } from 'lucide-react';
+
 import type { EvidenceType, TimelineEvent } from '../../types/forensic';
+import { forensicService } from '../../services/forensicService';
 
 // Define our type configuration to match Evidence Vault
 const getTypeConfig = (type: EvidenceType | string) => {
@@ -46,7 +48,7 @@ export const TimelineScreen: React.FC = () => {
   const [eventLocation, setEventLocation] = useState('');
   const [eventDescription, setEventDescription] = useState('');
 
-  const handleAddEvent = (e: React.FormEvent) => {
+  const handleAddEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!eventTitle.trim() || !datetime || !sourceCitation.trim()) return;
 
@@ -60,6 +62,9 @@ export const TimelineScreen: React.FC = () => {
     const newId = `TL-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
     const randomHash = '0x' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
 
+    const desc = eventDescription.trim() || `Category: ${category} | Source: ${sourceCitation.trim()} | Confidence: ${confidence}% | Alibi Status: ${alibiStatus}`;
+    const loc = eventLocation.trim() || metadata.incidentLocation || 'Field Location';
+
     const newEvent: TimelineEvent = {
       id: newId,
       title: eventTitle.trim(),
@@ -70,8 +75,8 @@ export const TimelineScreen: React.FC = () => {
       hash: randomHash,
       driftMs: 0,
       verified: alibiStatus === 'Corroborated',
-      location: eventLocation.trim() || metadata.incidentLocation || 'Field Location',
-      description: eventDescription.trim() || `Category: ${category} | Source: ${sourceCitation.trim()} | Confidence: ${confidence}% | Alibi Status: ${alibiStatus}`,
+      location: loc,
+      description: desc,
       alibiViolation: alibiStatus === 'Refuted' ? {
         contradictionWith: 'Claimed Presence / Prior Geolocation',
         distanceMiles: 14.8,
@@ -84,6 +89,23 @@ export const TimelineScreen: React.FC = () => {
     addTimelineEvent(newEvent);
     setSelectedEventId(newId);
     setIsModalOpen(false);
+
+    // Persist to PostgreSQL database
+    try {
+      await forensicService.createTimelineEvent({
+        case_number: metadata?.caseId || 'CASE-MH-8821',
+        title: eventTitle.trim(),
+        event_type: mappedType,
+        description: desc,
+        source_ref: sourceCitation.trim(),
+        location: loc,
+        confidence: confidence / 100,
+        timestamp_epoch: eventDate.getTime() / 1000,
+      });
+    } catch (err) {
+      console.warn('Backend timeline event save fallback:', err);
+    }
+
     // Reset form fields
     setEventTitle('');
     setSourceCitation('');
@@ -92,6 +114,7 @@ export const TimelineScreen: React.FC = () => {
     setAlibiStatus('Unverified');
     setConfidence(85);
   };
+
 
   // Dynamically extract available types from the timeline
   const availableTypes = useMemo(() => {

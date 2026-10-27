@@ -314,9 +314,26 @@ export const forensicService = {
   },
 
   /**
+   * Manually ingest a timeline event directly into PostgreSQL.
+   */
+  async createTimelineEvent(data: {
+    case_number: string;
+    title: string;
+    event_type?: string;
+    description: string;
+    source_ref?: string;
+    location?: string;
+    confidence?: number;
+    timestamp_epoch?: number;
+  }): Promise<any> {
+    return apiClient.post('/evidence/timeline-event', data);
+  },
+
+  /**
    * Fetch Heterogeneous Temporal Crime Graph (HT-FG).
    */
   async getCrimeGraph(): Promise<any> {
+
     return apiClient.get<any>('/evidence/graph');
   },
 

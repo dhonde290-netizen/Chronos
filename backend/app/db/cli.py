@@ -81,6 +81,36 @@ async def cmd_status() -> None:
     print(f"  * Timeline Events: {tl_count}")
     print("=" * 60 + "\n")
 
+    if cases_count > 0:
+        await cmd_cases()
+        async with AsyncSessionLocal() as session:
+            ev_res = await session.execute(
+                select(EvidenceORM, CaseORM.case_number)
+                .join(CaseORM, EvidenceORM.case_id == CaseORM.id)
+                .order_by(EvidenceORM.collected_at.desc())
+            )
+            all_ev = ev_res.all()
+            if all_ev:
+                ev_rows = []
+                for item, c_num in all_ev:
+                    h_short = (item.sha256_hash[:16] + "...") if item.sha256_hash else "NONE"
+                    seal = "SEALED" if not item.tamper_seal_broken else "COMPROMISED"
+                    desc = item.description or ""
+                    desc_short = desc[:45] + ("..." if len(desc) > 45 else "")
+                    ev_rows.append([
+                        item.evidence_tag,
+                        c_num,
+                        item.evidence_type,
+                        item.custody_state,
+                        seal,
+                        item.collected_by,
+                        h_short,
+                        desc_short,
+                    ])
+                headers = ["Evidence Tag", "Case Number", "Type", "Custody State", "Tamper Seal", "Collector", "SHA-256 Hash", "Description"]
+                _print_table(headers, ev_rows, "All Ingested Evidence in PostgreSQL Database")
+
+
 
 async def cmd_cases() -> None:
     """Lists all registered cases with their status and Merkle root."""
@@ -260,15 +290,17 @@ async def cmd_sql(query: str) -> None:
     async with AsyncSessionLocal() as session:
         try:
             result = await session.execute(text(query))
-            if result.returns_rows:
+            if getattr(result, "returns_rows", False):
                 keys = list(result.keys())
                 rows = [list(r) for r in result.fetchall()]
                 _print_table(keys, rows, f"SQL Query: {query}")
             else:
                 await session.commit()
-                print(f"\n[PASS] Query executed successfully ({result.rowcount} rows affected).\n")
+                rowcount = getattr(result, "rowcount", 0)
+                print(f"\n[PASS] Query executed successfully ({rowcount} rows affected).\n")
         except Exception as err:
             print(f"\n[!] SQL Execution Error: {err}\n")
+
 
 
 async def main() -> None:
