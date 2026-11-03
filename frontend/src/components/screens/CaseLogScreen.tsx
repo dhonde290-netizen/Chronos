@@ -205,7 +205,7 @@ export const CaseLogScreen: React.FC = () => {
       )}
 
       {!casesError && casesLoading && <p className="py-8 text-center text-sm text-[var(--theme-text-muted)]">Loading cases from the registry…</p>}
-      {!casesError && !casesLoading && cases.length === 0 && <p className="rounded-xl border border-[var(--theme-border-subtle)] p-8 text-center text-sm text-[var(--theme-text-muted)]">The backend returned no case records for this account.</p>}
+      {!casesError && !casesLoading && cases.length === 0 && <p className="rounded-xl border border-[var(--theme-border-subtle)] p-8 text-center text-sm text-[var(--theme-text-muted)]">The connected backend returned no case records.</p>}
 
       {/* Case Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
