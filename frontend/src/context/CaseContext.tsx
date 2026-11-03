@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect, useCallback } from 'react';
 import { forensicService } from '../services/forensicService';
 import type { 
   EvidenceItem, 
@@ -17,6 +17,9 @@ import { useAuth } from './AuthContext';
 
 interface CaseContextType {
   cases: CaseItem[];
+  casesLoading: boolean;
+  casesError: string | null;
+  refreshCases: () => Promise<void>;
   activeCaseId: string;
   metadata: CaseItem;
   evidence: EvidenceItem[];
@@ -68,14 +71,23 @@ const EMPTY_CASE: CaseItem = {
 };
 
 export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user } = useAuth();
   // The registry is authoritative: never mix local demonstration records with DB rows.
   const [cases, setCases] = useState<CaseItem[]>([]);
+  const [casesLoading, setCasesLoading] = useState(false);
+  const [casesError, setCasesError] = useState<string | null>(null);
 
-  // Automatically synchronize cases from PostgreSQL database
-  useEffect(() => {
-    let isMounted = true;
-    forensicService.listCases().then(dbCases => {
-      if (!isMounted || !Array.isArray(dbCases)) return;
+  const refreshCases = useCallback(async () => {
+    if (!user?.officer_id) {
+      setCases([]);
+      setCasesError('Sign in with an authorized backend account to load the case registry.');
+      return;
+    }
+    setCasesLoading(true);
+    setCasesError(null);
+    try {
+      const dbCases = await forensicService.listCases();
+      if (!Array.isArray(dbCases)) throw new Error('The case registry returned an invalid response.');
       const incoming: CaseItem[] = dbCases.map(dc => {
             const locStr = typeof dc.incident_location === 'object' && dc.incident_location !== null
               ? (dc.incident_location.address || 'Scene')
@@ -106,11 +118,17 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
           });
       setCases(incoming);
       setActiveCaseId(incoming[0]?.id || '');
-    }).catch(err => {
+    } catch (err) {
+      setCases([]);
+      setCasesError(err instanceof Error ? err.message : 'Could not load cases from the backend.');
       console.warn('Could not load cases from PostgreSQL:', err);
-    });
-    return () => { isMounted = false; };
-  }, []);
+    } finally {
+      setCasesLoading(false);
+    }
+  }, [user?.officer_id]);
+
+  // Reload when authentication changes (including successful sign-in).
+  useEffect(() => { void refreshCases(); }, [refreshCases]);
 
   const [activeCaseId, setActiveCaseId] = useState<string>("");
   const [selectedEvidence, setSelectedEvidence] = useState<EvidenceItem | null>(null);
@@ -354,7 +372,6 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }));
   };
 
-  const { user } = useAuth();
   const userRole = (user?.role || sessionStorage.getItem('chronos_role') || '').toLowerCase();
 
   const addTimelineEvent = (event: TimelineEvent) => {
@@ -437,6 +454,9 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   return (
     <CaseContext.Provider value={{
       cases,
+      casesLoading,
+      casesError,
+      refreshCases,
       activeCaseId,
       metadata: activeCase,
       evidence: activeCase.evidence,

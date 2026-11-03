@@ -1,5 +1,8 @@
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? 'http://localhost:8000/api/v1' : '');
+const configuredApiUrl = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '');
+const apiOrigin = configuredApiUrl?.replace(/\/api\/v1$/i, '');
+export const API_BASE_URL = apiOrigin
+  ? `${apiOrigin}/api/v1`
+  : (import.meta.env.DEV ? 'http://localhost:8000/api/v1' : '');
 
 class ApiClient {
   getToken(): string | null {
