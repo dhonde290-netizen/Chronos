@@ -46,17 +46,6 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             )
             await orchestrator.register_case_db(case_1, session)
 
-        if "CR-2026-8821" not in orchestrator.cases:
-            case_alias = Case(
-                case_number="CR-2026-8821",
-                title="Operation Trishul Hawala // Reserve Bank Clearing Vault Sub-Level 2",
-                incident_type=IncidentTypeEnum.BURGLARY,
-                description="High-profile unauthorized penetration into Reserve Bank Clearing Vault Sub-Level 2 at BKC Mumbai.",
-                lead_investigator_id="OFF-8821",
-                incident_location={"address": "Bandra Kurla Complex (BKC), Mumbai", "lat": 19.0657, "lng": 72.8687},
-            )
-            await orchestrator.register_case_db(case_alias, session)
-
         await session.commit()
 
     # Ensure YOLO11n ONNX model is present (downloads ~6MB on first run)
