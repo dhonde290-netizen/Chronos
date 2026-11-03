@@ -19,7 +19,8 @@ import {
   Moon
 } from 'lucide-react';
 
-const demoLoginEnabled = import.meta.env.DEV || import.meta.env.VITE_DEMO_LOGIN === 'true';
+// Demo credentials and offline bypass are strictly development-only.
+const demoLoginEnabled = import.meta.env.DEV;
 const demoOfficerId = 'OFF-8821';
 const demoBadgeNumber = '7749';
 const demoPasscode = 'chronos2026';
