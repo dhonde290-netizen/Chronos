@@ -290,8 +290,12 @@ export const DashboardScreen: React.FC = () => {
           ) : (
             <div className="flex flex-col items-center justify-center py-16 rounded-2xl border border-[var(--theme-border-subtle)] bg-[var(--theme-bg-card)] text-center shadow-sm">
               <Layers className="w-8 h-8 text-[var(--theme-text-dim)] opacity-40 mb-3" />
-              <div className="text-sm font-semibold text-[var(--theme-text-primary)]">No evidence matches this filter</div>
-              <div className="text-xs text-[var(--theme-text-muted)] mt-1">Try selecting a different category above</div>
+              <div className="text-sm font-semibold text-[var(--theme-text-primary)]">
+                {evidence.length === 0 ? 'No evidence records are linked to this case' : 'No evidence matches this filter'}
+              </div>
+              <div className="text-xs text-[var(--theme-text-muted)] mt-1">
+                {evidence.length === 0 ? `No evidence is stored for ${metadata.caseId} in the connected database.` : 'Try selecting a different category above'}
+              </div>
             </div>
           )}
 

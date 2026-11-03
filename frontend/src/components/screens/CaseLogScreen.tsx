@@ -28,6 +28,15 @@ export const CaseLogScreen: React.FC = () => {
   } | null>(null);
   const navigate = useNavigate();
 
+  const openCase = (caseId: string) => {
+    const selected = cases.find(item => item.id === caseId);
+    const canonical = selected?.caseId === 'CR-2026-8821'
+      ? cases.find(item => item.caseId === 'CASE-MH-8821')
+      : undefined;
+    enterCase((canonical || selected)?.id || caseId);
+    navigate('/');
+  };
+
 
 
   const hasDraftInput = Boolean(
@@ -213,8 +222,7 @@ export const CaseLogScreen: React.FC = () => {
           <div
             key={c.id}
             onClick={() => {
-              enterCase(c.id);
-              navigate('/');
+              openCase(c.id);
             }}
             className="group relative rounded-2xl p-6 transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-5 border backdrop-blur-xl case-card-idle bg-[#121418]/60 border-white/10 hover:border-[#00daf3]/30 hover:bg-[#121418]/80 hover:shadow-xl hover:-translate-y-1"
           >
@@ -230,7 +238,9 @@ export const CaseLogScreen: React.FC = () => {
               </div>
 
               <h3 className="text-lg font-bold transition-colors leading-snug tracking-tight text-[#f0f2f5] group-hover:text-[#00daf3]">
-                {c.codeName}
+                {c.caseId === 'CR-2026-8821' && cases.some(item => item.caseId === 'CASE-MH-8821')
+                  ? 'Legacy reference — content filed under CASE-MH-8821'
+                  : c.codeName}
               </h3>
             </div>
 
@@ -266,8 +276,7 @@ export const CaseLogScreen: React.FC = () => {
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  enterCase(c.id);
-                  navigate('/');
+                  openCase(c.id);
                 }}
                 className="w-full py-2.5 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition-all case-action-btn-idle bg-[#1a1d24] text-[#949ca8] group-hover:text-[#00daf3] border border-white/10 group-hover:border-[#00daf3]/30 group-hover:bg-[#00daf3]/10"
               >

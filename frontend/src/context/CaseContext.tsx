@@ -70,6 +70,49 @@ const EMPTY_CASE: CaseItem = {
   debateTurns: [], customGraphNodes: [], customGraphEdges: [], legalAnnotations: []
 };
 
+const mapEvidenceType = (rawType: string): EvidenceItem['type'] => {
+  const type = (rawType || '').toUpperCase();
+  if (type.includes('BALLISTIC')) return 'BALLISTICS';
+  if (type.includes('BIO')) return 'BIOMETRIC';
+  if (type.includes('DIGITAL') || type.includes('CCTV') || type.includes('NETWORK')) return 'DIGITAL';
+  return 'PHYSICAL';
+};
+
+const mapDatabaseEvidence = (row: any, caseLocation: string): EvidenceItem => {
+  const custodyState = String(row.custody_state || '').toUpperCase();
+  return {
+    id: row.id,
+    tagNumber: row.evidence_tag,
+    title: row.description?.split('(')[0]?.trim() || row.evidence_tag,
+    type: mapEvidenceType(row.evidence_type),
+    description: row.description || '',
+    location: row.extra_metadata?.location_name || caseLocation || 'Unspecified location',
+    timestamp: row.collected_at || '',
+    collector: row.collected_by || 'Unspecified officer',
+    status: row.tamper_seal_broken ? 'EXCLUDED' : custodyState === 'EVIDENCE_LOCKER' ? 'IN_VAULT' : custodyState === 'COLLECTED' ? 'COLLECTED' : 'LAB_ANALYSIS',
+    hash: row.sha256_hash || '',
+    tags: [row.evidence_type, custodyState].filter(Boolean),
+    imageSrc: row.extra_metadata?.thumbnail_base64 || undefined
+  };
+};
+
+const mapDatabaseTimeline = (row: any, caseLocation: string): TimelineEvent => {
+  const location = typeof row.location === 'string' ? row.location : row.location?.address || caseLocation || 'Unspecified location';
+  return {
+    id: row.event_id || row.id,
+    timestamp: row.timestamp_utc || '',
+    isoTime: row.timestamp_utc || '',
+    title: row.title || row.event_type || 'Forensic event',
+    type: mapEvidenceType(row.event_type),
+    source: row.source_ref || 'Case timeline',
+    hash: row.sha256_hash || '',
+    driftMs: 0,
+    verified: Boolean(row.sha256_hash),
+    location,
+    description: row.description || ''
+  };
+};
+
 export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   // The registry is authoritative: never mix local demonstration records with DB rows.
@@ -88,10 +131,15 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const dbCases = await forensicService.listCases();
       if (!Array.isArray(dbCases)) throw new Error('The case registry returned an invalid response.');
-      const incoming: CaseItem[] = dbCases.map(dc => {
+      const incoming: CaseItem[] = await Promise.all(dbCases.map(async dc => {
             const locStr = typeof dc.incident_location === 'object' && dc.incident_location !== null
               ? (dc.incident_location.address || 'Scene')
               : String(dc.incident_location || 'Scene');
+            const [dbEvidence, dbTimeline] = await Promise.all([
+              forensicService.getCaseEvidence(dc.case_number),
+              forensicService.getCaseTimeline(dc.case_number)
+            ]);
+            const mappedEvidence = dbEvidence.map((row: any) => mapDatabaseEvidence(row, locStr));
             return {
               id: dc.id || `case-${dc.case_number}`,
               caseId: dc.case_number,
@@ -104,9 +152,9 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
               courtReadinessScore: 0,
               currentMerkleRoot: dc.merkle_root_hash || 'UNSEALED',
               description: dc.description || dc.title || '',
-              evidence: [],
-              evidenceCount: Number(dc.evidence_count || 0),
-              timeline: [],
+              evidence: mappedEvidence,
+              evidenceCount: mappedEvidence.length,
+              timeline: dbTimeline.map((row: any) => mapDatabaseTimeline(row, locStr)),
               suspects: [],
               merkleBlocks: [],
               constitutionalItems: [],
@@ -115,9 +163,10 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
               customGraphEdges: [],
               legalAnnotations: []
             };
-          });
+          }));
       setCases(incoming);
-      setActiveCaseId(incoming[0]?.id || '');
+      const mostPopulatedCase = incoming.reduce((best, current) => current.evidence.length > (best?.evidence.length || 0) ? current : best, incoming[0]);
+      setActiveCaseId(mostPopulatedCase?.id || '');
     } catch (err) {
       setCases([]);
       setCasesError(err instanceof Error ? err.message : 'Could not load cases from the backend.');
@@ -171,28 +220,6 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       ]);
 
-      // Sync evidence from PostgreSQL database
-      forensicService.getCaseEvidence(targetCase.caseId).then(dbEvidence => {
-        if (Array.isArray(dbEvidence) && dbEvidence.length > 0) {
-          const mappedEv: EvidenceItem[] = dbEvidence.map((it: any) => ({
-            id: it.id,
-            tagNumber: it.evidence_tag,
-            title: it.description?.split('(')[0]?.trim() || it.evidence_tag,
-            type: (['BALLISTICS', 'BIOMETRIC', 'DIGITAL', 'PHYSICAL'].includes(it.evidence_type) ? it.evidence_type : 'PHYSICAL') as any,
-            description: it.description || '',
-            location: it.extra_metadata?.location_name || targetCase.incidentLocation || 'Scene',
-            timestamp: it.collected_at ? new Date(it.collected_at).toISOString().replace('T', ' ').substring(0, 19) : new Date().toISOString(),
-            collector: it.collected_by || 'Officer',
-            status: it.tamper_seal_broken ? 'EXCLUDED' : 'COURT_ADMISSIBLE',
-            hash: it.sha256_hash,
-            confidenceScore: 99.0,
-            tags: [it.evidence_type, it.custody_state],
-            imageSrc: it.extra_metadata?.thumbnail_base64 || undefined
-          }));
-          setCases(prev => prev.map(c => c.id === targetCase.id ? { ...c, evidence: mappedEv } : c));
-          setSelectedEvidence(mappedEv[0] || null);
-        }
-      }).catch(() => {});
     }
   };
 
