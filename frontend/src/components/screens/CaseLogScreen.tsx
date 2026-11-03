@@ -13,7 +13,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 export const CaseLogScreen: React.FC = () => {
-  const { cases, enterCase, createCase } = useCase();
+  const { cases, casesLoading, casesError, refreshCases, enterCase, createCase } = useCase();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [newCaseId, setNewCaseId] = useState<string>('');
   const [newCodeName, setNewCodeName] = useState<string>('');
@@ -188,6 +188,24 @@ export const CaseLogScreen: React.FC = () => {
           Registered Operations: <strong className="text-[#f0f2f5]">{cases.length} Total</strong>
         </span>
       </div>
+
+      {casesError && (
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#ef4444]/30 bg-[#ef4444]/10 p-4 text-sm text-[#ef4444]">
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div>
+              <p className="font-semibold">Could not load the case registry</p>
+              <p className="mt-1 break-all text-xs">{casesError}</p>
+            </div>
+          </div>
+          <button type="button" onClick={() => void refreshCases()} disabled={casesLoading} className="shrink-0 rounded-lg border border-[#ef4444]/30 px-3 py-2 text-xs font-semibold disabled:opacity-50">
+            {casesLoading ? 'Retrying…' : 'Retry'}
+          </button>
+        </div>
+      )}
+
+      {!casesError && casesLoading && <p className="py-8 text-center text-sm text-[var(--theme-text-muted)]">Loading cases from the registry…</p>}
+      {!casesError && !casesLoading && cases.length === 0 && <p className="rounded-xl border border-[var(--theme-border-subtle)] p-8 text-center text-sm text-[var(--theme-text-muted)]">The connected backend returned no case records.</p>}
 
       {/* Case Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
