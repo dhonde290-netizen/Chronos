@@ -19,29 +19,77 @@ import {
   Moon
 } from 'lucide-react';
 
+const demoLoginEnabled = import.meta.env.DEV || import.meta.env.VITE_DEMO_LOGIN === 'true';
+const demoOfficerId = 'OFF-8821';
+const demoBadgeNumber = '7749';
+const demoPasscode = 'chronos2026';
+
 export const LoginScreen: React.FC = () => {
   const { login, loginOffline, isLoading } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
-  const [officerId, setOfficerId] = useState('OFF-8821');
-  const [badgeNumber, setBadgeNumber] = useState('7749');
+  const [officerId, setOfficerId] = useState(demoLoginEnabled ? demoOfficerId : '');
+  const [badgeNumber, setBadgeNumber] = useState(demoLoginEnabled ? demoBadgeNumber : '');
   const [role, setRole] = useState('LEAD_DETECTIVE');
   const [showPassword, setShowPassword] = useState(false);
-  const [passcode, setPasscode] = useState('chronos2026');
+  const [passcode, setPasscode] = useState(demoLoginEnabled ? demoPasscode : '');
   const [error, setError] = useState<string | null>(null);
   const [isNetworkError, setIsNetworkError] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const clearFieldError = (field: string) => {
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const validateFields = () => {
+    const normalizedOfficerId = officerId.trim().toUpperCase();
+    const normalizedBadgeNumber = badgeNumber.trim();
+    const nextErrors: Record<string, string> = {};
+
+    if (!normalizedOfficerId) {
+      nextErrors.officerId = 'Officer ID is required.';
+    } else if (!/^OFF-\d{4}$/.test(normalizedOfficerId)) {
+      nextErrors.officerId = 'Use the format OFF-1234.';
+    }
+
+    if (!normalizedBadgeNumber) {
+      nextErrors.badgeNumber = 'Badge number is required.';
+    } else if (!/^\d{4,8}$/.test(normalizedBadgeNumber)) {
+      nextErrors.badgeNumber = 'Enter 4 to 8 digits.';
+    }
+
+    if (!['LEAD_DETECTIVE', 'FIRST_RESPONDER', 'LAB_EXAMINER', 'PROSECUTOR', 'VAULT_CUSTODIAN'].includes(role)) {
+      nextErrors.role = 'Select a valid sworn role.';
+    }
+
+    if (!passcode.trim()) {
+      nextErrors.passcode = 'Passcode is required.';
+    } else if (passcode.length < 8 || passcode.length > 64) {
+      nextErrors.passcode = 'Passcode must be 8 to 64 characters.';
+    }
+
+    setFieldErrors(nextErrors);
+    return { valid: Object.keys(nextErrors).length === 0, normalizedOfficerId, normalizedBadgeNumber };
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setIsNetworkError(false);
 
-    // Auto-fill fallback if any field was cleared
-    const finalOfficerId = officerId.trim() || 'OFF-8821';
-    const finalBadgeNumber = badgeNumber.trim() || '7749';
-    const finalRole = role || 'LEAD_DETECTIVE';
-    const finalPasscode = passcode.trim() || 'chronos2026';
+    const validation = validateFields();
+    if (!validation.valid) return;
+
+    const finalOfficerId = validation.normalizedOfficerId;
+    const finalBadgeNumber = validation.normalizedBadgeNumber;
+    const finalRole = role;
+    const finalPasscode = passcode;
 
     try {
       await login({
@@ -62,12 +110,8 @@ export const LoginScreen: React.FC = () => {
         !msg;
 
       if (isConnectionIssue) {
-        // Backend is offline or app is running on cloud static hosting (e.g. Vercel)
-        // Automatically proceed into Standalone Forensic Simulation Mode so the user is never blocked!
-        console.warn('CHRONOS Backend unreachable. Auto-authorizing in Standalone Forensic Mode.');
-        loginOffline(finalRole);
-        sessionStorage.setItem('chronos_case_selected', 'true');
-        navigate('/cases');
+        setIsNetworkError(true);
+        setError('Authentication service is unavailable. You can enter the standalone simulation mode below.');
       } else {
         setIsNetworkError(false);
         setError(msg || 'Authentication failed. Please verify credentials.');
@@ -112,18 +156,21 @@ export const LoginScreen: React.FC = () => {
   };
 
   const handleOfflineEnter = () => {
+    setError(null);
+    setIsNetworkError(false);
     loginOffline(role);
     sessionStorage.setItem('chronos_case_selected', 'true');
     navigate('/cases');
   };
 
   const handleResetDefaults = () => {
-    setOfficerId('OFF-8821');
-    setBadgeNumber('7749');
+    setOfficerId(demoLoginEnabled ? demoOfficerId : '');
+    setBadgeNumber(demoLoginEnabled ? demoBadgeNumber : '');
     setRole('LEAD_DETECTIVE');
-    setPasscode('chronos2026');
+    setPasscode(demoLoginEnabled ? demoPasscode : '');
     setError(null);
     setIsNetworkError(false);
+    setFieldErrors({});
   };
 
   return (
@@ -194,14 +241,14 @@ export const LoginScreen: React.FC = () => {
           </div>
 
           {/* Quick Pre-filled Badge */}
-          <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00daf3]/10 border border-[#00daf3]/30 text-[10px] font-mono text-[#052659]">
+          {demoLoginEnabled && <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00daf3]/10 border border-[#00daf3]/30 text-[10px] font-mono text-[#052659]">
             <Sparkles className="w-3 h-3 text-[#00daf3]" />
             <span>Credentials Pre-Loaded: OFF-8821 // 7749</span>
-          </div>
+          </div>}
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           
           {error && (
             <div className="space-y-2 p-3 rounded-xl bg-[#ef4444]/10 border border-[#ef4444]/25 text-[#c81e1e] text-xs animate-shake">
@@ -209,7 +256,7 @@ export const LoginScreen: React.FC = () => {
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#ef4444]" />
                 <span className="leading-relaxed font-medium">{error}</span>
               </div>
-              {isNetworkError && (
+              {isNetworkError && demoLoginEnabled && (
                 <button
                   type="button"
                   onClick={handleOfflineEnter}
@@ -233,11 +280,17 @@ export const LoginScreen: React.FC = () => {
                 <input
                   type="text"
                   value={officerId}
-                  onChange={(e) => setOfficerId(e.target.value)}
+                  onChange={(e) => { setOfficerId(e.target.value); clearFieldError('officerId'); }}
                   placeholder="OFF-8821"
+                  required
+                  maxLength={8}
+                  autoComplete="username"
+                  aria-invalid={Boolean(fieldErrors.officerId)}
+                  aria-describedby={fieldErrors.officerId ? 'officer-id-error' : undefined}
                   className="w-full bg-transparent pl-8 pr-2 py-2.5 text-xs font-bold text-[#021024] placeholder-[#7da0ca] outline-none font-mono"
                 />
               </div>
+              {fieldErrors.officerId && <p id="officer-id-error" className="mt-1 text-[10px] text-red-600" role="alert">{fieldErrors.officerId}</p>}
             </div>
 
             {/* Badge Number */}
@@ -250,11 +303,18 @@ export const LoginScreen: React.FC = () => {
                 <input
                   type="text"
                   value={badgeNumber}
-                  onChange={(e) => setBadgeNumber(e.target.value)}
+                  onChange={(e) => { setBadgeNumber(e.target.value); clearFieldError('badgeNumber'); }}
                   placeholder="7749"
+                  required
+                  inputMode="numeric"
+                  maxLength={8}
+                  autoComplete="off"
+                  aria-invalid={Boolean(fieldErrors.badgeNumber)}
+                  aria-describedby={fieldErrors.badgeNumber ? 'badge-number-error' : undefined}
                   className="w-full bg-transparent pl-8 pr-2 py-2.5 text-xs font-bold text-[#021024] placeholder-[#7da0ca] outline-none font-mono"
                 />
               </div>
+              {fieldErrors.badgeNumber && <p id="badge-number-error" className="mt-1 text-[10px] text-red-600" role="alert">{fieldErrors.badgeNumber}</p>}
             </div>
           </div>
 
@@ -267,7 +327,10 @@ export const LoginScreen: React.FC = () => {
               <Fingerprint className="w-4 h-4 text-[#5483B3] absolute left-3 top-3 pointer-events-none" />
               <select
                 value={role}
-                onChange={(e) => setRole(e.target.value)}
+                onChange={(e) => { setRole(e.target.value); clearFieldError('role'); }}
+                required
+                aria-invalid={Boolean(fieldErrors.role)}
+                aria-describedby={fieldErrors.role ? 'role-error' : undefined}
                 className="w-full bg-transparent pl-9 pr-8 py-2.5 text-xs font-bold text-[#021024] outline-none appearance-none cursor-pointer"
               >
                 <option value="LEAD_DETECTIVE">Lead Detective (Full Access)</option>
@@ -278,6 +341,7 @@ export const LoginScreen: React.FC = () => {
               </select>
               <ChevronDown className="w-3.5 h-3.5 text-[#5483B3] absolute right-3 top-3.5 pointer-events-none" />
             </div>
+            {fieldErrors.role && <p id="role-error" className="mt-1 text-[10px] text-red-600" role="alert">{fieldErrors.role}</p>}
           </div>
 
           {/* Passcode */}
@@ -290,8 +354,14 @@ export const LoginScreen: React.FC = () => {
               <input
                 type={showPassword ? "text" : "password"}
                 value={passcode}
-                onChange={(e) => setPasscode(e.target.value)}
+                onChange={(e) => { setPasscode(e.target.value); clearFieldError('passcode'); }}
                 placeholder="••••••••••••"
+                required
+                minLength={8}
+                maxLength={64}
+                autoComplete="current-password"
+                aria-invalid={Boolean(fieldErrors.passcode)}
+                aria-describedby={fieldErrors.passcode ? 'passcode-error' : undefined}
                 className="w-full bg-transparent pl-8 pr-9 py-2.5 text-xs font-bold text-[#021024] placeholder-[#7da0ca] outline-none font-mono"
               />
               <button
@@ -303,13 +373,14 @@ export const LoginScreen: React.FC = () => {
                 {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
             </div>
+            {fieldErrors.passcode && <p id="passcode-error" className="mt-1 text-[10px] text-red-600" role="alert">{fieldErrors.passcode}</p>}
           </div>
 
           {/* Passcode helper & Reset Defaults row */}
           <div className="flex items-center justify-between text-[11px] font-mono text-[#5483B3] px-1 pt-0.5">
-            <span>
+            {demoLoginEnabled && <span>
               Passcode: <strong className="text-[#021024]">chronos2026</strong>
-            </span>
+            </span>}
             <button
               type="button"
               onClick={handleResetDefaults}
@@ -346,7 +417,7 @@ export const LoginScreen: React.FC = () => {
             </button>
 
             {/* Direct 1-Click Launch into Vision & Gait */}
-            <button
+            {demoLoginEnabled && <button
               type="button"
               onClick={handleDirectVisionGait}
               disabled={isLoading}
@@ -354,10 +425,10 @@ export const LoginScreen: React.FC = () => {
             >
               <Activity className="w-3.5 h-3.5 text-[#00daf3]" />
               <span>Instant Launch: Vision & Gait Studio</span>
-            </button>
+            </button>}
 
             {/* Simulation Demo Mode Button */}
-            <button
+            {demoLoginEnabled && <button
               type="button"
               onClick={handleQuickDemoLogin}
               disabled={isLoading}
@@ -365,7 +436,7 @@ export const LoginScreen: React.FC = () => {
             >
               <Fingerprint className="w-3.5 h-3.5 text-[#00daf3]" />
               <span>Instant Simulation Demo Mode &rarr;</span>
-            </button>
+            </button>}
           </div>
         </form>
       </div>

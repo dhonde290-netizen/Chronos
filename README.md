@@ -80,6 +80,26 @@ Access the services:
 * **Web Terminal**: [http://localhost:5173](http://localhost:5173)
 * **Backend Swagger API**: [http://localhost:8000/docs](http://localhost:8000/docs)
 
+### Authentication and Database Records
+
+At startup, the backend creates missing tables and applies idempotent additive migrations to existing databases. The database stores case records and metadata, evidence metadata and analysis fields, custody transfers, timeline events, officer identities, and authentication events. Officer identities and assigned roles are synchronized from the `OFFICER_ACCOUNTS` JSON setting into the `officers` table. The database stores salted PBKDF2 passcode hashes, never the original passcodes. Configure a unique `SECRET_KEY` and non-demo officer accounts before using a production environment; the backend rejects the built-in development secret and account in production.
+
+Successful logins, failed credential or role checks, and logouts are recorded in `authentication_events` with UTC timestamps, officer and role identifiers, session ID, client IP, and user agent. Passcodes and bearer tokens are excluded from these records. The `GET /api/v1/auth/audit` endpoint provides paginated access to these events for Lead Detectives and Vault Custodians. Logging out records the session ID and causes later API and WebSocket requests using that token to be rejected.
+
+Database datetime fields are normalized to UTC. SQLite values are returned with an explicit `+00:00` offset, matching PostgreSQL timestamp behavior. Forensic event times also retain their Unix epoch value and include an ISO 8601 UTC representation in API responses. Original evidence files remain encrypted in the WORM vault; the database stores their vault path, cryptographic hashes, custody data, and extracted metadata. Derived graph structures are rebuilt from these durable records at startup.
+
+For deployment, set `VITE_API_BASE_URL` in the Vercel project to the backend's public API root (for example, `https://<backend-host>/api/v1`). Set `DATABASE_URL`, `SECRET_KEY`, `ENVIRONMENT=production`, and the production `OFFICER_ACCOUNTS` JSON on the backend host. The frontend uses bearer-token authentication and does not send cookies. A production frontend build without `VITE_API_BASE_URL` now reports a backend configuration error instead of silently trying to connect to the visitor's localhost.
+
+To inspect the configured database from the repository root in PowerShell, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.app.db.cli status
+.\.venv\Scripts\python.exe -m backend.app.db.cli officers
+.\.venv\Scripts\python.exe -m backend.app.db.cli auth --limit 50
+```
+
+You can also connect pgAdmin or DBeaver to the PostgreSQL instance using the connection settings in `.env`; keep those credentials private. The CLI status output reports row counts without printing the connection URL.
+
 ---
 
 ## 🛠️ Technology Stack

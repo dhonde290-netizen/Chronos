@@ -142,6 +142,7 @@ export interface CustomGraphEdge {
 }
 
 export interface CaseItem {
+  evidenceCount?: number;
   id: string;
   caseId: string;
   codeName: string;

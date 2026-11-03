@@ -19,7 +19,15 @@ export const authService = {
     return response;
   },
 
-  logout() {
-    apiClient.setToken(null);
+  async logout() {
+    try {
+      if (apiClient.getToken()) {
+        await apiClient.post<void>('/auth/logout');
+      }
+    } catch {
+      // Always clear the local session, even when the API is unreachable.
+    } finally {
+      apiClient.setToken(null);
+    }
   }
 };

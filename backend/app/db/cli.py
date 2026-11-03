@@ -15,7 +15,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.app.config import settings
 from backend.app.db.session import AsyncSessionLocal, create_all_tables
-from backend.app.db.models import CaseORM, EvidenceORM, CustodyTransferORM, TimelineEventORM
+from backend.app.db.models import (
+    AuthenticationEventORM,
+    CaseORM,
+    CustodyTransferORM,
+    EvidenceORM,
+    OfficerORM,
+    TimelineEventORM,
+)
 from backend.app.db.seed import seed_database
 from backend.app.dsa import MerkleDAG
 
@@ -68,13 +75,16 @@ async def cmd_status() -> None:
         ev_count = (await session.execute(select(text("COUNT(*) FROM evidence")))).scalar() or 0
         trans_count = (await session.execute(select(text("COUNT(*) FROM custody_transfers")))).scalar() or 0
         tl_count = (await session.execute(select(text("COUNT(*) FROM timeline_events")))).scalar() or 0
+        officers_count = (await session.execute(select(text("COUNT(*) FROM officers")))).scalar() or 0
+        auth_count = (await session.execute(select(text("COUNT(*) FROM authentication_events")))).scalar() or 0
 
     print("\n" + "=" * 60)
     print("  PROJECT CHRONOS FORENSIC DATABASE STATUS")
     print("=" * 60)
     print(f"  * Engine         : {db_type}")
-    print(f"  * Connection URL : {url}")
     print(f"  * Local Storage  : {disk_size}")
+    print(f"  * Officers       : {officers_count}")
+    print(f"  * Auth Events    : {auth_count}")
     print(f"  * Cases          : {cases_count}")
     print(f"  * Evidence Items : {ev_count}")
     print(f"  * Custody Logs   : {trans_count}")
@@ -109,6 +119,55 @@ async def cmd_status() -> None:
                     ])
                 headers = ["Evidence Tag", "Case Number", "Type", "Custody State", "Tamper Seal", "Collector", "SHA-256 Hash", "Description"]
                 _print_table(headers, ev_rows, "All Ingested Evidence in PostgreSQL Database")
+
+
+async def cmd_officers() -> None:
+    """Lists officer profiles without exposing passcode hashes."""
+    await create_all_tables()
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(select(OfficerORM).order_by(OfficerORM.officer_id.asc()))
+        officers = result.scalars().all()
+    rows = [[
+        officer.officer_id,
+        officer.badge_number,
+        officer.role,
+        "ACTIVE" if officer.is_active else "DISABLED",
+        officer.created_at.isoformat(),
+        officer.updated_at.isoformat(),
+    ] for officer in officers]
+    _print_table(
+        ["Officer ID", "Badge", "Role", "Status", "Created (UTC)", "Updated (UTC)"],
+        rows,
+        "Officer Accounts",
+    )
+
+
+async def cmd_auth(limit: int = 50) -> None:
+    """Shows recent login, failed-login, and logout audit events."""
+    await create_all_tables()
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(
+            select(AuthenticationEventORM)
+            .order_by(AuthenticationEventORM.occurred_at.desc(), AuthenticationEventORM.id.desc())
+            .limit(limit)
+        )
+        events = result.scalars().all()
+    rows = [[
+        event.occurred_at.isoformat(),
+        event.event_type,
+        event.officer_id,
+        event.badge_number,
+        event.assigned_role,
+        event.requested_role,
+        event.failure_reason,
+        event.client_ip,
+        event.user_agent,
+    ] for event in events]
+    _print_table(
+        ["Occurred (UTC)", "Event", "Officer", "Badge", "Assigned Role", "Requested Role", "Failure", "IP", "User Agent"],
+        rows,
+        f"Recent Authentication Events (latest {limit})",
+    )
 
 
 
@@ -312,6 +371,10 @@ async def main() -> None:
 
     subparsers.add_parser("status", help="Display database status, engine type, and stats")
     subparsers.add_parser("cases", help="List all registered forensic cases")
+    subparsers.add_parser("officers", help="List officer profiles and assigned roles")
+
+    p_auth = subparsers.add_parser("auth", help="Show recent login and logout audit events")
+    p_auth.add_argument("--limit", type=int, default=50, help="Maximum events to display (1–500)")
     
     p_ev = subparsers.add_parser("evidence", help="List all evidence items for a case")
     p_ev.add_argument("case_number", type=str, help="Case number (e.g., CASE-MH-8821)")
@@ -337,6 +400,10 @@ async def main() -> None:
         await cmd_status()
     elif args.command == "cases":
         await cmd_cases()
+    elif args.command == "officers":
+        await cmd_officers()
+    elif args.command == "auth":
+        await cmd_auth(limit=max(1, min(args.limit, 500)))
     elif args.command == "evidence":
         await cmd_evidence(args.case_number)
     elif args.command == "custody":
