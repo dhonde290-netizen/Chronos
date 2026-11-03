@@ -10,6 +10,7 @@ from backend.app.config import settings
 from backend.app.api.v1 import api_v1_router
 from backend.app.api.deps import get_orchestrator
 from backend.app.db import create_all_tables, AsyncSessionLocal
+from backend.app.security.officers import sync_officer_accounts
 from backend.app.domain import Case, IncidentTypeEnum
 from backend.app.vision.model_loader import ensure_yolo_model
 
@@ -30,6 +31,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # Rebuild in-memory DSA state from persisted database records
     orchestrator = get_orchestrator()
     async with AsyncSessionLocal() as session:
+        await sync_officer_accounts(session)
         await orchestrator.rebuild_from_db(session)
 
         # Ensure default demo cases are seeded if empty
@@ -81,7 +83,9 @@ def create_application() -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.CORS_ORIGINS,
-        allow_credentials=True,
+        # Authentication uses bearer tokens; the frontend does not use cookies.
+        # Disabling credentialed CORS also makes wildcard development origins valid.
+        allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
     )

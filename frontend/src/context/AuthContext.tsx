@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, type ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { TokenResponse } from '../types/api.types';
 import { authService, type LoginCredentials } from '../services/authService';
 import { apiClient } from '../lib/apiClient';
@@ -14,6 +14,7 @@ interface AuthState {
 }
 
 const AuthContext = createContext<AuthState | null>(null);
+const validRoles = new Set(['first_responder', 'lead_detective', 'lab_examiner', 'prosecutor', 'vault_custodian']);
 
 function parseJwt(token: string) {
   try {
@@ -32,13 +33,14 @@ function parseJwt(token: string) {
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthState['user']>(() => {
     const token = apiClient.getToken();
-    const storedRole = sessionStorage.getItem('chronos_role');
     if (token) {
       const decoded = parseJwt(token);
-      if (decoded && decoded.exp * 1000 > Date.now()) {
+      const tokenRole = typeof decoded?.role === 'string' ? decoded.role.toLowerCase() : '';
+      if (decoded && Number.isFinite(decoded.exp) && decoded.exp * 1000 > Date.now() &&
+          typeof decoded.sub === 'string' && decoded.sub.length > 0 && validRoles.has(tokenRole)) {
         return {
           officer_id: decoded.sub,
-          role: storedRole || (decoded.role ? decoded.role.toLowerCase() : 'lead_detective'),
+          role: tokenRole,
           badge_number: decoded.badge_number
         };
       } else {
@@ -55,7 +57,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setIsLoading(true);
     try {
       const response = await authService.login(credentials);
-      const activeRole = (credentials.role || response.role).toLowerCase();
+      const activeRole = response.role.toLowerCase();
       const authUser = {
         role: activeRole,
         officer_id: response.officer_id,
@@ -83,11 +85,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const logout = () => {
     sessionStorage.removeItem('chronos_case_selected');
-    authService.logout();
+    void authService.logout();
     sessionStorage.removeItem('chronos_role');
     sessionStorage.removeItem('chronos_user');
     setUser(null);
   };
+
+  useEffect(() => {
+    window.addEventListener('chronos:unauthorized', logout);
+    return () => window.removeEventListener('chronos:unauthorized', logout);
+  }, []);
 
   return (
     <AuthContext.Provider value={{ isAuthenticated: !!user, user, role: user?.role || null, login, loginOffline, logout, isLoading }}>

@@ -5,6 +5,7 @@ Manages JWT token lifecycle, role validation, and sworn officer credentials.
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 import jwt
+import uuid
 from backend.app.config import settings
 from backend.app.domain.case import SwornRoleEnum
 
@@ -27,6 +28,7 @@ class AuthManager:
         badge_number: str,
         case_access_list: Optional[list[str]] = None,
         expires_delta: Optional[timedelta] = None,
+        token_id: Optional[str] = None,
     ) -> str:
         """
         Creates a signed JWT token containing sworn officer identity and assigned role.
@@ -38,6 +40,7 @@ class AuthManager:
             "sub": subject,
             "role": role.value,
             "badge_number": badge_number,
+            "jti": token_id or str(uuid.uuid4()),
             "case_access": case_access_list or ["*"],
             "iat": int(now.timestamp()),
             "exp": int(expire.timestamp()),
@@ -55,7 +58,14 @@ class AuthManager:
                 token,
                 settings.SECRET_KEY,
                 algorithms=[settings.ALGORITHM],
+                options={"require": ["sub", "role", "badge_number", "iat", "exp"]},
             )
+            if not payload.get("sub") or not payload.get("badge_number"):
+                raise AuthException("Invalid authentication token: identity claims are empty.")
+            try:
+                SwornRoleEnum(payload["role"])
+            except (ValueError, TypeError):
+                raise AuthException("Invalid authentication token: role claim is invalid.")
             return payload
         except jwt.ExpiredSignatureError:
             raise AuthException("Session expired: JWT signature has expired.")

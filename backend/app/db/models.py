@@ -1,7 +1,7 @@
 """
 SQLAlchemy ORM Models for Project CHRONOS.
-Provides durable, queryable persistence for Cases, Evidence, CustodyTransfers,
-and TimelineEvents — replacing in-memory dictionaries.
+Provides durable, queryable persistence for officer accounts, authentication
+events, cases, evidence, custody transfers, and timeline events.
 """
 import uuid
 from datetime import datetime, timezone
@@ -16,9 +16,35 @@ from sqlalchemy import (
     JSON,
     Index,
     UniqueConstraint,
+    TypeDecorator,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.db.base import Base
+
+
+class UTCDateTime(TypeDecorator[datetime]):
+    """Store timestamps in UTC and always return timezone-aware UTC datetimes."""
+
+    impl = DateTime
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect: Any) -> Any:
+        return dialect.type_descriptor(DateTime(timezone=True))
+
+    def process_bind_param(self, value: Optional[datetime], dialect: Any) -> Optional[datetime]:
+        if value is None:
+            return None
+        normalized = value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+        # SQLite's DATETIME type drops timezone information; persist UTC wall time
+        # and restore the explicit UTC offset in process_result_value.
+        if dialect.name == "sqlite":
+            return normalized.replace(tzinfo=None)
+        return normalized
+
+    def process_result_value(self, value: Optional[datetime], dialect: Any) -> Optional[datetime]:
+        if value is None:
+            return None
+        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
 # ---------------------------------------------------------------------------
@@ -45,18 +71,20 @@ class CaseORM(Base):
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="OPEN")
     lead_investigator_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    assigned_team: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    case_metadata: Mapped[dict[str, Any]] = mapped_column("metadata", JSON, nullable=False, default=dict)
     incident_location: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON, nullable=True)
-    incident_datetime: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    incident_datetime: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
     merkle_root_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     court_attestation_signature: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     is_court_sealed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+        UTCDateTime(),
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+        UTCDateTime(),
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
         nullable=False,
@@ -82,11 +110,14 @@ class CaseORM(Base):
             "description": self.description,
             "status": self.status,
             "lead_investigator_id": self.lead_investigator_id,
+            "assigned_team": self.assigned_team,
+            "metadata": self.case_metadata,
             "incident_location": self.incident_location,
             "incident_datetime": self.incident_datetime.isoformat() if self.incident_datetime else None,
             "merkle_root_hash": self.merkle_root_hash,
             "is_court_sealed": self.is_court_sealed,
             "created_at": self.created_at.isoformat(),
+            "updated_at": self.updated_at.isoformat(),
         }
 
 
@@ -103,7 +134,7 @@ class EvidenceORM(Base):
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     collected_by: Mapped[str] = mapped_column(String(128), nullable=False)
     collected_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+        UTCDateTime(),
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
@@ -111,6 +142,7 @@ class EvidenceORM(Base):
     gps_longitude: Mapped[float] = mapped_column(Float, default=0.0)
     sha256_hash: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     sha3_256_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    storage_location: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     vault_path: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     custody_state: Mapped[str] = mapped_column(String(64), nullable=False, default="SCENE_COLLECTED")
     tamper_seal_broken: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -140,9 +172,12 @@ class EvidenceORM(Base):
             "gps_latitude": self.gps_latitude,
             "gps_longitude": self.gps_longitude,
             "sha256_hash": self.sha256_hash,
+            "sha3_256_hash": self.sha3_256_hash,
+            "storage_location": self.storage_location,
             "vault_path": self.vault_path,
             "custody_state": self.custody_state,
             "tamper_seal_broken": self.tamper_seal_broken,
+            "tamper_bag_barcode": self.tamper_bag_barcode,
             "extra_metadata": self.extra_metadata,
         }
 
@@ -160,7 +195,7 @@ class CustodyTransferORM(Base):
     to_state: Mapped[str] = mapped_column(String(64), nullable=False)
     transferred_by: Mapped[str] = mapped_column(String(128), nullable=False)
     transferred_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+        UTCDateTime(),
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
@@ -181,7 +216,9 @@ class CustodyTransferORM(Base):
             "transferred_by": self.transferred_by,
             "transferred_at": self.transferred_at.isoformat(),
             "destination": self.destination,
+            "court_order_reference": self.court_order_reference,
             "ecdsa_signature": self.ecdsa_signature,
+            "notes": self.notes,
         }
 
 
@@ -203,7 +240,7 @@ class TimelineEventORM(Base):
     location: Mapped[Optional[dict[str, Any]]] = mapped_column(JSON, nullable=True)
     confidence: Mapped[float] = mapped_column(Float, default=1.0)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
+        UTCDateTime(),
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
@@ -220,6 +257,7 @@ class TimelineEventORM(Base):
             "case_id": self.case_id,
             "event_id": self.event_id,
             "timestamp_epoch": self.timestamp_epoch,
+            "timestamp_utc": datetime.fromtimestamp(self.timestamp_epoch, timezone.utc).isoformat(),
             "event_type": self.event_type,
             "title": self.title,
             "description": self.description,
@@ -227,4 +265,78 @@ class TimelineEventORM(Base):
             "sha256_hash": self.sha256_hash,
             "location": self.location,
             "confidence": self.confidence,
+            "created_at": self.created_at.isoformat(),
+        }
+
+
+class OfficerORM(Base):
+    """Configured officer identity with a salted, non-reversible passcode hash."""
+
+    __tablename__ = "officers"
+
+    officer_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    badge_number: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    role: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    passcode_hash: Mapped[str] = mapped_column(String(256), nullable=False)
+    credential_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=lambda: datetime.now(timezone.utc), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime(),
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "officer_id": self.officer_id,
+            "badge_number": self.badge_number,
+            "role": self.role,
+            "is_active": self.is_active,
+            "created_at": self.created_at.isoformat(),
+            "updated_at": self.updated_at.isoformat(),
+        }
+
+
+class AuthenticationEventORM(Base):
+    """Append-only audit record for authentication and logout activity."""
+
+    __tablename__ = "authentication_events"
+
+    id: Mapped[str] = _uuid_pk()
+    officer_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True, index=True)
+    badge_number: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    assigned_role: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    requested_role: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    event_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    failure_reason: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    session_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True, index=True)
+    client_ip: Mapped[Optional[str]] = mapped_column(String(45), nullable=True)
+    user_agent: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    occurred_at: Mapped[datetime] = mapped_column(
+        UTCDateTime(),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+        index=True,
+    )
+
+    __table_args__ = (
+        Index("ix_auth_events_officer_time", "officer_id", "occurred_at"),
+        Index("ix_auth_events_type_time", "event_type", "occurred_at"),
+    )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "officer_id": self.officer_id,
+            "badge_number": self.badge_number,
+            "assigned_role": self.assigned_role,
+            "requested_role": self.requested_role,
+            "event_type": self.event_type,
+            "failure_reason": self.failure_reason,
+            "session_id": self.session_id,
+            "client_ip": self.client_ip,
+            "user_agent": self.user_agent,
+            "occurred_at": self.occurred_at.isoformat(),
         }

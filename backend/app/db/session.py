@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
+from sqlalchemy import inspect, text
+from sqlalchemy.engine import Connection
 from backend.app.config import settings
 from backend.app.db.base import Base
 
@@ -57,6 +59,25 @@ async def create_all_tables() -> None:
     """
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(_apply_compatibility_migrations)
+
+
+def _apply_compatibility_migrations(connection: Connection) -> None:
+    """Apply additive schema changes for databases created by earlier app versions."""
+    inspector = inspect(connection)
+    tables = set(inspector.get_table_names())
+
+    if "cases" in tables:
+        case_columns = {column["name"] for column in inspector.get_columns("cases")}
+        if "assigned_team" not in case_columns:
+            connection.execute(text("ALTER TABLE cases ADD COLUMN assigned_team JSON NOT NULL DEFAULT '[]'"))
+        if "metadata" not in case_columns:
+            connection.execute(text("ALTER TABLE cases ADD COLUMN metadata JSON NOT NULL DEFAULT '{}'"))
+
+    if "evidence" in tables:
+        evidence_columns = {column["name"] for column in inspector.get_columns("evidence")}
+        if "storage_location" not in evidence_columns:
+            connection.execute(text("ALTER TABLE evidence ADD COLUMN storage_location TEXT"))
 
 
 async def get_db_session() -> AsyncGenerator[AsyncSession, None]:

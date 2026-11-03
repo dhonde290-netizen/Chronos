@@ -13,9 +13,6 @@ import type {
   CustomGraphNode,
   CustomGraphEdge
 } from '../types/forensic';
-import { 
-  INITIAL_CASES 
-} from '../data/mockCase8821';
 import { useAuth } from './AuthContext';
 
 interface CaseContextType {
@@ -53,7 +50,7 @@ interface CaseContextType {
   isMerkleVerified: boolean;
   verifyMerkleChain: () => boolean;
   switchCase: (caseId: string) => void;
-  createCase: (caseData: { caseId: string; codeName: string; location: string; lead: string; description: string }) => void;
+  createCase: (caseData: { caseId: string; codeName: string; location: string; lead: string; description: string }) => Promise<void>;
   deleteCase: (caseId: string) => void;
   isCaseSelected: boolean;
   enterCase: (caseId: string) => void;
@@ -62,19 +59,24 @@ interface CaseContextType {
 
 const CaseContext = createContext<CaseContextType | undefined>(undefined);
 
+const EMPTY_CASE: CaseItem = {
+  id: '', caseId: '', codeName: '', status: 'ACTIVE_INVESTIGATION' as any,
+  incidentDate: '', incidentLocation: '', leadInvestigator: '', jurisdiction: '',
+  courtReadinessScore: 0, currentMerkleRoot: '', description: '', evidence: [],
+  timeline: [], suspects: [], merkleBlocks: [], constitutionalItems: [],
+  debateTurns: [], customGraphNodes: [], customGraphEdges: [], legalAnnotations: []
+};
+
 export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cases, setCases] = useState<CaseItem[]>(INITIAL_CASES);
+  // The registry is authoritative: never mix local demonstration records with DB rows.
+  const [cases, setCases] = useState<CaseItem[]>([]);
 
   // Automatically synchronize cases from PostgreSQL database
   useEffect(() => {
     let isMounted = true;
     forensicService.listCases().then(dbCases => {
-      if (!isMounted || !Array.isArray(dbCases) || dbCases.length === 0) return;
-      setCases(prev => {
-        const existingCaseNumbers = new Set(prev.map(c => c.caseId.toUpperCase()));
-        const incoming: CaseItem[] = dbCases
-          .filter(dc => !existingCaseNumbers.has(dc.case_number.toUpperCase()))
-          .map(dc => {
+      if (!isMounted || !Array.isArray(dbCases)) return;
+      const incoming: CaseItem[] = dbCases.map(dc => {
             const locStr = typeof dc.incident_location === 'object' && dc.incident_location !== null
               ? (dc.incident_location.address || 'Scene')
               : String(dc.incident_location || 'Scene');
@@ -87,10 +89,11 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
               incidentLocation: locStr,
               leadInvestigator: dc.lead_investigator_id || 'OFF-8821',
               jurisdiction: 'MUMBAI POLICE // SPECIAL FORENSICS WING',
-              courtReadinessScore: 85,
+              courtReadinessScore: 0,
               currentMerkleRoot: dc.merkle_root_hash || 'UNSEALED',
               description: dc.description || dc.title || '',
               evidence: [],
+              evidenceCount: Number(dc.evidence_count || 0),
               timeline: [],
               suspects: [],
               merkleBlocks: [],
@@ -101,17 +104,17 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
               legalAnnotations: []
             };
           });
-        return [...incoming, ...prev];
-      });
+      setCases(incoming);
+      setActiveCaseId(incoming[0]?.id || '');
     }).catch(err => {
       console.warn('Could not load cases from PostgreSQL:', err);
     });
     return () => { isMounted = false; };
   }, []);
 
-  const [activeCaseId, setActiveCaseId] = useState<string>("case-8821");
-  const [selectedEvidence, setSelectedEvidence] = useState<EvidenceItem | null>(INITIAL_CASES[0].evidence[0]);
-  const [selectedSuspect, setSelectedSuspect] = useState<Suspect | null>(INITIAL_CASES[0].suspects[0]);
+  const [activeCaseId, setActiveCaseId] = useState<string>("");
+  const [selectedEvidence, setSelectedEvidence] = useState<EvidenceItem | null>(null);
+  const [selectedSuspect, setSelectedSuspect] = useState<Suspect | null>(null);
   const [copilotOpen, setCopilotOpen] = useState<boolean>(false);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [isMerkleVerified, setIsMerkleVerified] = useState<boolean>(true);
@@ -121,7 +124,7 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Derive active case
   const activeCase: CaseItem = useMemo((): CaseItem => {
-    return (cases.find(c => c.id === activeCaseId) || cases[0] || INITIAL_CASES[0]) as CaseItem;
+    return (cases.find(c => c.id === activeCaseId) || cases[0] || EMPTY_CASE) as CaseItem;
   }, [cases, activeCaseId]);
 
   const [copilotMessages, setCopilotMessages] = useState<CopilotMessage[]>([
@@ -186,7 +189,7 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     sessionStorage.removeItem('chronos_case_selected');
   };
 
-  const createCase = ({ caseId, codeName, location, lead, description }: {
+  const createCase = async ({ caseId, codeName, location, lead, description }: {
     caseId: string;
     codeName: string;
     location: string;
@@ -198,78 +201,29 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const trimmedLocation = location.trim();
     const trimmedLead = lead.trim();
     const trimmedDescription = description.trim();
-    const genesisHash = Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-
-    const newCase: CaseItem = {
-      id: `case-${Date.now()}`,
-      caseId: normalizedCaseId,
-      codeName: normalizedCodeName,
-      status: "ACTIVE_RECONSTRUCTION",
-      incidentDate: new Date().toISOString().replace('T', ' ').substring(0, 16) + ' IST',
-      incidentLocation: trimmedLocation,
-      leadInvestigator: trimmedLead,
-      jurisdiction: "MUMBAI POLICE // SPECIAL CYBER CRIME & FORENSICS WING",
-      courtReadinessScore: 0,
-      currentMerkleRoot: genesisHash,
-      description: trimmedDescription || "New forensic investigation docket initialized in local workspace. Awaiting evidence intake.",
-      evidence: [],
-      timeline: [
-        {
-          id: `TL-GENESIS-${Date.now()}`,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          isoTime: new Date().toISOString(),
-          title: "Investigation Docket Initialized",
-          type: "DIGITAL",
-          source: "Case Registry",
-          hash: genesisHash.slice(0, 16),
-          driftMs: 0,
-          verified: true,
-          location: trimmedLocation,
-          description: `Local investigation docket ${normalizedCaseId} initialized and assigned to ${trimmedLead}.`
-        }
-      ],
-      suspects: [],
-      merkleBlocks: [
-        {
-          blockIndex: 1,
-          timestamp: new Date().toLocaleString(),
-          actor: trimmedLead,
-          action: `GENESIS // ${normalizedCodeName}`,
-          previousHash: "0000000000000000000000000000000000000000000000000000000000000000",
-          blockHash: genesisHash,
-          evidenceId: "GENESIS",
-          signature: "ECDSA-secp256k1: autogen_case_genesis",
-          status: "CRYPTOGRAPHICALLY_VERIFIED"
-        }
-      ],
-      constitutionalItems: [
-        {
-          id: `CONST-${Date.now()}`,
-          amendment: "SEC 63 BSA / IEA 65B",
-          title: "Pending Warrant & Section 65B Evidence Intake",
-          status: "WARNING",
-          description: "Local investigation docket initialized with 0 evidence items. Panch witness attestations, statutory search warrants, and Sec 65B electronic certificates must be recorded as evidence is ingested.",
-          evidenceId: "GENESIS",
-          mitigation: "Attach Section 65B (BSA Sec 63) certificate and dual Panch witness custody records during field evidence intake."
-        }
-      ],
-      debateTurns: [],
-      customGraphNodes: [],
-      customGraphEdges: [],
-      legalAnnotations: []
-    };
-
-    // Persist new case to PostgreSQL backend
-    forensicService.createCase({
+    const record = await forensicService.createCase({
       case_number: normalizedCaseId,
       title: `${normalizedCodeName} // ${trimmedLocation || 'Field Investigation'}`,
       incident_type: 'OTHER',
       description: trimmedDescription || `Investigation docket ${normalizedCaseId}`,
       lead_investigator_id: trimmedLead || 'OFF-8821',
       incident_location: { address: trimmedLocation, lat: 0.0, lng: 0.0 }
-    }).catch(err => {
-      console.warn('Failed to persist case to backend database:', err);
     });
+    const newCase: CaseItem = {
+      id: record.id,
+      caseId: record.case_number,
+      codeName: record.title?.split('//')[0]?.trim() || normalizedCodeName,
+      status: record.status,
+      incidentDate: record.incident_datetime || record.created_at,
+      incidentLocation: record.incident_location?.address || trimmedLocation,
+      leadInvestigator: record.lead_investigator_id,
+      jurisdiction: '',
+      courtReadinessScore: 0,
+      currentMerkleRoot: record.merkle_root_hash || 'UNSEALED',
+      description: record.description || trimmedDescription,
+      evidence: [], evidenceCount: 0, timeline: [], suspects: [], merkleBlocks: [],
+      constitutionalItems: [], debateTurns: [], customGraphNodes: [], customGraphEdges: [], legalAnnotations: []
+    };
 
     setIsCaseSelected(true);
     sessionStorage.setItem('chronos_case_selected', 'true');

@@ -14,10 +14,14 @@ Ingestion pipeline:
 9. Real-Time EventBus Notification Dispatch
 """
 import uuid
+import base64
+import math
+from enum import Enum
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
-from backend.app.domain import BaseEvidence, Case, IncidentTypeEnum, CustodyStateEnum
+from backend.app.domain import BaseEvidence, Case, CaseStatusEnum, IncidentTypeEnum, CustodyStateEnum
 from backend.app.dsa import (
     HeteroTemporalGraph,
     MerkleDAG,
@@ -80,6 +84,8 @@ class MasterOrchestrator:
             description=case.description,
             status=case.status.value,
             lead_investigator_id=case.lead_investigator_id,
+            assigned_team=case.assigned_team,
+            case_metadata=case.metadata,
             incident_location=case.incident_location,
             incident_datetime=case.incident_datetime,
         )
@@ -199,6 +205,7 @@ class MasterOrchestrator:
                 gps_longitude=evidence.gps_longitude,
                 sha256_hash=evidence.sha256_hash,
                 sha3_256_hash=getattr(evidence, "sha3_256_hash", None),
+                storage_location=evidence.storage_location,
                 vault_path=vault_path,
                 custody_state=evidence.custody_state.value,
                 tamper_seal_broken=evidence.tamper_seal_broken,
@@ -383,20 +390,53 @@ class MasterOrchestrator:
         }
 
     def _extract_extra_metadata(self, evidence: BaseEvidence) -> dict[str, Any]:
-        """Extracts type-specific fields into a JSON-serializable dict."""
-        extra = {}
-        for attr in [
-            "weapon_type", "caliber", "serial_number", "registered_owner",
-            "firing_pin_signature", "ballistics_match_score",
-            "sample_type", "donor_classification", "codis_match_id",
-            "cold_chain_temp_celsius", "str_marker_profile",
-            "camera_id", "duration_seconds", "document_title", "page_count",
-            "author_alleged", "contains_handwriting", "redaction_status",
-        ]:
-            val = getattr(evidence, attr, None)
-            if val is not None:
-                extra[attr] = val.value if hasattr(val, "value") else val
+        """Capture every domain-specific field in a JSON-safe representation."""
+        base_fields = {
+            "id", "case_id", "evidence_tag", "description", "evidence_type",
+            "collected_by", "collected_at", "gps_latitude", "gps_longitude",
+            "custody_state", "tamper_seal_broken", "storage_location", "metadata",
+            "sha256_hash",
+        }
+        extra = {
+            "metadata": self._to_json_safe(evidence.metadata),
+            "storage_location": evidence.storage_location,
+        }
+        for name, value in vars(evidence).items():
+            if name not in base_fields and not name.startswith("_"):
+                extra[name] = self._to_json_safe(value)
         return extra
+
+    @classmethod
+    def _to_json_safe(cls, value: Any) -> Any:
+        if value is None or isinstance(value, (str, int, bool)):
+            return value
+        if isinstance(value, float):
+            return value if math.isfinite(value) else str(value)
+        if isinstance(value, Enum):
+            return value.value
+        if isinstance(value, datetime):
+            return value.isoformat()
+        if isinstance(value, Path):
+            return str(value)
+        if isinstance(value, bytes):
+            return {"encoding": "base64", "data": base64.b64encode(value).decode("ascii")}
+        if isinstance(value, dict):
+            return {str(key): cls._to_json_safe(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple, set)):
+            return [cls._to_json_safe(item) for item in value]
+        if hasattr(value, "to_dict") and callable(value.to_dict):
+            return cls._to_json_safe(value.to_dict())
+        if hasattr(value, "tolist") and callable(value.tolist):
+            return cls._to_json_safe(value.tolist())
+        if hasattr(value, "item") and callable(value.item):
+            return cls._to_json_safe(value.item())
+        if hasattr(value, "__dict__"):
+            return {
+                key: cls._to_json_safe(item)
+                for key, item in vars(value).items()
+                if not key.startswith("_")
+            }
+        return str(value)
 
     # ------------------------------------------------------------------
     # Query Helpers
@@ -418,6 +458,9 @@ class MasterOrchestrator:
         # Restore cases
         db_cases = await case_repo.list_all()
         for db_case in db_cases:
+            assigned_team = db_case.assigned_team or [db_case.lead_investigator_id]
+            if not db_case.assigned_team:
+                db_case.assigned_team = assigned_team
             try:
                 inc_type = IncidentTypeEnum(db_case.incident_type)
             except Exception:
@@ -431,11 +474,19 @@ class MasterOrchestrator:
                 description=db_case.description or "",
                 lead_investigator_id=db_case.lead_investigator_id,
                 incident_location=db_case.incident_location or {},
+                assigned_team=assigned_team,
+                status=(
+                    CaseStatusEnum.SEALED_FOR_COURT
+                    if db_case.status in {"COURT_SEALED", "SEALED_FOR_COURT"}
+                    else CaseStatusEnum(db_case.status)
+                ),
+                created_at=db_case.created_at,
                 incident_datetime=db_case.incident_datetime,
+                merkle_root_hash=db_case.merkle_root_hash,
+                court_attestation_signature=db_case.court_attestation_signature,
+                metadata=db_case.case_metadata or {},
             )
-            case.merkle_root_hash = db_case.merkle_root_hash
             case.is_court_sealed = db_case.is_court_sealed
-            case.court_attestation_signature = db_case.court_attestation_signature
             self.cases[case.case_number] = case
             self.crime_graph.add_node(
                 node_id=f"case:{case.case_number}",

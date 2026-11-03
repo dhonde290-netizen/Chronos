@@ -3,7 +3,6 @@ import { useCase } from '../../context/CaseContext';
 import { 
   FolderLock, 
   Plus, 
-  Trash2, 
   ArrowRight, 
   MapPin, 
   User, 
@@ -14,7 +13,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 export const CaseLogScreen: React.FC = () => {
-  const { cases, enterCase, createCase, deleteCase } = useCase();
+  const { cases, enterCase, createCase } = useCase();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [newCaseId, setNewCaseId] = useState<string>('');
   const [newCodeName, setNewCodeName] = useState<string>('');
@@ -53,7 +52,7 @@ export const CaseLogScreen: React.FC = () => {
     setIsCreateModalOpen(false);
   };
 
-  const handleCreateSubmit = (e: React.FormEvent) => {
+  const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const normalizedCaseId = newCaseId.trim().toUpperCase();
 
@@ -84,13 +83,18 @@ export const CaseLogScreen: React.FC = () => {
       return;
     }
 
-    createCase({
-      caseId: normalizedCaseId,
-      codeName: normalizedCodeName,
-      location: trimmedLocation,
-      lead: trimmedLead,
-      description: trimmedDescription
-    });
+    try {
+      await createCase({
+        caseId: normalizedCaseId,
+        codeName: normalizedCodeName,
+        location: trimmedLocation,
+        lead: trimmedLead,
+        description: trimmedDescription
+      });
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Could not save the case to the registry.');
+      return;
+    }
 
     setCreatedDocketNotice({
       caseId: normalizedCaseId,
@@ -100,15 +104,6 @@ export const CaseLogScreen: React.FC = () => {
     resetDraftForm();
     setIsCreateModalOpen(false);
   };
-
-  const handleDelete = (e: React.MouseEvent, id: string, name: string) => {
-    e.stopPropagation();
-    if (window.confirm(`Are you sure you want to delete ${name}? This action cannot be undone.`)) {
-      deleteCase(id);
-    }
-  };
-
-
 
   return (
     <div className="flex-1 bg-transparent p-3 sm:p-5 md:p-6 lg:p-8 space-y-5 sm:space-y-6 w-full">
@@ -205,7 +200,7 @@ export const CaseLogScreen: React.FC = () => {
             }}
             className="group relative rounded-2xl p-6 transition-all duration-300 cursor-pointer flex flex-col justify-between space-y-5 border backdrop-blur-xl case-card-idle bg-[#121418]/60 border-white/10 hover:border-[#00daf3]/30 hover:bg-[#121418]/80 hover:shadow-xl hover:-translate-y-1"
           >
-            {/* Top Row: Case ID + Delete */}
+            {/* Top Row: Case ID */}
             <div>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center space-x-3">
@@ -214,17 +209,6 @@ export const CaseLogScreen: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="flex items-center space-x-2">
-                  {cases.length > 1 && (
-                    <button
-                      onClick={(e) => handleDelete(e, c.id, c.codeName)}
-                      className="p-1.5 text-[#626a78] hover:text-[#ef4444] rounded-md hover:bg-[#ef4444]/10 transition-colors border border-transparent hover:border-[#ef4444]/20 opacity-0 group-hover:opacity-100"
-                      title="Delete Case"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
               </div>
 
               <h3 className="text-lg font-bold transition-colors leading-snug tracking-tight text-[#f0f2f5] group-hover:text-[#00daf3]">
@@ -236,7 +220,7 @@ export const CaseLogScreen: React.FC = () => {
             <div className="grid grid-cols-3 gap-3 py-4 border-y text-center text-xs font-mono transition-colors border-white/5">
               <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
                 <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Evidence</span>
-                <span className="text-sm font-bold text-[#f0f2f5]">{c.evidence.length}</span>
+                <span className="text-sm font-bold text-[#f0f2f5]">{c.evidenceCount ?? c.evidence.length}</span>
               </div>
               <div className="case-metric-tile bg-[#0b0c0e]/60 p-2.5 rounded-xl border border-white/5 flex flex-col space-y-1">
                 <span className="text-[9px] text-[#626a78] tracking-widest uppercase block">Suspects</span>

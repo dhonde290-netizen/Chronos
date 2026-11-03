@@ -2,8 +2,9 @@
 Case Management REST Endpoints.
 """
 from typing import Any
+from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from backend.app.domain import Case, IncidentTypeEnum, SwornRoleEnum
 from backend.app.api.deps import get_orchestrator, require_roles, get_db_session
 from backend.app.orchestration import MasterOrchestrator
@@ -14,12 +15,17 @@ router = APIRouter()
 
 
 class CaseCreateRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     case_number: str
     title: str
     incident_type: IncidentTypeEnum | str = IncidentTypeEnum.OTHER
     description: str = ""
     lead_investigator_id: str = "OFF-8821"
-    incident_location: dict[str, Any] = {"address": "Unknown", "lat": 0.0, "lng": 0.0}
+    assigned_team: list[str] | None = None
+    incident_datetime: datetime | None = None
+    case_metadata: dict[str, Any] = Field(default_factory=dict, alias="metadata")
+    incident_location: dict[str, Any] = Field(default_factory=lambda: {"address": "Unknown", "lat": 0.0, "lng": 0.0})
 
 
 class CaseSealRequest(BaseModel):
@@ -55,6 +61,9 @@ async def create_case(
         incident_type=inc_type,
         description=req.description,
         lead_investigator_id=req.lead_investigator_id,
+        assigned_team=req.assigned_team,
+        incident_datetime=req.incident_datetime,
+        metadata=req.case_metadata,
         incident_location=req.incident_location,
     )
     case_orm = await orchestrator.register_case_db(case, db)
@@ -74,7 +83,8 @@ async def list_cases(
 ) -> list[dict[str, Any]]:
     """Lists all cases from the database."""
     repo = CaseRepository(db)
-    return [c.to_dict() for c in await repo.list_all()]
+    cases = await repo.list_all()
+    return [{**c.to_dict(), "evidence_count": len(c.evidence_items)} for c in cases]
 
 
 @router.get("/{case_number}")

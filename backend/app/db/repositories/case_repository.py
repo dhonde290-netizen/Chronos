@@ -42,6 +42,7 @@ class CaseRepository:
     async def list_all(self) -> list[CaseORM]:
         result = await self._session.execute(
             select(CaseORM).order_by(CaseORM.created_at.desc())
+            .options(selectinload(CaseORM.evidence_items))
         )
         return list(result.scalars().all())
 
@@ -60,7 +61,7 @@ class CaseRepository:
         case = await self.get_by_case_number(case_number)
         if case:
             case.is_court_sealed = True
-            case.status = "COURT_SEALED"
+            case.status = "SEALED_FOR_COURT"
             case.court_attestation_signature = attestation_signature
             case.merkle_root_hash = merkle_root
             await self._session.flush()

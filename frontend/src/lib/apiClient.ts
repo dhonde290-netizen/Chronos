@@ -1,4 +1,5 @@
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? 'http://localhost:8000/api/v1' : '');
 
 class ApiClient {
   getToken(): string | null {
@@ -14,6 +15,9 @@ class ApiClient {
   }
 
   async fetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+    if (!API_BASE_URL) {
+      throw new Error('Backend is not configured. Set VITE_API_BASE_URL to the deployed backend API URL in the frontend hosting environment.');
+    }
     const headers = new Headers(options.headers);
     
     if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
@@ -31,6 +35,10 @@ class ApiClient {
     };
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+
+    if (response.status === 401 && endpoint !== '/auth/token' && endpoint !== '/auth/logout') {
+      window.dispatchEvent(new Event('chronos:unauthorized'));
+    }
     
     if (!response.ok) {
       let errorDetail = 'An unexpected error occurred';

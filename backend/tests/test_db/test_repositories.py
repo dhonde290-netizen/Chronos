@@ -3,12 +3,14 @@ Integration tests for SQLAlchemy async persistence layer.
 Uses in-memory SQLite via aiosqlite — no PostgreSQL server required for CI/CD.
 """
 from typing import AsyncGenerator
+from datetime import datetime, timedelta, timezone
 import pytest
 import uuid
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from backend.app.db.base import Base
-from backend.app.db.models import CaseORM, EvidenceORM, TimelineEventORM
+from backend.app.db.models import AuthenticationEventORM, CaseORM, EvidenceORM, TimelineEventORM
 from backend.app.db.repositories import CaseRepository, EvidenceRepository
+from backend.app.db.repositories.authentication_repository import AuthenticationAuditRepository
 
 
 # ---------------------------------------------------------------------------
@@ -37,12 +39,16 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
 @pytest.mark.asyncio
 async def test_case_repository_create_and_retrieve(db_session: AsyncSession) -> None:
     repo = CaseRepository(db_session)
+    incident_time = datetime(2026, 11, 3, 12, 0, tzinfo=timezone(timedelta(hours=5, minutes=30)))
     case = CaseORM(
         id=str(uuid.uuid4()),
         case_number="CR-DB-001",
         title="DB Persistence Test Case",
         incident_type="ARMED_ROBBERY",
         lead_investigator_id="DET_001",
+        assigned_team=["DET_001", "LAB_007"],
+        case_metadata={"source": "field", "priority": "high"},
+        incident_datetime=incident_time,
         status="OPEN",
     )
     created = await repo.create(case)
@@ -51,6 +57,10 @@ async def test_case_repository_create_and_retrieve(db_session: AsyncSession) -> 
     fetched = await repo.get_by_case_number("CR-DB-001")
     assert fetched is not None
     assert fetched.title == "DB Persistence Test Case"
+    assert fetched.assigned_team == ["DET_001", "LAB_007"]
+    assert fetched.case_metadata == {"source": "field", "priority": "high"}
+    assert fetched.incident_datetime is not None
+    assert fetched.incident_datetime.isoformat() == "2026-11-03T06:30:00+00:00"
 
 
 @pytest.mark.asyncio
@@ -102,7 +112,7 @@ async def test_case_repository_seal_for_court(db_session: AsyncSession) -> None:
     )
     assert sealed is not None
     assert sealed.is_court_sealed is True
-    assert sealed.status == "COURT_SEALED"
+    assert sealed.status == "SEALED_FOR_COURT"
     assert sealed.merkle_root_hash is not None
 
 
@@ -132,6 +142,8 @@ async def test_evidence_repository_create_and_retrieve(db_session: AsyncSession)
         collected_by="OFFICER_101",
         sha256_hash="e3b0c44298fc1c149afbf4c8996fb924",
         custody_state="SCENE_COLLECTED",
+        storage_location="Evidence Locker A",
+        extra_metadata={"serial_number": "GLK-001", "analysis": {"confidence": 0.91}},
     )
     created_ev = await ev_repo.create(ev)
     assert created_ev.evidence_tag == "EV-GUN-DB-01"
@@ -139,6 +151,8 @@ async def test_evidence_repository_create_and_retrieve(db_session: AsyncSession)
     fetched_ev = await ev_repo.get_by_tag("EV-GUN-DB-01")
     assert fetched_ev is not None
     assert fetched_ev.evidence_type == "WEAPON"
+    assert fetched_ev.storage_location == "Evidence Locker A"
+    assert fetched_ev.extra_metadata["analysis"]["confidence"] == 0.91
 
 
 @pytest.mark.asyncio
@@ -173,3 +187,36 @@ async def test_timeline_event_persistence(db_session: AsyncSession) -> None:
     assert events[0].timestamp_epoch == 100.0
     assert events[1].timestamp_epoch == 150.0
     assert events[2].timestamp_epoch == 200.0
+
+
+@pytest.mark.asyncio
+async def test_authentication_events_persist_utc_time_and_logout_state(db_session: AsyncSession) -> None:
+    repository = AuthenticationAuditRepository(db_session)
+    session_id = str(uuid.uuid4())
+    local_time = datetime(2026, 11, 3, 12, 0, tzinfo=timezone(timedelta(hours=5, minutes=30)))
+    login_event = AuthenticationEventORM(
+        officer_id="OFF-8821",
+        badge_number="7749",
+        assigned_role="LEAD_DETECTIVE",
+        event_type="LOGIN_SUCCESS",
+        session_id=session_id,
+        occurred_at=local_time,
+    )
+    await repository.record(login_event)
+    await db_session.commit()
+
+    recent = await repository.list_recent()
+    assert len(recent) == 1
+    assert recent[0].occurred_at.isoformat() == "2026-11-03T06:30:00+00:00"
+    assert recent[0].to_dict()["occurred_at"].endswith("+00:00")
+    assert await repository.is_session_logged_out(session_id) is False
+
+    await repository.record(AuthenticationEventORM(
+        officer_id="OFF-8821",
+        badge_number="7749",
+        assigned_role="LEAD_DETECTIVE",
+        event_type="LOGOUT",
+        session_id=session_id,
+    ))
+    await db_session.commit()
+    assert await repository.is_session_logged_out(session_id) is True
