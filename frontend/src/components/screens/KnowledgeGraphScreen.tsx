@@ -130,6 +130,8 @@ export const KnowledgeGraphScreen: React.FC = () => {
 
   // Node Creator state
   const [nodeName, setNodeName] = useState('');
+  const [nodeSaveError, setNodeSaveError] = useState('');
+  const [nodeSaving, setNodeSaving] = useState(false);
   const [nodeCategory, setNodeCategory] = useState<'Suspect' | 'Location' | 'Digital Artifact' | 'Vehicle'>('Suspect');
   const [nodeDetails, setNodeDetails] = useState('');
   const [nodeImageUrl, setNodeImageUrl] = useState('');
@@ -371,9 +373,11 @@ export const KnowledgeGraphScreen: React.FC = () => {
     }
   };
 
-  const handleCreateNode = (e: React.FormEvent) => {
+  const handleCreateNode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nodeName.trim()) return;
+    setNodeSaveError('');
+    setNodeSaving(true);
 
     const newNodeId = `NODE-${Date.now()}-${crypto.randomUUID().slice(0, 6)}`;
     const finalImageUrl = nodeImageUrl.trim() || undefined;
@@ -387,21 +391,27 @@ export const KnowledgeGraphScreen: React.FC = () => {
       createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    addGraphNode(newNode);
-    if (nodeCategory === 'Suspect') {
-      addSuspect({
-        id: newNodeId,
-        name: nodeName.trim(),
-        alias: 'Ingested Suspect',
-        role: 'Suspect // Field Ingestion',
-        threatLevel: 'HIGH',
-        gaitMatchConfidence: 50,
-        alibiStatus: 'VERIFYING',
-        avatarUrl: finalImageUrl || '',
-        knownLocation: nodeDetails.trim() || 'NYC Metro Area',
-        vehicle: 'Unknown',
-        notes: nodeDetails.trim()
-      });
+    try {
+      if (nodeCategory === 'Suspect') {
+        await addSuspect({
+          id: newNodeId,
+          name: nodeName.trim(),
+          alias: 'Ingested Suspect',
+          role: 'Suspect // Field Ingestion',
+          threatLevel: 'HIGH',
+          gaitMatchConfidence: 50,
+          alibiStatus: 'VERIFYING',
+          avatarUrl: finalImageUrl || '',
+          knownLocation: nodeDetails.trim() || 'Unspecified',
+          vehicle: 'Unknown',
+          notes: nodeDetails.trim()
+        });
+      }
+      addGraphNode(newNode);
+    } catch (error) {
+      setNodeSaveError(error instanceof Error ? error.message : 'Could not save the suspect to the case database.');
+      setNodeSaving(false);
+      return;
     }
     setSelectedNodeId(newNodeId);
     setNodeName('');
@@ -410,6 +420,7 @@ export const KnowledgeGraphScreen: React.FC = () => {
     setNodeImagePreview(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
     setIsDrawerOpen(false);
+    setNodeSaving(false);
   };
 
   const handleCreateRelation = (e: React.FormEvent) => {
@@ -1326,6 +1337,8 @@ export const KnowledgeGraphScreen: React.FC = () => {
                   <h2 className="text-sm font-bold text-[#f0f2f5]">Graph Intake Console</h2>
                   <div className="text-[10px] font-mono text-[#00daf3]">AUTHORIZED // {userRole.toUpperCase()}</div>
                 </div>
+
+                {nodeSaveError && <p className="text-xs text-red-400" role="alert">{nodeSaveError}</p>}
               </div>
               <button
                 type="button"
@@ -1486,9 +1499,10 @@ export const KnowledgeGraphScreen: React.FC = () => {
                   </button>
                   <button
                     type="submit"
+                    disabled={nodeSaving}
                     className="px-4 py-2 rounded-lg bg-[#00daf3] hover:bg-[#00daf3]/90 text-[#05282e] font-bold text-xs shadow-[0_0_15px_rgba(0,218,243,0.3)] transition-all"
                   >
-                    Create Node
+                    {nodeSaving ? 'Saving…' : 'Create Node'}
                   </button>
                 </div>
               </form>

@@ -378,4 +378,16 @@ export const forensicService = {
   }): Promise<any> {
     return apiClient.post('/cases/', data);
   },
+
+  async listCaseSuspects(caseNumber: string): Promise<any[]> {
+    return apiClient.get<any[]>(`/cases/${encodeURIComponent(caseNumber)}/suspects`);
+  },
+
+  async saveCaseSuspect(caseNumber: string, suspect: import('../types/forensic').Suspect): Promise<any> {
+    return apiClient.put(`/cases/${encodeURIComponent(caseNumber)}/suspects/${encodeURIComponent(suspect.id)}`, suspect);
+  },
+
+  async deleteCaseSuspect(caseNumber: string, suspectId: string): Promise<void> {
+    await apiClient.delete(`/cases/${encodeURIComponent(caseNumber)}/suspects/${encodeURIComponent(suspectId)}`);
+  },
 };
