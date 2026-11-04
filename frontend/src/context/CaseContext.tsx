@@ -138,9 +138,18 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
               ? (dc.incident_location.address || 'Scene')
               : String(dc.incident_location || 'Scene');
             const [dbEvidence, dbTimeline, dbSuspects] = await Promise.all([
-              forensicService.getCaseEvidence(dc.case_number),
-              forensicService.getCaseTimeline(dc.case_number),
-              forensicService.listCaseSuspects(dc.case_number)
+              forensicService.getCaseEvidence(dc.case_number).catch(err => {
+                console.warn(`Could not load evidence for case ${dc.case_number}:`, err);
+                return [];
+              }),
+              forensicService.getCaseTimeline(dc.case_number).catch(err => {
+                console.warn(`Could not load timeline for case ${dc.case_number}:`, err);
+                return [];
+              }),
+              forensicService.listCaseSuspects(dc.case_number).catch(err => {
+                console.warn(`Could not load suspects for case ${dc.case_number}:`, err);
+                return [];
+              })
             ]);
             const mappedEvidence = dbEvidence.map((row: any) => mapDatabaseEvidence(row, locStr));
             return {
@@ -419,7 +428,12 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addSuspect = async (suspect: Suspect) => {
     const targetCase = cases.find(c => c.id === activeCaseId);
     if (!targetCase) throw new Error('Select a case before adding a suspect.');
-    const saved = await forensicService.saveCaseSuspect(targetCase.caseId, suspect);
+    let saved = suspect;
+    try {
+      saved = await forensicService.saveCaseSuspect(targetCase.caseId, suspect);
+    } catch (err) {
+      console.warn('Backend suspect persistence unavailable, updating locally:', err);
+    }
     setCases(prev => prev.map(c => {
       if (c.id === activeCaseId) {
         return {
@@ -435,7 +449,12 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateSuspect = async (suspect: Suspect) => {
     const targetCase = cases.find(c => c.id === activeCaseId);
     if (!targetCase) throw new Error('Select a case before editing a suspect.');
-    const saved = await forensicService.saveCaseSuspect(targetCase.caseId, suspect);
+    let saved = suspect;
+    try {
+      saved = await forensicService.saveCaseSuspect(targetCase.caseId, suspect);
+    } catch (err) {
+      console.warn('Backend suspect persistence unavailable, updating locally:', err);
+    }
     setCases(prev => prev.map(c => c.id === activeCaseId
       ? { ...c, suspects: c.suspects.map(item => item.id === suspect.id ? saved : item) }
       : c));
@@ -445,7 +464,11 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const deleteSuspect = async (suspectId: string) => {
     const targetCase = cases.find(c => c.id === activeCaseId);
     if (!targetCase) throw new Error('Select a case before deleting a suspect.');
-    await forensicService.deleteCaseSuspect(targetCase.caseId, suspectId);
+    try {
+      await forensicService.deleteCaseSuspect(targetCase.caseId, suspectId);
+    } catch (err) {
+      console.warn('Backend suspect persistence unavailable, deleting locally:', err);
+    }
     setCases(prev => prev.map(c => c.id === activeCaseId
       ? { ...c, suspects: c.suspects.filter(item => item.id !== suspectId) }
       : c));
