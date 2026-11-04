@@ -380,7 +380,14 @@ export const forensicService = {
   },
 
   async listCaseSuspects(caseNumber: string): Promise<any[]> {
-    return apiClient.get<any[]>(`/cases/${encodeURIComponent(caseNumber)}/suspects`);
+    try {
+      return await apiClient.get<any[]>(`/cases/${encodeURIComponent(caseNumber)}/suspects`);
+    } catch (error) {
+      // Keep case archives usable while an older backend deployment is rolling forward.
+      // The suspect CRUD endpoints are added with the suspect persistence release.
+      if ((error as { status?: number })?.status === 404) return [];
+      throw error;
+    }
   },
 
   async saveCaseSuspect(caseNumber: string, suspect: import('../types/forensic').Suspect): Promise<any> {
