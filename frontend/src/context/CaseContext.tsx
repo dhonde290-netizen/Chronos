@@ -41,7 +41,9 @@ interface CaseContextType {
   clearCopilotMessages: () => void;
   addEvidenceItem: (item: EvidenceItem) => void;
   addTimelineEvent: (event: TimelineEvent) => void;
-  addSuspect: (suspect: Suspect) => void;
+  addSuspect: (suspect: Suspect) => Promise<void>;
+  updateSuspect: (suspect: Suspect) => Promise<void>;
+  deleteSuspect: (suspectId: string) => Promise<void>;
   customGraphNodes: CustomGraphNode[];
   customGraphEdges: CustomGraphEdge[];
   addGraphNode: (node: CustomGraphNode) => void;
@@ -135,9 +137,10 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const locStr = typeof dc.incident_location === 'object' && dc.incident_location !== null
               ? (dc.incident_location.address || 'Scene')
               : String(dc.incident_location || 'Scene');
-            const [dbEvidence, dbTimeline] = await Promise.all([
+            const [dbEvidence, dbTimeline, dbSuspects] = await Promise.all([
               forensicService.getCaseEvidence(dc.case_number),
-              forensicService.getCaseTimeline(dc.case_number)
+              forensicService.getCaseTimeline(dc.case_number),
+              forensicService.listCaseSuspects(dc.case_number)
             ]);
             const mappedEvidence = dbEvidence.map((row: any) => mapDatabaseEvidence(row, locStr));
             return {
@@ -155,7 +158,7 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
               evidence: mappedEvidence,
               evidenceCount: mappedEvidence.length,
               timeline: dbTimeline.map((row: any) => mapDatabaseTimeline(row, locStr)),
-              suspects: [],
+              suspects: dbSuspects,
               merkleBlocks: [],
               constitutionalItems: [],
               debateTurns: [],
@@ -413,16 +416,40 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }));
   };
 
-  const addSuspect = (suspect: Suspect) => {
+  const addSuspect = async (suspect: Suspect) => {
+    const targetCase = cases.find(c => c.id === activeCaseId);
+    if (!targetCase) throw new Error('Select a case before adding a suspect.');
+    const saved = await forensicService.saveCaseSuspect(targetCase.caseId, suspect);
     setCases(prev => prev.map(c => {
       if (c.id === activeCaseId) {
         return {
           ...c,
-          suspects: [suspect, ...c.suspects]
+          suspects: [saved, ...c.suspects.filter(existing => existing.id !== saved.id)]
         };
       }
       return c;
     }));
+    setSelectedSuspect(saved);
+  };
+
+  const updateSuspect = async (suspect: Suspect) => {
+    const targetCase = cases.find(c => c.id === activeCaseId);
+    if (!targetCase) throw new Error('Select a case before editing a suspect.');
+    const saved = await forensicService.saveCaseSuspect(targetCase.caseId, suspect);
+    setCases(prev => prev.map(c => c.id === activeCaseId
+      ? { ...c, suspects: c.suspects.map(item => item.id === suspect.id ? saved : item) }
+      : c));
+    setSelectedSuspect(saved);
+  };
+
+  const deleteSuspect = async (suspectId: string) => {
+    const targetCase = cases.find(c => c.id === activeCaseId);
+    if (!targetCase) throw new Error('Select a case before deleting a suspect.');
+    await forensicService.deleteCaseSuspect(targetCase.caseId, suspectId);
+    setCases(prev => prev.map(c => c.id === activeCaseId
+      ? { ...c, suspects: c.suspects.filter(item => item.id !== suspectId) }
+      : c));
+    setSelectedSuspect(current => current?.id === suspectId ? null : current);
   };
 
   const addGraphNode = (node: CustomGraphNode) => {
@@ -509,6 +536,8 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       addEvidenceItem,
       addTimelineEvent,
       addSuspect,
+      updateSuspect,
+      deleteSuspect,
       addGraphNode,
       addGraphEdge,
       addDebateTurn,

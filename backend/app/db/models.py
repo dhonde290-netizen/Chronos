@@ -100,6 +100,9 @@ class CaseORM(Base):
     timeline_events: Mapped[list["TimelineEventORM"]] = relationship(
         "TimelineEventORM", back_populates="case", cascade="all, delete-orphan"
     )
+    suspects: Mapped[list["SuspectORM"]] = relationship(
+        "SuspectORM", back_populates="case", cascade="all, delete-orphan"
+    )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -119,6 +122,29 @@ class CaseORM(Base):
             "created_at": self.created_at.isoformat(),
             "updated_at": self.updated_at.isoformat(),
         }
+
+
+# ---------------------------------------------------------------------------
+# Suspects / Persons of Interest
+# ---------------------------------------------------------------------------
+class SuspectORM(Base):
+    __tablename__ = "suspects"
+
+    id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    case_id: Mapped[str] = mapped_column(String(36), ForeignKey("cases.id", ondelete="CASCADE"), nullable=False, index=True)
+    profile: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        UTCDateTime(), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        UTCDateTime(), default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc), nullable=False
+    )
+
+    case: Mapped["CaseORM"] = relationship("CaseORM", back_populates="suspects")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {**self.profile, "id": self.id}
 
 
 # ---------------------------------------------------------------------------

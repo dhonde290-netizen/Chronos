@@ -19,7 +19,11 @@ import {
   Clock,
   Filter,
   ChevronDown,
-  Shield
+  Shield,
+  Plus,
+  Pencil,
+  Trash2,
+  Save
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { Suspect } from '../../types/forensic';
@@ -35,12 +39,49 @@ export const DashboardScreen: React.FC = () => {
     selectedSuspect,
     setSelectedSuspect,
     setCopilotOpen,
-    sendCopilotQuery
+    sendCopilotQuery,
+    addSuspect,
+    updateSuspect,
+    deleteSuspect
   } = useCase();
   const [activeSuspectModal, setActiveSuspectModal] = useState<Suspect | null>(null);
+  const [suspectDraft, setSuspectDraft] = useState<Suspect | null>(null);
+  const [suspectFormError, setSuspectFormError] = useState('');
+  const [suspectSaving, setSuspectSaving] = useState(false);
 
   const [filterType, setFilterType] = useState<string>('ALL');
   const navigate = useNavigate();
+
+  const openSuspectForm = (suspect?: Suspect) => {
+    setSuspectFormError('');
+    setSuspectDraft(suspect ? { ...suspect } : {
+      id: `POI-${crypto.randomUUID()}`, name: '', alias: '', role: 'Person of Interest',
+      threatLevel: 'ELEVATED', gaitMatchConfidence: 0, alibiStatus: 'VERIFYING',
+      avatarUrl: '', knownLocation: '', vehicle: '', notes: ''
+    });
+  };
+
+  const saveSuspectDraft = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!suspectDraft?.name.trim()) { setSuspectFormError('Enter a name before saving this person of interest.'); return; }
+    setSuspectSaving(true);
+    setSuspectFormError('');
+    try {
+      const normalized = { ...suspectDraft, name: suspectDraft.name.trim() };
+      if (suspects.some(item => item.id === normalized.id)) await updateSuspect(normalized);
+      else await addSuspect(normalized);
+      setActiveSuspectModal(normalized);
+      setSuspectDraft(null);
+    } catch (error) {
+      setSuspectFormError(error instanceof Error ? error.message : 'Could not save this person to the case.');
+    } finally { setSuspectSaving(false); }
+  };
+
+  const removeSuspect = async (suspect: Suspect) => {
+    if (!window.confirm(`Remove ${suspect.name} from ${metadata.caseId}? This deletes the suspect profile from the case database.`)) return;
+    try { await deleteSuspect(suspect.id); setActiveSuspectModal(null); }
+    catch (error) { window.alert(error instanceof Error ? error.message : 'Could not delete this person from the case.'); }
+  };
 
   const filteredEvidence = filterType === 'ALL' 
     ? evidence 
@@ -149,12 +190,14 @@ export const DashboardScreen: React.FC = () => {
               <Users className="w-3.5 h-3.5 text-[#f59e0b]" />
               <span>Suspect Roster</span>
             </h2>
-            <span className="text-[10px] font-mono text-[#f59e0b] bg-[#f59e0b]/10 px-2.5 py-0.5 rounded-full border border-[#f59e0b]/30 font-bold">
-              {suspects.length} POIs
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono text-[#f59e0b] bg-[#f59e0b]/10 px-2.5 py-0.5 rounded-full border border-[#f59e0b]/30 font-bold">{suspects.length} POIs</span>
+              <button type="button" onClick={() => openSuspectForm()} className="inline-flex items-center gap-1.5 rounded-lg bg-[#00daf3] px-3 py-1.5 text-[10px] font-bold text-[#05282e] hover:bg-[#00b5cc]"><Plus className="h-3.5 w-3.5" /> Add Suspect</button>
+            </div>
           </div>
 
           <div className="space-y-3">
+            {suspects.length === 0 && <div className="rounded-2xl border border-dashed border-[var(--theme-border-subtle)] p-5 text-center text-xs text-[var(--theme-text-muted)]">No suspects are linked to this case yet. Add a person of interest to keep their profile in this case folder.</div>}
             {suspects.map((suspect) => {
               const isSelected = selectedSuspect?.id === suspect.id;
 
@@ -647,6 +690,10 @@ export const DashboardScreen: React.FC = () => {
 
             {/* Modal Actions with Pill Buttons */}
             <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => openSuspectForm(activeSuspectModal)} className="pill-chip px-4 py-2.5 text-xs flex items-center justify-center gap-2 cursor-pointer font-mono"><Pencil className="w-3.5 h-3.5" />Edit Profile</button>
+                <button type="button" onClick={() => void removeSuspect(activeSuspectModal)} className="rounded-xl border border-red-500/30 px-4 py-2.5 text-xs text-red-500 flex items-center justify-center gap-2 cursor-pointer font-mono hover:bg-red-500/10"><Trash2 className="w-3.5 h-3.5" />Delete</button>
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -669,6 +716,25 @@ export const DashboardScreen: React.FC = () => {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {suspectDraft && (
+        <div className="fixed inset-0 z-[60] bg-[#0b0c0e]/80 backdrop-blur-lg flex items-center justify-center p-4" onMouseDown={e => { if (e.target === e.currentTarget && !suspectSaving) setSuspectDraft(null); }}>
+          <form onSubmit={saveSuspectDraft} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-white/10 bg-[var(--theme-bg-surface)] p-5 sm:p-7 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between"><div><div className="text-[10px] font-mono uppercase tracking-widest text-[#00daf3]">{suspects.some(item => item.id === suspectDraft.id) ? 'Update case person' : 'Add to case folder'}</div><h2 className="mt-1 text-xl font-bold text-[var(--theme-text-primary)]">Suspect / Person of Interest</h2></div><button type="button" onClick={() => setSuspectDraft(null)} className="rounded-full p-2 text-[var(--theme-text-muted)] hover:bg-white/10" aria-label="Close form"><X className="h-4 w-4" /></button></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {([
+                ['name', 'Name'], ['alias', 'Alias / moniker'], ['role', 'Role / relationship'], ['knownLocation', 'Last known location'], ['vehicle', 'Vehicle / transit'], ['avatarUrl', 'Photo URL']
+              ] as const).map(([key, label]) => <label key={key} className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">{label}<input value={suspectDraft[key]} onChange={e => setSuspectDraft({ ...suspectDraft, [key]: e.target.value })} className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white/5 px-3 py-2.5 text-sm normal-case tracking-normal text-[var(--theme-text-primary)] outline-none focus:border-[#00daf3]" /></label>)}
+              <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">Threat level<select value={suspectDraft.threatLevel} onChange={e => setSuspectDraft({ ...suspectDraft, threatLevel: e.target.value as Suspect['threatLevel'] })} className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white px-3 py-2.5 text-sm text-slate-900"><option>CRITICAL</option><option>HIGH</option><option>ELEVATED</option><option>LOW</option></select></label>
+              <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">Alibi status<select value={suspectDraft.alibiStatus} onChange={e => setSuspectDraft({ ...suspectDraft, alibiStatus: e.target.value as Suspect['alibiStatus'] })} className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white px-3 py-2.5 text-sm text-slate-900"><option>VERIFYING</option><option>CONTRADICTED</option><option>BUSTED_SMT</option><option>CORROBORATED</option></select></label>
+              <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">Gait match confidence (%)<input type="number" min="0" max="100" value={suspectDraft.gaitMatchConfidence} onChange={e => setSuspectDraft({ ...suspectDraft, gaitMatchConfidence: Number(e.target.value) })} className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white/5 px-3 py-2.5 text-sm text-[var(--theme-text-primary)]" /></label>
+            </div>
+            <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">Investigative notes<textarea rows={4} value={suspectDraft.notes} onChange={e => setSuspectDraft({ ...suspectDraft, notes: e.target.value })} className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white/5 px-3 py-2.5 text-sm normal-case tracking-normal text-[var(--theme-text-primary)] outline-none focus:border-[#00daf3]" /></label>
+            {suspectFormError && <p className="text-sm text-red-500" role="alert">{suspectFormError}</p>}
+            <div className="flex justify-end gap-2"><button type="button" disabled={suspectSaving} onClick={() => setSuspectDraft(null)} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-[var(--theme-text-muted)]">Cancel</button><button type="submit" disabled={suspectSaving} className="inline-flex items-center gap-2 rounded-xl bg-[#00daf3] px-4 py-2 text-sm font-bold text-[#05282e] disabled:opacity-50"><Save className="h-4 w-4" />{suspectSaving ? 'Saving…' : 'Save to case'}</button></div>
+          </form>
         </div>
       )}
     </div>

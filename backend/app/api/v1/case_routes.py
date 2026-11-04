@@ -3,12 +3,12 @@ Case Management REST Endpoints.
 """
 from typing import Any
 from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Body, Response
 from pydantic import BaseModel, ConfigDict, Field
 from backend.app.domain import Case, IncidentTypeEnum, SwornRoleEnum
 from backend.app.api.deps import get_orchestrator, require_roles, get_db_session
 from backend.app.orchestration import MasterOrchestrator
-from backend.app.db import CaseRepository
+from backend.app.db import CaseRepository, SuspectRepository
 from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
@@ -30,6 +30,62 @@ class CaseCreateRequest(BaseModel):
 
 class CaseSealRequest(BaseModel):
     attestation_signature: str
+
+
+class SuspectProfile(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    id: str
+    name: str
+
+
+def _suspect_roles():
+    return [SwornRoleEnum.FIRST_RESPONDER, SwornRoleEnum.LEAD_DETECTIVE, SwornRoleEnum.LAB_EXAMINER, SwornRoleEnum.PROSECUTOR]
+
+
+@router.get("/{case_number}/suspects")
+async def list_suspects(
+    case_number: str,
+    user: dict[str, Any] = Depends(require_roles(_suspect_roles())),
+    db: AsyncSession = Depends(get_db_session),
+) -> list[dict[str, Any]]:
+    case = await CaseRepository(db).get_by_case_number(case_number)
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found.")
+    return [suspect.to_dict() for suspect in await SuspectRepository(db).list_for_case(case.id)]
+
+
+@router.put("/{case_number}/suspects/{suspect_id}")
+async def save_suspect(
+    case_number: str,
+    suspect_id: str,
+    profile: SuspectProfile,
+    user: dict[str, Any] = Depends(require_roles(_suspect_roles())),
+    db: AsyncSession = Depends(get_db_session),
+) -> dict[str, Any]:
+    if profile.id != suspect_id:
+        raise HTTPException(status_code=422, detail="Suspect id in the URL must match the profile.")
+    case = await CaseRepository(db).get_by_case_number(case_number)
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found.")
+    saved = await SuspectRepository(db).save(case, suspect_id, profile.model_dump())
+    return saved.to_dict()
+
+
+@router.delete("/{case_number}/suspects/{suspect_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_suspect(
+    case_number: str,
+    suspect_id: str,
+    user: dict[str, Any] = Depends(require_roles(_suspect_roles())),
+    db: AsyncSession = Depends(get_db_session),
+) -> Response:
+    case = await CaseRepository(db).get_by_case_number(case_number)
+    if not case:
+        raise HTTPException(status_code=404, detail="Case not found.")
+    suspect = await SuspectRepository(db).get_for_case(case.id, suspect_id)
+    if not suspect:
+        raise HTTPException(status_code=404, detail="Suspect not found in this case.")
+    await SuspectRepository(db).delete(suspect)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
