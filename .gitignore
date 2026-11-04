@@ -58,3 +58,6 @@ models/*.pt
 # PostgreSQL Local Cluster & Binaries
 .pgsql/
 .pgsql.zip
+
+# Archives
+CS-J-15/

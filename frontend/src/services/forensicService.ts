@@ -275,7 +275,12 @@ export const forensicService = {
    * Retrieve all evidence registered under a case directly from PostgreSQL.
    */
   async getCaseEvidence(caseNumber: string): Promise<any[]> {
-    return apiClient.get<any[]>(`/evidence/case/${encodeURIComponent(caseNumber)}`);
+    try {
+      return await apiClient.get<any[]>(`/evidence/case/${encodeURIComponent(caseNumber)}`);
+    } catch (error) {
+      console.warn(`Evidence records currently unavailable for case ${caseNumber}:`, error);
+      return [];
+    }
   },
 
   /**
@@ -296,7 +301,12 @@ export const forensicService = {
    * Retrieve chronologically sorted timeline for a case directly from PostgreSQL.
    */
   async getCaseTimeline(caseNumber: string): Promise<any[]> {
-    return apiClient.get<any[]>(`/evidence/timeline/${encodeURIComponent(caseNumber)}`);
+    try {
+      return await apiClient.get<any[]>(`/evidence/timeline/${encodeURIComponent(caseNumber)}`);
+    } catch (error) {
+      console.warn(`Timeline records currently unavailable for case ${caseNumber}:`, error);
+      return [];
+    }
   },
 
   /**
@@ -380,7 +390,13 @@ export const forensicService = {
   },
 
   async listCaseSuspects(caseNumber: string): Promise<any[]> {
-    return apiClient.get<any[]>(`/cases/${encodeURIComponent(caseNumber)}/suspects`);
+    try {
+      return await apiClient.get<any[]>(`/cases/${encodeURIComponent(caseNumber)}/suspects`);
+    } catch (error) {
+      // Keep case archives usable even if the backend is older or temporarily unavailable
+      console.warn(`Suspect records currently unavailable for case ${caseNumber}:`, error);
+      return [];
+    }
   },
 
   async saveCaseSuspect(caseNumber: string, suspect: import('../types/forensic').Suspect): Promise<any> {
