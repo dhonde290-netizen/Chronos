@@ -477,8 +477,12 @@ class MasterOrchestrator:
                 assigned_team=assigned_team,
                 status=(
                     CaseStatusEnum.SEALED_FOR_COURT
-                    if db_case.status in {"COURT_SEALED", "SEALED_FOR_COURT"}
-                    else CaseStatusEnum(db_case.status)
+                    if str(db_case.status).upper() in {"COURT_SEALED", "SEALED_FOR_COURT"}
+                    else (
+                        CaseStatusEnum(db_case.status)
+                        if db_case.status in CaseStatusEnum._value2member_map_
+                        else CaseStatusEnum.OPEN
+                    )
                 ),
                 created_at=db_case.created_at,
                 incident_datetime=db_case.incident_datetime,
