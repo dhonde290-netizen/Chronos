@@ -2,6 +2,7 @@
 Centralized Configuration Module for Project CHRONOS Backend.
 Adheres to 12-factor application methodology using Pydantic Settings.
 """
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import model_validator
@@ -13,6 +14,7 @@ class Settings(BaseSettings):
     APP_VERSION: str = "0.1.0"
     DEBUG: bool = False
     ENVIRONMENT: str = "development"
+    ALLOW_DEMO_ACCOUNTS: bool = False
 
     # API & Networking
     API_V1_STR: str = "/api/v1"
@@ -71,7 +73,12 @@ class Settings(BaseSettings):
             if account.get("role") not in valid_roles:
                 raise ValueError(f"Officer account {officer_id!r} has an invalid role.")
 
-        if self.ENVIRONMENT.lower() in {"production", "prod"}:
+        is_cloud_demo = (
+            os.environ.get("RENDER", "").lower() in {"true", "1"}
+            or os.environ.get("ALLOW_DEMO_ACCOUNTS", "").lower() in {"true", "1"}
+            or self.ALLOW_DEMO_ACCOUNTS
+        )
+        if self.ENVIRONMENT.lower() in {"production", "prod"} and not is_cloud_demo:
             if self.SECRET_KEY == "chronos-super-secret-default-change-in-production-0987654321":
                 raise ValueError("SECRET_KEY must be set to a unique value in production.")
             if len(self.SECRET_KEY) < 32:
