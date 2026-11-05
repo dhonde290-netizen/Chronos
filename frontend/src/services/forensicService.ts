@@ -1,7 +1,7 @@
 /**
  * Frontend forensic and vision analysis service connecting to Project CHRONOS REST APIs.
  */
-import { apiClient } from '../lib/apiClient';
+import { apiClient, API_BASE_URL } from '../lib/apiClient';
 
 export interface PhotoDetection {
   label: string;
@@ -141,6 +141,32 @@ export interface CustodyTransferPayload {
   ecdsa_signature?: string;
 }
 
+let suspectApiSupported: boolean | null = null;
+let suspectCheckPromise: Promise<boolean> | null = null;
+
+async function checkSuspectSupport(): Promise<boolean> {
+  if (suspectApiSupported !== null) return suspectApiSupported;
+  if (!suspectCheckPromise) {
+    suspectCheckPromise = (async () => {
+      try {
+        const origin = API_BASE_URL.replace(/\/api\/v1\/?$/i, '');
+        const res = await fetch(`${origin}/openapi.json`);
+        if (res.ok) {
+          const spec = await res.json();
+          const hasRoute = Boolean(spec?.paths && Object.keys(spec.paths).some((p: string) => p.includes('/suspects')));
+          suspectApiSupported = hasRoute;
+          return hasRoute;
+        }
+      } catch {
+        // Fallback when OpenAPI spec cannot be reached
+      }
+      suspectApiSupported = false;
+      return false;
+    })();
+  }
+  return suspectCheckPromise;
+}
+
 export const forensicService = {
   /**
    * Upload and analyze a crime scene photo through PhotoForensicEngine and YOLO11n.
@@ -277,8 +303,7 @@ export const forensicService = {
   async getCaseEvidence(caseNumber: string): Promise<any[]> {
     try {
       return await apiClient.get<any[]>(`/evidence/case/${encodeURIComponent(caseNumber)}`);
-    } catch (error) {
-      console.warn(`Evidence records currently unavailable for case ${caseNumber}:`, error);
+    } catch {
       return [];
     }
   },
@@ -303,8 +328,7 @@ export const forensicService = {
   async getCaseTimeline(caseNumber: string): Promise<any[]> {
     try {
       return await apiClient.get<any[]>(`/evidence/timeline/${encodeURIComponent(caseNumber)}`);
-    } catch (error) {
-      console.warn(`Timeline records currently unavailable for case ${caseNumber}:`, error);
+    } catch {
       return [];
     }
   },
@@ -390,20 +414,30 @@ export const forensicService = {
   },
 
   async listCaseSuspects(caseNumber: string): Promise<any[]> {
+    const isSupported = await checkSuspectSupport();
+    if (!isSupported) {
+      return [];
+    }
     try {
       return await apiClient.get<any[]>(`/cases/${encodeURIComponent(caseNumber)}/suspects`);
-    } catch (error) {
-      // Keep case archives usable even if the backend is older or temporarily unavailable
-      console.warn(`Suspect records currently unavailable for case ${caseNumber}:`, error);
+    } catch {
       return [];
     }
   },
 
   async saveCaseSuspect(caseNumber: string, suspect: import('../types/forensic').Suspect): Promise<any> {
+    const isSupported = await checkSuspectSupport();
+    if (!isSupported) {
+      return suspect;
+    }
     return apiClient.put(`/cases/${encodeURIComponent(caseNumber)}/suspects/${encodeURIComponent(suspect.id)}`, suspect);
   },
 
   async deleteCaseSuspect(caseNumber: string, suspectId: string): Promise<void> {
+    const isSupported = await checkSuspectSupport();
+    if (!isSupported) {
+      return;
+    }
     await apiClient.delete(`/cases/${encodeURIComponent(caseNumber)}/suspects/${encodeURIComponent(suspectId)}`);
   },
 };
