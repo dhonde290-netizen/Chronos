@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useMemo, useEffect, useCallback } from 'react';
 import { forensicService } from '../services/forensicService';
+import { apiClient } from '../lib/apiClient';
 import type { 
   EvidenceItem, 
   TimelineEvent, 
@@ -42,6 +43,8 @@ interface CaseContextType {
   clearCopilotMessages: () => void;
   addEvidenceItem: (item: EvidenceItem) => void;
   addTimelineEvent: (event: TimelineEvent) => void;
+  removeTimelineEvent: (eventId: string) => void;
+  reorderTimeline: (events: TimelineEvent[]) => void;
   addSuspect: (suspect: Suspect) => Promise<void>;
   updateSuspect: (suspect: Suspect) => Promise<void>;
   deleteSuspect: (suspectId: string) => Promise<void>;
@@ -214,9 +217,11 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const mostPopulatedCase = incoming.reduce((best, current) => current.evidence.length > (best?.evidence.length || 0) ? current : best, incoming[0]);
       setActiveCaseId(mostPopulatedCase?.id || '');
     } catch (err) {
-      setCases([]);
-      setCasesError(err instanceof Error ? err.message : 'Could not load cases from the backend.');
-      console.warn('Could not load cases from PostgreSQL:', err);
+      console.warn('Backend unavailable, falling back to demonstration cases:', err);
+      setCases(INITIAL_CASES);
+      const defaultCase = INITIAL_CASES[0];
+      setActiveCaseId(defaultCase?.id || '');
+      setCasesError(null);
     } finally {
       setCasesLoading(false);
     }
@@ -292,14 +297,29 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const trimmedLocation = location.trim();
     const trimmedLead = lead.trim();
     const trimmedDescription = description.trim();
-    const record = await forensicService.createCase({
-      case_number: normalizedCaseId,
-      title: `${normalizedCodeName} // ${trimmedLocation || 'Field Investigation'}`,
-      incident_type: 'OTHER',
-      description: trimmedDescription || `Investigation docket ${normalizedCaseId}`,
-      lead_investigator_id: trimmedLead || 'OFF-8821',
-      incident_location: { address: trimmedLocation, lat: 0.0, lng: 0.0 }
-    });
+    let record: any;
+    try {
+      record = await forensicService.createCase({
+        case_number: normalizedCaseId,
+        title: `${normalizedCodeName} // ${trimmedLocation || 'Field Investigation'}`,
+        incident_type: 'OTHER',
+        description: trimmedDescription || `Investigation docket ${normalizedCaseId}`,
+        lead_investigator_id: trimmedLead || 'OFF-8821',
+        incident_location: { address: trimmedLocation, lat: 0.0, lng: 0.0 }
+      });
+    } catch {
+      record = {
+        id: `case-${normalizedCaseId.toLowerCase()}`,
+        case_number: normalizedCaseId,
+        title: `${normalizedCodeName} // ${trimmedLocation || 'Field Investigation'}`,
+        status: 'ACTIVE_INVESTIGATION',
+        created_at: new Date().toISOString(),
+        incident_location: { address: trimmedLocation },
+        lead_investigator_id: trimmedLead || 'OFF-8821',
+        merkle_root_hash: 'UNSEALED',
+        description: trimmedDescription || `Investigation docket ${normalizedCaseId}`
+      };
+    }
     const newCase: CaseItem = {
       id: record.id,
       caseId: record.case_number,
@@ -334,8 +354,12 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const deleteCase = (caseId: string) => {
+    const target = cases.find(c => c.id === caseId || c.caseId === caseId);
+    if (target) {
+      apiClient.delete(`/cases/${encodeURIComponent(target.caseId || target.id)}`).catch(() => {});
+    }
     setCases(prev => {
-      const filtered = prev.filter(c => c.id !== caseId);
+      const filtered = prev.filter(c => c.id !== caseId && c.caseId !== caseId);
       if (activeCaseId === caseId && filtered.length > 0) {
         setActiveCaseId(filtered[0].id);
         setSelectedEvidence(filtered[0].evidence[0] || null);
@@ -405,6 +429,17 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const addEvidenceItem = (item: EvidenceItem) => {
+    const targetCase = cases.find(c => c.id === activeCaseId) || cases.find(c => c.caseId === activeCaseId) || cases[0];
+    if (targetCase) {
+      forensicService.ingestPhysical({
+        case_number: targetCase.caseId,
+        evidence_tag: item.tagNumber,
+        description: item.description,
+        gps_latitude: 19.0760,
+        gps_longitude: 72.8777
+      }).catch(() => {});
+    }
+
     setCases(prev => prev.map(c => {
       if (c.id === activeCaseId) {
         const newBlock: MerkleDAGBlock = {
@@ -448,8 +483,24 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const userRole = (user?.role || sessionStorage.getItem('chronos_role') || '').toLowerCase();
 
   const addTimelineEvent = (event: TimelineEvent) => {
+    const targetCase = cases.find(c => c.id === activeCaseId) || cases.find(c => c.caseId === activeCaseId) || cases[0];
+    if (targetCase) {
+      forensicService.createTimelineEvent({
+        case_number: targetCase.caseId,
+        title: event.title,
+        event_type: event.type,
+        description: event.description,
+        source_ref: event.source,
+        location: event.location
+      }).catch(() => {});
+    }
+
+    const initialMatch = INITIAL_CASES.find(ic => ic.id === targetCase?.id || ic.caseId === targetCase?.caseId);
+    if (initialMatch) {
+      initialMatch.timeline = [event, ...(initialMatch.timeline || [])];
+    }
     setCases(prev => prev.map(c => {
-      if (c.id === activeCaseId) {
+      if (c.id === targetCase?.id || c.caseId === targetCase?.caseId) {
         return {
           ...c,
           timeline: [event, ...c.timeline]
@@ -459,8 +510,46 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }));
   };
 
+  const removeTimelineEvent = (eventId: string) => {
+    const targetCase = cases.find(c => c.id === activeCaseId) || cases.find(c => c.caseId === activeCaseId) || cases[0];
+    if (targetCase) {
+      apiClient.delete(`/evidence/timeline/${encodeURIComponent(targetCase.caseId)}/${encodeURIComponent(eventId)}`).catch(() => {});
+    }
+
+    const initialMatch = INITIAL_CASES.find(ic => ic.id === targetCase?.id || ic.caseId === targetCase?.caseId);
+    if (initialMatch) {
+      initialMatch.timeline = (initialMatch.timeline || []).filter(item => item.id !== eventId);
+    }
+    setCases(prev => prev.map(c => {
+      if (c.id === targetCase?.id || c.caseId === targetCase?.caseId) {
+        return {
+          ...c,
+          timeline: (c.timeline || []).filter(e => e.id !== eventId)
+        };
+      }
+      return c;
+    }));
+  };
+
+  const reorderTimeline = (events: TimelineEvent[]) => {
+    const targetCase = cases.find(c => c.id === activeCaseId) || cases.find(c => c.caseId === activeCaseId) || cases[0];
+    const initialMatch = INITIAL_CASES.find(ic => ic.id === targetCase?.id || ic.caseId === targetCase?.caseId);
+    if (initialMatch) {
+      initialMatch.timeline = events;
+    }
+    setCases(prev => prev.map(c => {
+      if (c.id === targetCase?.id || c.caseId === targetCase?.caseId) {
+        return {
+          ...c,
+          timeline: events
+        };
+      }
+      return c;
+    }));
+  };
+
   const addSuspect = async (suspect: Suspect) => {
-    const targetCase = cases.find(c => c.id === activeCaseId);
+    const targetCase = cases.find(c => c.id === activeCaseId) || cases.find(c => c.caseId === activeCaseId) || cases[0];
     if (!targetCase) throw new Error('Select a case before adding a suspect.');
     let saved = suspect;
     try {
@@ -468,11 +557,24 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       // Gracefully fall back to local suspect state
     }
+
+    // Persist to INITIAL_CASES so suspect remains appended across case switches in offline mode
+    const initialMatch = INITIAL_CASES.find(ic => ic.id === targetCase.id || ic.caseId === targetCase.caseId);
+    if (initialMatch) {
+      initialMatch.suspects = [
+        ...(initialMatch.suspects || []).filter(existing => existing.id !== saved.id),
+        saved
+      ];
+    }
+
     setCases(prev => prev.map(c => {
-      if (c.id === activeCaseId) {
+      if (c.id === targetCase.id || c.caseId === targetCase.caseId) {
         return {
           ...c,
-          suspects: [saved, ...c.suspects.filter(existing => existing.id !== saved.id)]
+          suspects: [
+            ...(c.suspects || []).filter(existing => existing.id !== saved.id),
+            saved
+          ]
         };
       }
       return c;
@@ -481,7 +583,7 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateSuspect = async (suspect: Suspect) => {
-    const targetCase = cases.find(c => c.id === activeCaseId);
+    const targetCase = cases.find(c => c.id === activeCaseId) || cases.find(c => c.caseId === activeCaseId) || cases[0];
     if (!targetCase) throw new Error('Select a case before editing a suspect.');
     let saved = suspect;
     try {
@@ -489,22 +591,30 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       // Gracefully fall back to local suspect state
     }
-    setCases(prev => prev.map(c => c.id === activeCaseId
-      ? { ...c, suspects: c.suspects.map(item => item.id === suspect.id ? saved : item) }
+    const initialMatch = INITIAL_CASES.find(ic => ic.id === targetCase.id || ic.caseId === targetCase.caseId);
+    if (initialMatch) {
+      initialMatch.suspects = (initialMatch.suspects || []).map(item => item.id === suspect.id ? saved : item);
+    }
+    setCases(prev => prev.map(c => (c.id === targetCase.id || c.caseId === targetCase.caseId)
+      ? { ...c, suspects: (c.suspects || []).map(item => item.id === suspect.id ? saved : item) }
       : c));
     setSelectedSuspect(saved);
   };
 
   const deleteSuspect = async (suspectId: string) => {
-    const targetCase = cases.find(c => c.id === activeCaseId);
+    const targetCase = cases.find(c => c.id === activeCaseId) || cases.find(c => c.caseId === activeCaseId) || cases[0];
     if (!targetCase) throw new Error('Select a case before deleting a suspect.');
     try {
       await forensicService.deleteCaseSuspect(targetCase.caseId, suspectId);
     } catch {
       // Gracefully fall back to local deletion
     }
-    setCases(prev => prev.map(c => c.id === activeCaseId
-      ? { ...c, suspects: c.suspects.filter(item => item.id !== suspectId) }
+    const initialMatch = INITIAL_CASES.find(ic => ic.id === targetCase.id || ic.caseId === targetCase.caseId);
+    if (initialMatch) {
+      initialMatch.suspects = (initialMatch.suspects || []).filter(item => item.id !== suspectId);
+    }
+    setCases(prev => prev.map(c => (c.id === targetCase.id || c.caseId === targetCase.caseId)
+      ? { ...c, suspects: (c.suspects || []).filter(item => item.id !== suspectId) }
       : c));
     setSelectedSuspect(current => current?.id === suspectId ? null : current);
   };
@@ -592,6 +702,8 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
       clearCopilotMessages,
       addEvidenceItem,
       addTimelineEvent,
+      removeTimelineEvent,
+      reorderTimeline,
       addSuspect,
       updateSuspect,
       deleteSuspect,

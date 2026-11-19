@@ -4,7 +4,7 @@ import {
   LayoutDashboard, 
   Clock, 
   Activity, 
-  ShieldCheck, 
+  Network, 
   FileText, 
   Menu 
 } from 'lucide-react';
@@ -23,11 +23,11 @@ export const BottomNavBar: React.FC = () => {
     { path: '/', name: 'Overview', icon: LayoutDashboard },
     { path: '/timeline', name: 'Timeline', icon: Clock },
     { path: '/vision-gait', name: 'Vision', icon: Activity },
-    { path: '/legal-audit', name: 'Legal', icon: ShieldCheck },
     { path: '/court-dossier', name: 'Dossier', icon: FileText },
+    { path: '/knowledge-graph', name: 'Graph', icon: Network },
   ];
 
-  const isMoreActive = ['/knowledge-graph', '/debate-arena'].includes(location.pathname);
+  const isMoreActive = ['/debate-arena'].includes(location.pathname);
 
   return (
     <nav 

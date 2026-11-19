@@ -24,8 +24,8 @@ if ($pgBin -and (Test-Path "$rootDir\.pgsql\data")) {
     }
 }
 
-Write-Host "[2/3] Launching Python FastAPI Backend on http://127.0.0.1:8000 ..." -ForegroundColor Green
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$rootDir'; & '$pythonExe' -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload"
+Write-Host "[2/3] Launching Python Forensic Database API Backend on http://127.0.0.1:8000 ..." -ForegroundColor Green
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$rootDir'; python chronos_server.py"
 
 Write-Host "[3/3] Launching Frontend Development Server ..." -ForegroundColor Green
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$rootDir\frontend'; npm run dev"
