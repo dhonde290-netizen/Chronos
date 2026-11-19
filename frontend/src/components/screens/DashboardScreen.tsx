@@ -52,12 +52,14 @@ export const DashboardScreen: React.FC = () => {
   const [filterType, setFilterType] = useState<string>('ALL');
   const navigate = useNavigate();
 
+  const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
+
   const openSuspectForm = (suspect?: Suspect) => {
     setSuspectFormError('');
     setSuspectDraft(suspect ? { ...suspect } : {
       id: `POI-${crypto.randomUUID()}`, name: '', alias: '', role: 'Person of Interest',
-      threatLevel: 'ELEVATED', gaitMatchConfidence: 0, alibiStatus: 'VERIFYING',
-      avatarUrl: '', knownLocation: '', vehicle: '', notes: ''
+      threatLevel: 'ELEVATED', gaitMatchConfidence: 75, alibiStatus: 'VERIFYING',
+      avatarUrl: DEFAULT_AVATAR, knownLocation: '', vehicle: '', notes: ''
     });
   };
 
@@ -67,7 +69,11 @@ export const DashboardScreen: React.FC = () => {
     setSuspectSaving(true);
     setSuspectFormError('');
     try {
-      const normalized = { ...suspectDraft, name: suspectDraft.name.trim() };
+      const normalized: Suspect = { 
+        ...suspectDraft, 
+        name: suspectDraft.name.trim(),
+        avatarUrl: suspectDraft.avatarUrl?.trim() || DEFAULT_AVATAR
+      };
       if (suspects.some(item => item.id === normalized.id)) await updateSuspect(normalized);
       else await addSuspect(normalized);
       setActiveSuspectModal(normalized);
@@ -222,8 +228,11 @@ export const DashboardScreen: React.FC = () => {
                   <div className="flex items-center space-x-3.5">
                     {/* Round Avatar with golden ring like the screenshot */}
                     <img
-                      src={suspect.avatarUrl}
+                      src={suspect.avatarUrl || DEFAULT_AVATAR}
                       alt={suspect.name}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = DEFAULT_AVATAR;
+                      }}
                       className={`w-13 h-13 rounded-full object-cover shrink-0 p-0.5 border-2 transition-all ${
                         isSelected 
                           ? 'border-[#00daf3] shadow-[0_0_12px_rgba(0,218,243,0.3)] grayscale-0' 
@@ -252,32 +261,9 @@ export const DashboardScreen: React.FC = () => {
                         <span className="text-[var(--theme-text-secondary)] font-semibold">"{suspect.alias}"</span>
                       </div>
                       
-                      <div className="text-[10px] text-[var(--theme-text-dim)] uppercase tracking-wider truncate mb-2">
+                      <div className="text-[10px] text-[var(--theme-text-dim)] uppercase tracking-wider truncate mt-0.5">
                         {suspect.role.split('//')[0].trim()}
                       </div>
-
-                      {/* Biometric Gait Match with Dashed Separator */}
-                      {suspect.gaitMatchConfidence !== undefined && (
-                        <div className="space-y-1.5 pt-2 dashed-separator">
-                          <div className="flex items-center justify-between text-[10px] font-mono">
-                            <span className="text-[var(--theme-text-dim)] flex items-center space-x-1">
-                              <Activity className="w-3 h-3 text-[#00daf3]" />
-                              <span>Gait Similarity</span>
-                            </span>
-                            <span className={suspect.gaitMatchConfidence >= 90 ? 'text-[#00daf3] font-bold' : 'text-[#f59e0b] font-bold'}>
-                              {suspect.gaitMatchConfidence}%
-                            </span>
-                          </div>
-                          <div className="h-1.5 bg-[var(--theme-border-grid)] rounded-full overflow-hidden">
-                            <div 
-                              className={`h-full transition-all duration-500 rounded-full ${
-                                suspect.gaitMatchConfidence >= 90 ? 'bg-[#00daf3]' : 'bg-[#f59e0b]'
-                              }`}
-                              style={{ width: `${suspect.gaitMatchConfidence}%` }}
-                            />
-                          </div>
-                        </div>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -344,24 +330,22 @@ export const DashboardScreen: React.FC = () => {
 
           {/* Forensic Inspection Panel — Selected Evidence */}
           {selectedEvidence && (
-            <div className="capsule-panel rounded-3xl overflow-hidden border border-white/10 shadow-2xl animate-slide-up">
+            <div className="capsule-panel rounded-3xl overflow-hidden border border-white/10 shadow-xl animate-slide-up">
               {/* Panel header */}
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 px-4 sm:px-6 pt-5 sm:pt-6 pb-4 border-b border-white/5">
                 <div>
-                  <div className="flex items-center space-x-2 mb-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#00daf3] animate-pulse" />
-                    <span className="text-[10px] font-mono text-[#00daf3] font-bold tracking-widest uppercase">
-                      Evidence Inspection // Active Selection
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span className="pill-chip px-2.5 py-0.5 text-[10px] font-mono text-[var(--theme-text-dim)] tracking-wider">
+                      {selectedEvidence.tagNumber}
+                    </span>
+                    <span className="text-[var(--theme-text-dim)]">//</span>
+                    <span className="text-[10px] font-mono text-[var(--theme-text-muted)]">
+                      {selectedEvidence.timestamp}
                     </span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-extrabold text-[var(--theme-text-primary)] tracking-tight leading-tight">
+                  <h3 className="text-lg sm:text-xl font-bold text-[var(--theme-text-primary)] tracking-tight leading-tight">
                     {selectedEvidence.title}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                    <span className="pill-chip px-2.5 py-0.5 text-[10px] font-mono text-[var(--theme-text-dim)] tracking-wider">{selectedEvidence.tagNumber}</span>
-                    <span className="text-[var(--theme-text-dim)]">//</span>
-                    <span className="text-[10px] font-mono text-[var(--theme-text-muted)]">{selectedEvidence.timestamp}</span>
-                  </div>
                 </div>
                 <div className="flex items-center space-x-2 shrink-0 sm:ml-4 self-end sm:self-auto">
                   <div className="text-[10px] font-mono font-bold tracking-wider px-3 py-1 rounded-full bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30">
@@ -379,7 +363,7 @@ export const DashboardScreen: React.FC = () => {
 
               {/* CCTV / video / image viewport */}
               {selectedEvidence.imageSrc && (
-                <div className="relative h-60 w-full overflow-hidden border-b border-white/10 bg-[#0a0b0d] group">
+                <div className="relative h-56 w-full overflow-hidden border-b border-white/10 bg-[#0a0b0d] group">
                   {isSelectedVideo && (selectedEvidence.imageSrc.startsWith('blob:') || selectedEvidence.imageSrc.startsWith('data:video') || selectedEvidence.imageSrc.endsWith('.mp4')) ? (
                     <video
                       src={selectedEvidence.imageSrc}
@@ -399,26 +383,26 @@ export const DashboardScreen: React.FC = () => {
                   <div className="absolute top-3 left-3 flex items-center space-x-1.5 px-3 py-1 bg-[#0a0b0d]/80 backdrop-blur-md rounded-full border border-white/10 z-10 pointer-events-none">
                     {isSelectedVideo ? <Video className="w-3 h-3 text-[#00daf3]" /> : <Image className="w-3 h-3 text-[#00daf3]" />}
                     <span className="text-[9px] font-mono text-[#00daf3] tracking-widest font-bold uppercase">
-                      {isSelectedVideo ? 'CCTV Video Stream' : 'Forensic Photo Feed'}
+                      {isSelectedVideo ? 'CCTV Video' : 'Forensic Photo'}
                     </span>
                   </div>
                   {selectedEvidence.alibiViolation && (
                     <div className="absolute top-3 right-3 flex items-center space-x-1.5 px-3 py-1 bg-[#ef4444]/20 backdrop-blur-md rounded-full border border-[#ef4444]/40 z-10">
                       <AlertTriangle className="w-3 h-3 text-[#ef4444]" />
-                      <span className="text-[9px] font-mono text-[#ef4444] tracking-widest font-bold uppercase">Alibi Violation</span>
+                      <span className="text-[9px] font-mono text-[#ef4444] tracking-widest font-bold uppercase">Alibi Conflict</span>
                     </div>
                   )}
                 </div>
               )}
 
-              <div className="p-6 space-y-4">
+              <div className="p-5 sm:p-6 space-y-4">
                 {/* Alibi contradiction callout (non-image evidence) */}
                 {selectedEvidence.alibiViolation && !selectedEvidence.imageSrc && (
                   <div className="flex items-center space-x-3 px-4 py-3 rounded-2xl bg-[#ef4444]/10 border border-[#ef4444]/30">
                     <AlertTriangle className="w-4 h-4 text-[#ef4444] shrink-0" />
                     <div>
-                      <div className="text-xs font-bold text-[#ef4444] tracking-wide">SMT Solver: Alibi Contradiction Detected</div>
-                      <div className="text-[10px] text-[var(--theme-text-muted)] mt-0.5">This evidence directly contradicts the suspect's stated alibi. Z3 theorem prover result logged.</div>
+                      <div className="text-xs font-bold text-[#ef4444] tracking-wide">Alibi Contradiction Detected</div>
+                      <div className="text-[10px] text-[var(--theme-text-muted)] mt-0.5">This evidence directly contradicts the stated alibi.</div>
                     </div>
                   </div>
                 )}
@@ -428,8 +412,8 @@ export const DashboardScreen: React.FC = () => {
                   {selectedEvidence.description}
                 </p>
 
-                {/* Data grid */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                {/* Metadata: Location & Custody */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex flex-col space-y-1">
                     <span className="text-[var(--theme-text-dim)] text-[9px] font-mono tracking-widest uppercase">Location of Origin</span>
                     <span className="text-[var(--theme-text-primary)] font-semibold truncate">{selectedEvidence.location}</span>
@@ -438,43 +422,21 @@ export const DashboardScreen: React.FC = () => {
                     <span className="text-[var(--theme-text-dim)] text-[9px] font-mono tracking-widest uppercase">Chain of Custody</span>
                     <span className="text-[var(--theme-text-primary)] font-semibold truncate">{selectedEvidence.collector}</span>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex flex-col space-y-1">
-                    <span className="text-[var(--theme-text-dim)] text-[9px] font-mono tracking-widest uppercase">Forensic Match</span>
-                    <span className={`font-bold text-sm leading-none mt-0.5 ${
-                      (selectedEvidence.confidenceScore ?? 0) >= 95 ? 'text-[#10b981]' : 'text-[#00daf3]'
-                    }`}>{selectedEvidence.confidenceScore ?? 99.0}%</span>
-                  </div>
                 </div>
 
-                {/* Multimodal Forensic Provenance & Vision Intelligence */}
-                <div className="p-4 rounded-2xl bg-[#0b0c0e]/90 border border-white/10 space-y-2.5 text-xs font-mono">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                    <span className="text-[#00daf3] flex items-center space-x-1.5 text-[11px] font-bold">
-                      <Crosshair className="w-3.5 h-3.5" />
-                      <span>CRYPTOGRAPHIC & OPTICAL PROVENANCE</span>
+                {/* Cryptographic Hash Seal & Tags */}
+                <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2 text-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] font-mono">
+                    <span className="text-[var(--theme-text-dim)] font-medium text-[9px] tracking-wider uppercase">SHA-256 Bitstream Hash</span>
+                    <span className="text-[var(--theme-text-primary)] font-semibold select-all font-mono text-[10px] break-all sm:break-normal">
+                      {selectedEvidence.hash || '0x4f8a9e21b7c3d4e5f6...'}
                     </span>
-                    <span className="text-[9px] text-[#10b981] bg-[#10b981]/10 px-2.5 py-0.5 rounded-full border border-[#10b981]/30">
-                      SEC 65B SEALED
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
-                    <div className="space-y-0.5">
-                      <span className="text-[var(--theme-text-dim)] block">SHA-256 BITSTREAM HASH:</span>
-                      <span className="text-[#00daf3] truncate block select-all">{selectedEvidence.hash || '0x4f8a...e109'}</span>
-                    </div>
-                    <div className="space-y-0.5">
-                      <span className="text-[var(--theme-text-dim)] block">FOCUS ADMISSIBILITY (&sigma;&sup2; &ge; 100.0):</span>
-                      <span className="text-[#10b981] font-bold block">
-                        {selectedEvidence.description?.includes('Laplacian') ? 'Statutory Sharpness Confirmed' : 'Verified Optical Standard'}
-                      </span>
-                    </div>
                   </div>
 
                   {selectedEvidence.tags && selectedEvidence.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                    <div className="flex flex-wrap gap-1.5 pt-1 border-t border-white/5">
                       {selectedEvidence.tags.map((tag, idx) => (
-                        <span key={idx} className="pill-chip px-2.5 py-0.5 text-[9px] text-[#949ca8]">
+                        <span key={idx} className="pill-chip px-2.5 py-0.5 text-[9px] font-mono text-[var(--theme-text-dim)]">
                           #{tag}
                         </span>
                       ))}
@@ -482,27 +444,44 @@ export const DashboardScreen: React.FC = () => {
                   )}
                 </div>
 
-                {/* Quick Navigation Action Pill Buttons (Matching Screenshot) */}
+                {/* Dual-Custody Verification */}
+                {selectedEvidence.dualSignatures && (
+                  <div className="px-4 py-2.5 rounded-2xl bg-[#10b981]/5 border border-[#10b981]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center space-x-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
+                      <span className="text-[11px] text-[#10b981] font-semibold">Dual-Custody Verified</span>
+                      <span className="text-[var(--theme-text-dim)] text-[10px] hidden sm:inline">&bull;</span>
+                      <span className="text-[10px] text-[var(--theme-text-muted)] truncate">
+                        Signed by {selectedEvidence.dualSignatures.officer} &amp; {selectedEvidence.dualSignatures.custodian}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono text-[var(--theme-text-dim)] shrink-0">
+                      {selectedEvidence.dualSignatures.timestamp}
+                    </span>
+                  </div>
+                )}
+
+                {/* Navigation Actions */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                   {isSelectedVideo ? (
                     <button
                       onClick={() => navigate('/vision-gait?tab=gait')}
-                      className="pill-btn-primary py-2.5 px-5 text-xs flex items-center justify-between cursor-pointer font-mono"
+                      className="pill-btn-primary py-2.5 px-4 text-xs flex items-center justify-between cursor-pointer font-mono"
                     >
                       <span className="flex items-center space-x-2">
                         <Activity className="w-4 h-4" />
-                        <span>Inspect Gait Kinematics</span>
+                        <span>Gait Analysis</span>
                       </span>
                       <ArrowUpRight className="w-4 h-4" />
                     </button>
                   ) : (
                     <button
                       onClick={() => navigate('/vision-gait?tab=intake')}
-                      className="pill-btn-primary py-2.5 px-5 text-xs flex items-center justify-between cursor-pointer font-mono"
+                      className="pill-btn-primary py-2.5 px-4 text-xs flex items-center justify-between cursor-pointer font-mono"
                     >
                       <span className="flex items-center space-x-2">
                         <Image className="w-4 h-4" />
-                        <span>Inspect Vision ML</span>
+                        <span>Vision Analysis</span>
                       </span>
                       <ArrowUpRight className="w-4 h-4" />
                     </button>
@@ -510,30 +489,12 @@ export const DashboardScreen: React.FC = () => {
 
                   <button
                     onClick={() => navigate('/timeline')}
-                    className="pill-chip py-2.5 px-5 text-[var(--theme-text-primary)] font-semibold text-xs flex items-center justify-between hover:bg-white/10 transition-colors cursor-pointer font-mono"
+                    className="pill-chip py-2.5 px-4 text-[var(--theme-text-primary)] font-semibold text-xs flex items-center justify-between hover:bg-white/10 transition-colors cursor-pointer font-mono"
                   >
-                    <span>Inspect in Min-Heap Timeline</span>
+                    <span>Timeline View</span>
                     <ArrowUpRight className="w-4 h-4 text-[var(--theme-text-dim)]" />
                   </button>
                 </div>
-
-                {/* Dual-signature row */}
-                {selectedEvidence.dualSignatures && (
-                  <div className="px-4 py-3 rounded-2xl bg-[#10b981]/5 border border-[#10b981]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex items-center space-x-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0" />
-                      <div>
-                        <div className="text-xs text-[#10b981] font-semibold tracking-wide">Cryptographic Dual-Custody Verified</div>
-                        <div className="text-[10px] text-[var(--theme-text-muted)] mt-0.5">
-                          Signed by {selectedEvidence.dualSignatures.officer} & {selectedEvidence.dualSignatures.custodian}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-mono text-[var(--theme-text-dim)] pill-chip px-3 py-1 shrink-0">
-                      {selectedEvidence.dualSignatures.timestamp}
-                    </span>
-                  </div>
-                )}
               </div>
             </div>
           )}
@@ -585,8 +546,11 @@ export const DashboardScreen: React.FC = () => {
             <div className="flex flex-col sm:flex-row items-start gap-4 p-4 rounded-2xl bg-white/5 border border-white/10">
               <div className="relative shrink-0">
                 <img
-                  src={activeSuspectModal.avatarUrl}
+                  src={activeSuspectModal.avatarUrl || DEFAULT_AVATAR}
                   alt={activeSuspectModal.name}
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = DEFAULT_AVATAR;
+                  }}
                   className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-[#f59e0b] p-0.5 shadow-md"
                 />
                 <div className="absolute -bottom-1 -right-1 bg-[var(--theme-bg-surface)] rounded-full p-1.5 border border-[#f59e0b]/40 shadow-sm">

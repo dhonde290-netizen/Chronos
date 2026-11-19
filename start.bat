@@ -22,8 +22,8 @@ for /d %%D in ("%~dp0.pgsql\*") do (
     )
 )
 
-echo [2/3] Launching Python FastAPI Backend (http://127.0.0.1:8000)...
-start "CHRONOS - FastAPI Backend" cmd /k "cd /d %~dp0 && %PYTHON_EXE% -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload"
+echo [2/3] Launching Python Forensic Database API Backend (http://127.0.0.1:8000)...
+start "CHRONOS - Database Backend" cmd /k "cd /d %~dp0 && python chronos_server.py"
 
 echo [3/3] Launching Frontend Development Server...
 start "CHRONOS - Frontend (Vite)" cmd /k "cd /d %~dp0frontend && npm run dev"

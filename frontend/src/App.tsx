@@ -12,7 +12,6 @@ import { CaseLogScreen } from './components/screens/CaseLogScreen';
 import { DashboardScreen } from './components/screens/DashboardScreen';
 import { TimelineScreen } from './components/screens/TimelineScreen';
 import { VisionGaitScreen } from './components/screens/VisionGaitScreen';
-import { LegalAuditScreen } from './components/screens/LegalAuditScreen';
 import { CourtDossierScreen } from './components/screens/CourtDossierScreen';
 import { KnowledgeGraphScreen } from './components/screens/KnowledgeGraphScreen';
 import { DebateArenaScreen } from './components/screens/DebateArenaScreen';
@@ -115,7 +114,7 @@ export function App() {
                       {/* Backward compatibility redirects */}
                       <Route path="/gait-analysis" element={<Navigate to="/vision-gait?tab=gait" replace />} />
                       <Route path="/field-capture" element={<Navigate to="/vision-gait?tab=intake" replace />} />
-                      <Route path="/legal-audit" element={<LegalAuditScreen />} />
+                      <Route path="/legal-audit" element={<Navigate to="/" replace />} />
                       <Route path="/court-dossier" element={<CourtDossierScreen />} />
                       <Route path="/knowledge-graph" element={<KnowledgeGraphScreen />} />
                       <Route path="/debate-arena" element={<DebateArenaScreen />} />

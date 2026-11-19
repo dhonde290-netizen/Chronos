@@ -10,7 +10,9 @@ import {
   Database,
   Plus,
   Lock,
-  X
+  X,
+  Trash2,
+  GripVertical
 } from 'lucide-react';
 
 import type { EvidenceType, TimelineEvent } from '../../types/forensic';
@@ -29,7 +31,16 @@ const getTypeConfig = (type: EvidenceType | string) => {
 };
 
 export const TimelineScreen: React.FC = () => {
-  const { timeline, setCopilotOpen, sendCopilotQuery, addTimelineEvent, userRole, metadata } = useCase();
+  const { 
+    timeline, 
+    setCopilotOpen, 
+    sendCopilotQuery, 
+    addTimelineEvent, 
+    removeTimelineEvent, 
+    reorderTimeline, 
+    userRole, 
+    metadata 
+  } = useCase();
 
   // Role gate: Unlocked for First Responder & Lead Detective
   const isUnlocked = ['first_responder', 'lead_detective'].includes(userRole);
@@ -136,6 +147,86 @@ export const TimelineScreen: React.FC = () => {
 
   const selectedEvent = timeline.find(e => e.id === selectedEventId) || timeline[0];
 
+  // Event removal handler
+  const handleDeleteEvent = (id: string, title?: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    const confirmed = window.confirm(
+      `Remove event "${title || id}" from the case timeline? This will update the chronological sequence.`
+    );
+    if (!confirmed) return;
+
+    removeTimelineEvent(id);
+
+    if (selectedEventId === id) {
+      const remaining = timeline.filter(item => item.id !== id);
+      setSelectedEventId(remaining[0]?.id || null);
+    }
+  };
+
+  // Drag and Drop reordering state & handlers
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  const handleDragStart = (e: React.DragEvent, index: number) => {
+    setDraggedIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(index));
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragOverIndex !== index) {
+      setDragOverIndex(index);
+    }
+  };
+
+  const handleDragEnter = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    setDragOverIndex(index);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (e: React.DragEvent, dropIndex: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === dropIndex) {
+      setDraggedIndex(null);
+      setDragOverIndex(null);
+      return;
+    }
+
+    if (activeFilter === 'ALL') {
+      const updated = [...timeline];
+      const [movedItem] = updated.splice(draggedIndex, 1);
+      updated.splice(dropIndex, 0, movedItem);
+      reorderTimeline(updated);
+    } else {
+      const draggedItem = filteredTimeline[draggedIndex];
+      const targetItem = filteredTimeline[dropIndex];
+      if (draggedItem && targetItem) {
+        const updated = [...timeline];
+        const fromPos = updated.findIndex(item => item.id === draggedItem.id);
+        const toPos = updated.findIndex(item => item.id === targetItem.id);
+        if (fromPos !== -1 && toPos !== -1) {
+          const [movedItem] = updated.splice(fromPos, 1);
+          updated.splice(toPos, 0, movedItem);
+          reorderTimeline(updated);
+        }
+      }
+    }
+
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDragOverIndex(null);
+  };
+
   return (
     <div className="flex-1 bg-transparent p-3 sm:p-5 md:p-6 lg:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto w-full">
       
@@ -145,6 +236,10 @@ export const TimelineScreen: React.FC = () => {
           <div className="flex items-center space-x-2 text-[10px] sm:text-[11px] font-mono font-semibold text-[var(--theme-cyan)] uppercase tracking-wider mb-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-cyan)]" />
             <span>Chronological Synthesis</span>
+            <span className="text-[var(--theme-text-dim)]">•</span>
+            <span className="text-[#00daf3] lowercase font-normal flex items-center gap-1">
+              <GripVertical className="w-3 h-3 inline" /> Drag cards to reorder
+            </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[var(--theme-text-primary)] tracking-tight">
             Case Timeline
@@ -209,17 +304,30 @@ export const TimelineScreen: React.FC = () => {
         {/* Events (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
           <div className="relative border-l border-[var(--theme-border-grid)] ml-2 sm:ml-3 pl-4 sm:pl-6 space-y-5 sm:space-y-6 pb-8 timeline-track-spine">
-            {filteredTimeline.map((event) => {
+            {filteredTimeline.map((event, index) => {
               const isSelected = selectedEvent?.id === event.id;
               const isViolation = !!event.alibiViolation;
               const tConf = getTypeConfig(event.type);
               const isVideoEvent = event.mediaUrl && (event.mediaUrl.startsWith('blob:') || event.mediaUrl.startsWith('data:video') || event.mediaUrl.endsWith('.mp4'));
+              const isDragging = draggedIndex === index;
+              const isDragOver = dragOverIndex === index && draggedIndex !== index;
 
               return (
                 <div
                   key={event.id}
+                  draggable={true}
+                  onDragStart={(e) => handleDragStart(e, index)}
+                  onDragOver={(e) => handleDragOver(e, index)}
+                  onDragEnter={(e) => handleDragEnter(e, index)}
+                  onDragLeave={handleDragLeave}
+                  onDrop={(e) => handleDrop(e, index)}
+                  onDragEnd={handleDragEnd}
                   onClick={() => setSelectedEventId(event.id)}
                   className={`relative p-4 sm:p-5 rounded-2xl border transition-all duration-300 ease-out cursor-pointer bg-[#121418]/80 backdrop-blur-md shadow-lg group timeline-event-card hover-lift active:scale-[0.99] ${
+                    isDragging ? 'opacity-40 scale-[0.98]' : ''
+                  } ${
+                    isDragOver ? 'border-t-4 border-t-[#00daf3] shadow-[0_-6px_16px_rgba(0,218,243,0.35)]' : ''
+                  } ${
                     isViolation
                       ? isSelected 
                         ? 'border-[#ef4444] shadow-[0_0_20px_rgba(239,68,68,0.15)] ring-1 ring-[#ef4444]/50 timeline-event-card-violation-selected'
@@ -249,12 +357,34 @@ export const TimelineScreen: React.FC = () => {
                       </span>
                     </div>
 
-                    {isViolation && (
-                      <span className="flex items-center space-x-1 text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-[#ef4444]/10 border border-[#ef4444]/30 text-[#ef4444] tracking-wide uppercase">
-                        <AlertTriangle className="w-3 h-3" />
-                        <span>Alibi Conflict</span>
-                      </span>
-                    )}
+                    <div className="flex items-center space-x-1.5">
+                      {isViolation && (
+                        <span className="flex items-center space-x-1 text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-[#ef4444]/10 border border-[#ef4444]/30 text-[#ef4444] tracking-wide uppercase">
+                          <AlertTriangle className="w-3 h-3" />
+                          <span>Alibi Conflict</span>
+                        </span>
+                      )}
+
+                      {/* Remove Button on Event Card */}
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteEvent(event.id, event.title, e)}
+                        className="p-1 rounded-md text-[var(--theme-text-dim)] hover:text-[#ef4444] hover:bg-[#ef4444]/15 transition-colors cursor-pointer"
+                        title="Remove event from timeline"
+                        aria-label={`Remove event ${event.title}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+
+                      {/* Drag Handle */}
+                      <div
+                        className="p-1 text-[var(--theme-text-dim)] hover:text-[#00daf3] cursor-grab active:cursor-grabbing transition-colors"
+                        title="Drag to reorder event"
+                        aria-label="Drag handle to reorder event"
+                      >
+                        <GripVertical className="w-3.5 h-3.5" />
+                      </div>
+                    </div>
                   </div>
 
                   <h3 className={`font-semibold text-sm mb-1.5 transition-colors ${isSelected ? 'text-[#00daf3]' : 'text-[var(--theme-text-primary)] group-hover:text-[var(--theme-text-secondary)]'}`}>
@@ -327,9 +457,20 @@ export const TimelineScreen: React.FC = () => {
                     </div>
                     <div className="text-[10px] text-[var(--theme-text-muted)]">{selectedEvent.title}</div>
                   </div>
-                  <span className="text-[10px] font-mono bg-[#ef4444]/15 text-[#ef4444] px-3 py-1 rounded-full border border-[#ef4444]/30 font-bold uppercase tracking-wider">
-                    SMT Proof
-                  </span>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-[10px] font-mono bg-[#ef4444]/15 text-[#ef4444] px-3 py-1 rounded-full border border-[#ef4444]/30 font-bold uppercase tracking-wider">
+                      SMT Proof
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteEvent(selectedEvent.id, selectedEvent.title)}
+                      className="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[#ef4444] hover:bg-[#ef4444]/15 border border-white/10 hover:border-[#ef4444]/30 transition-all cursor-pointer"
+                      title="Remove event from timeline"
+                      aria-label="Remove event"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-4">
@@ -364,16 +505,25 @@ export const TimelineScreen: React.FC = () => {
                     <span className="font-semibold text-[#ef4444]">SMT Solver Verdict:</span> Speed limit exceeded. Traversing downtown Manhattan at {selectedEvent.alibiViolation.requiredSpeedMph.toFixed(1)} mph is physically impossible.
                   </div>
 
-                  <div className="pt-2">
+                  <div className="pt-2 flex items-center gap-2.5">
                     <button
                       onClick={() => {
                         setCopilotOpen(true);
                         sendCopilotQuery(`Explain SMT solver proof for event ${selectedEvent.id}: ${selectedEvent.alibiViolation?.physicsSolver}`);
                       }}
-                      className="pill-btn-amber w-full py-2.5 px-6 rounded-full text-xs font-mono font-bold flex items-center justify-center space-x-2 cursor-pointer"
+                      className="pill-btn-amber flex-1 py-2.5 px-6 rounded-full text-xs font-mono font-bold flex items-center justify-center space-x-2 cursor-pointer"
                     >
                       <Activity className="w-3.5 h-3.5" />
                       <span>Inspect SMT Proof</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteEvent(selectedEvent.id, selectedEvent.title)}
+                      className="p-2.5 rounded-full border border-[#ef4444]/30 text-[#ef4444] hover:bg-[#ef4444]/15 transition-all cursor-pointer"
+                      title="Remove event from timeline"
+                      aria-label="Remove event from timeline"
+                    >
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
@@ -390,9 +540,20 @@ export const TimelineScreen: React.FC = () => {
                       <span>{selectedEvent.isoTime}</span>
                     </div>
                   </div>
-                  <span className={`text-[10px] font-mono font-bold px-3 py-1 rounded-full bg-[#181b22] border border-white/10 ${getTypeConfig(selectedEvent.type).text}`}>
-                    {selectedEvent.type}
-                  </span>
+                  <div className="flex items-center space-x-2">
+                    <span className={`text-[10px] font-mono font-bold px-3 py-1 rounded-full bg-[#181b22] border border-white/10 ${getTypeConfig(selectedEvent.type).text}`}>
+                      {selectedEvent.type}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteEvent(selectedEvent.id, selectedEvent.title)}
+                      className="p-1.5 rounded-lg text-[var(--theme-text-muted)] hover:text-[#ef4444] hover:bg-[#ef4444]/15 border border-white/10 hover:border-[#ef4444]/30 transition-all cursor-pointer"
+                      title="Remove event from timeline"
+                      aria-label="Remove event"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
                 {selectedEvent.mediaUrl && (
@@ -452,6 +613,18 @@ export const TimelineScreen: React.FC = () => {
                         {selectedEvent.hash}...
                       </span>
                     </div>
+                  </div>
+
+                  {/* Remove Event Action */}
+                  <div className="pt-2 border-t border-white/5 flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteEvent(selectedEvent.id, selectedEvent.title)}
+                      className="flex items-center space-x-1.5 text-xs font-mono text-[#ef4444] hover:bg-[#ef4444]/10 px-3 py-1.5 rounded-lg border border-[#ef4444]/25 transition-all cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Remove Event from Timeline</span>
+                    </button>
                   </div>
                 </div>
               </div>

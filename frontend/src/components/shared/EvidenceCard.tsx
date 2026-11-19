@@ -105,26 +105,6 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
           {item.description}
         </p>
 
-        {/* Confidence Score Bar with Dashed Separator */}
-        {item.confidenceScore !== undefined && (
-          <div className="dashed-separator pt-2.5 mb-3">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[9px] font-mono text-[var(--theme-text-dim)] tracking-widest uppercase font-semibold">Forensic Confidence</span>
-              <span className={`text-[10px] font-mono font-bold ${
-                item.confidenceScore >= 95 ? 'text-[#10b981]' : item.confidenceScore >= 80 ? 'text-[#00daf3]' : 'text-[#f59e0b]'
-              }`}>
-                {item.confidenceScore}%
-              </span>
-            </div>
-            <div className="w-full h-1.5 evidence-track-bar rounded-full overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${typeConfig.bar}`}
-                style={{ width: `${item.confidenceScore}%`, opacity: 0.8 }}
-              />
-            </div>
-          </div>
-        )}
-
         {/* Media (Video or Image) if available */}
         {item.imageSrc && (
           <div className="h-28 w-full overflow-hidden rounded-xl border border-[var(--theme-border-grid)] bg-[#0a0b0d] relative mb-2.5">
@@ -154,13 +134,12 @@ export const EvidenceCard: React.FC<EvidenceCardProps> = ({
           </div>
         )}
 
-        {/* Footer Pill Action (Matching Screenshot Pill Buttons) */}
-        <div className="pt-2 flex items-center justify-between text-[10px] font-mono text-[var(--theme-text-dim)]">
-          <span className="truncate max-w-[140px]">{item.location}</span>
-          <span className="pill-chip px-2.5 py-0.5 text-[9px] font-bold text-[#00daf3] group-hover:bg-[#00daf3]/10 transition-colors">
-            INSPECT →
-          </span>
-        </div>
+        {/* Footer Location */}
+        {item.location && (
+          <div className="pt-2 flex items-center text-[10px] font-mono text-[var(--theme-text-dim)]">
+            <span className="truncate">{item.location}</span>
+          </div>
+        )}
       </div>
     </div>
   );
