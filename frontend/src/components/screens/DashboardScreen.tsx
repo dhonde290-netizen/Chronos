@@ -684,20 +684,134 @@ export const DashboardScreen: React.FC = () => {
       )}
 
       {suspectDraft && (
-        <div className="fixed inset-0 z-[60] bg-[#0b0c0e]/80 backdrop-blur-lg flex items-center justify-center p-4" onMouseDown={e => { if (e.target === e.currentTarget && !suspectSaving) setSuspectDraft(null); }}>
-          <form onSubmit={saveSuspectDraft} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-white/10 bg-[var(--theme-bg-surface)] p-5 sm:p-7 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between"><div><div className="text-[10px] font-mono uppercase tracking-widest text-[#00daf3]">{suspects.some(item => item.id === suspectDraft.id) ? 'Update case person' : 'Add to case folder'}</div><h2 className="mt-1 text-xl font-bold text-[var(--theme-text-primary)]">Suspect / Person of Interest</h2></div><button type="button" onClick={() => setSuspectDraft(null)} className="rounded-full p-2 text-[var(--theme-text-muted)] hover:bg-white/10" aria-label="Close form"><X className="h-4 w-4" /></button></div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {([
-                ['name', 'Name'], ['alias', 'Alias / moniker'], ['role', 'Role / relationship'], ['knownLocation', 'Last known location'], ['vehicle', 'Vehicle / transit'], ['avatarUrl', 'Photo URL']
-              ] as const).map(([key, label]) => <label key={key} className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">{label}<input value={suspectDraft[key]} onChange={e => setSuspectDraft({ ...suspectDraft, [key]: e.target.value })} className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white/5 px-3 py-2.5 text-sm normal-case tracking-normal text-[var(--theme-text-primary)] outline-none focus:border-[#00daf3]" /></label>)}
-              <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">Threat level<select value={suspectDraft.threatLevel} onChange={e => setSuspectDraft({ ...suspectDraft, threatLevel: e.target.value as Suspect['threatLevel'] })} className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white px-3 py-2.5 text-sm text-slate-900"><option>CRITICAL</option><option>HIGH</option><option>ELEVATED</option><option>LOW</option></select></label>
-              <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">Alibi status<select value={suspectDraft.alibiStatus} onChange={e => setSuspectDraft({ ...suspectDraft, alibiStatus: e.target.value as Suspect['alibiStatus'] })} className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white px-3 py-2.5 text-sm text-slate-900"><option>VERIFYING</option><option>CONTRADICTED</option><option>BUSTED_SMT</option><option>CORROBORATED</option></select></label>
-              <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">Gait match confidence (%)<input type="number" min="0" max="100" value={suspectDraft.gaitMatchConfidence} onChange={e => setSuspectDraft({ ...suspectDraft, gaitMatchConfidence: Number(e.target.value) })} className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white/5 px-3 py-2.5 text-sm text-[var(--theme-text-primary)]" /></label>
+        <div
+          className="fixed inset-0 z-[60] bg-[#0b0c0e]/80 backdrop-blur-lg flex items-center justify-center p-3 sm:p-4 overflow-hidden animate-fade-in"
+          onMouseDown={e => { if (e.target === e.currentTarget && !suspectSaving) setSuspectDraft(null); }}
+        >
+          <form
+            onSubmit={saveSuspectDraft}
+            className="w-full max-w-2xl max-h-[85vh] sm:max-h-[82vh] flex flex-col rounded-3xl border border-white/10 bg-[var(--theme-bg-surface)] shadow-2xl overflow-hidden animate-scale-in"
+          >
+            {/* Pinned Card Header */}
+            <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[var(--theme-border-subtle)] shrink-0 bg-[var(--theme-bg-surface)]">
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-[#00daf3]">
+                  {suspects.some(item => item.id === suspectDraft.id) ? 'Update case person' : 'Add to case folder'}
+                </div>
+                <h2 className="mt-0.5 text-lg sm:text-xl font-bold text-[var(--theme-text-primary)]">
+                  Suspect / Person of Interest
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSuspectDraft(null)}
+                className="rounded-full p-2 text-[var(--theme-text-muted)] hover:text-[var(--theme-text-primary)] hover:bg-white/10 transition-colors"
+                aria-label="Close form"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">Investigative notes<textarea rows={4} value={suspectDraft.notes} onChange={e => setSuspectDraft({ ...suspectDraft, notes: e.target.value })} className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white/5 px-3 py-2.5 text-sm normal-case tracking-normal text-[var(--theme-text-primary)] outline-none focus:border-[#00daf3]" /></label>
-            {suspectFormError && <p className="text-sm text-red-500" role="alert">{suspectFormError}</p>}
-            <div className="flex justify-end gap-2"><button type="button" disabled={suspectSaving} onClick={() => setSuspectDraft(null)} className="rounded-xl border border-white/10 px-4 py-2 text-sm text-[var(--theme-text-muted)]">Cancel</button><button type="submit" disabled={suspectSaving} className="inline-flex items-center gap-2 rounded-xl bg-[#00daf3] px-4 py-2 text-sm font-bold text-[#05282e] disabled:opacity-50"><Save className="h-4 w-4" />{suspectSaving ? 'Saving…' : 'Save to case'}</button></div>
+
+            {/* Scrollable Form Body - Keeps all inputs safely inside the card */}
+            <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-3.5 smooth-scroll">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {([
+                  ['name', 'Name'],
+                  ['alias', 'Alias / moniker'],
+                  ['role', 'Role / relationship'],
+                  ['knownLocation', 'Last known location'],
+                  ['vehicle', 'Vehicle / transit'],
+                  ['avatarUrl', 'Photo URL']
+                ] as const).map(([key, label]) => (
+                  <label key={key} className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">
+                    {label}
+                    <input
+                      value={suspectDraft[key]}
+                      onChange={e => setSuspectDraft({ ...suspectDraft, [key]: e.target.value })}
+                      className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white/5 px-3 py-2 text-sm normal-case tracking-normal text-[var(--theme-text-primary)] outline-none focus:border-[#00daf3]"
+                    />
+                  </label>
+                ))}
+              </div>
+
+              {/* Status & Confidence row (3 columns to preserve vertical space) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">
+                  Threat level
+                  <select
+                    value={suspectDraft.threatLevel}
+                    onChange={e => setSuspectDraft({ ...suspectDraft, threatLevel: e.target.value as Suspect['threatLevel'] })}
+                    className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#00daf3]"
+                  >
+                    <option>CRITICAL</option>
+                    <option>HIGH</option>
+                    <option>ELEVATED</option>
+                    <option>LOW</option>
+                  </select>
+                </label>
+
+                <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">
+                  Alibi status
+                  <select
+                    value={suspectDraft.alibiStatus}
+                    onChange={e => setSuspectDraft({ ...suspectDraft, alibiStatus: e.target.value as Suspect['alibiStatus'] })}
+                    className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#00daf3]"
+                  >
+                    <option>VERIFYING</option>
+                    <option>CONTRADICTED</option>
+                    <option>BUSTED_SMT</option>
+                    <option>CORROBORATED</option>
+                  </select>
+                </label>
+
+                <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">
+                  Gait match confidence (%)
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={suspectDraft.gaitMatchConfidence}
+                    onChange={e => setSuspectDraft({ ...suspectDraft, gaitMatchConfidence: Number(e.target.value) })}
+                    className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white/5 px-3 py-2 text-sm text-[var(--theme-text-primary)] outline-none focus:border-[#00daf3]"
+                  />
+                </label>
+              </div>
+
+              <label className="block text-[10px] font-mono uppercase tracking-wider text-[var(--theme-text-muted)]">
+                Investigative notes
+                <textarea
+                  rows={2}
+                  value={suspectDraft.notes}
+                  onChange={e => setSuspectDraft({ ...suspectDraft, notes: e.target.value })}
+                  placeholder="Record preliminary observations, witness cross-references, or forensic leads..."
+                  className="mt-1 w-full rounded-xl border border-[var(--theme-border-subtle)] bg-white/5 px-3 py-2 text-sm normal-case tracking-normal text-[var(--theme-text-primary)] outline-none focus:border-[#00daf3] resize-none"
+                />
+              </label>
+
+              {suspectFormError && (
+                <p className="text-xs text-red-500 font-mono" role="alert">{suspectFormError}</p>
+              )}
+            </div>
+
+            {/* Pinned Card Footer - Always visible and within allotted card bounds */}
+            <div className="flex items-center justify-end gap-2.5 px-5 sm:px-6 py-3.5 border-t border-[var(--theme-border-subtle)] bg-[var(--theme-bg-surface)] shrink-0">
+              <button
+                type="button"
+                disabled={suspectSaving}
+                onClick={() => setSuspectDraft(null)}
+                className="rounded-xl border border-[var(--theme-border-subtle)] hover:bg-white/5 px-4 py-2 text-xs sm:text-sm font-medium text-[var(--theme-text-muted)] transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={suspectSaving}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#00daf3] hover:bg-[#00c5dc] px-4 py-2 text-xs sm:text-sm font-bold text-[#05282e] transition-colors disabled:opacity-50 cursor-pointer shadow-md"
+              >
+                <Save className="h-4 w-4" />
+                {suspectSaving ? 'Saving…' : 'Save to case'}
+              </button>
+            </div>
           </form>
         </div>
       )}
