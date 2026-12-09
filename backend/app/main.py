@@ -11,8 +11,8 @@ from backend.app.config import settings
 from backend.app.api.v1 import api_v1_router
 from backend.app.api.deps import get_orchestrator
 from backend.app.db import create_all_tables, AsyncSessionLocal
+from backend.app.db.seed import ensure_default_cases_seeded
 from backend.app.security.officers import sync_officer_accounts
-from backend.app.domain import Case, IncidentTypeEnum
 from backend.app.vision.model_loader import ensure_yolo_model
 
 
@@ -33,21 +33,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     orchestrator = get_orchestrator()
     async with AsyncSessionLocal() as session:
         await sync_officer_accounts(session)
-        await orchestrator.rebuild_from_db(session)
-
-        # Ensure default demo cases are seeded if empty
-        if "CASE-MH-8821" not in orchestrator.cases:
-            case_1 = Case(
-                case_number="CASE-MH-8821",
-                title="Operation Trishul Hawala // Reserve Bank Clearing Vault Sub-Level 2",
-                incident_type=IncidentTypeEnum.BURGLARY,
-                description="High-profile unauthorized penetration into Reserve Bank Clearing Vault Sub-Level 2 at BKC Mumbai.",
-                lead_investigator_id="OFF-8821",
-                incident_location={"address": "Bandra Kurla Complex (BKC), Mumbai", "lat": 19.0657, "lng": 72.8687},
-            )
-            await orchestrator.register_case_db(case_1, session)
-
+        await ensure_default_cases_seeded(session)
         await session.commit()
+        await orchestrator.rebuild_from_db(session)
 
     # Ensure YOLO11n ONNX model is present in the background so startup never blocks /health.
     yolo_task = asyncio.create_task(asyncio.to_thread(ensure_yolo_model))
