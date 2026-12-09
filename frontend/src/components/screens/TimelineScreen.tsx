@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 
 import type { EvidenceType, TimelineEvent } from '../../types/forensic';
-import { forensicService } from '../../services/forensicService';
 
 // Define our type configuration to match Evidence Vault
 const getTypeConfig = (type: EvidenceType | string) => {
@@ -100,22 +99,6 @@ export const TimelineScreen: React.FC = () => {
     addTimelineEvent(newEvent);
     setSelectedEventId(newId);
     setIsModalOpen(false);
-
-    // Persist to PostgreSQL database
-    try {
-      await forensicService.createTimelineEvent({
-        case_number: metadata?.caseId || 'CASE-MH-8821',
-        title: eventTitle.trim(),
-        event_type: mappedType,
-        description: desc,
-        source_ref: sourceCitation.trim(),
-        location: loc,
-        confidence: confidence / 100,
-        timestamp_epoch: eventDate.getTime() / 1000,
-      });
-    } catch (err) {
-      console.warn('Backend timeline event save fallback:', err);
-    }
 
     // Reset form fields
     setEventTitle('');

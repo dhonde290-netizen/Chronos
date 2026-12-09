@@ -42,8 +42,11 @@ def ensure_yolo_model(
     logger.info(
         "YOLO11n ONNX model not found. Downloading from Ultralytics GitHub (~6MB)..."
     )
+    tmp_path = model_dir / "yolo11n.onnx.tmp"
     try:
-        urllib.request.urlretrieve(model_url, model_path)
+        with urllib.request.urlopen(model_url, timeout=15) as response:
+            tmp_path.write_bytes(response.read())
+        tmp_path.replace(model_path)
         size_mb = model_path.stat().st_size / (1024 * 1024)
         logger.info("Downloaded yolo11n.onnx (%.1f MB) to %s", size_mb, model_path)
     except Exception as exc:
@@ -52,6 +55,8 @@ def ensure_yolo_model(
             "ForensicObjectDetector will fall back to mock detections.",
             exc,
         )
+        if tmp_path.exists():
+            tmp_path.unlink()
         if model_path.exists():
             model_path.unlink()
         return model_path

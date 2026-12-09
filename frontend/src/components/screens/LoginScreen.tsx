@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { apiClient } from '../../lib/apiClient';
 import { 
   Lock, 
   User, 
@@ -38,6 +39,10 @@ export const LoginScreen: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [isNetworkError, setIsNetworkError] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    void apiClient.pingHealth();
+  }, []);
 
   const clearFieldError = (field: string) => {
     setFieldErrors((current) => {
@@ -104,6 +109,9 @@ export const LoginScreen: React.FC = () => {
     } catch (err: any) {
       const msg = err?.detail || err?.message || '';
       const isConnectionIssue = 
+        Boolean(err?.isTimeout) ||
+        msg.includes('timed out') ||
+        msg.includes('Backend is not configured') ||
         msg.includes('Failed to fetch') || 
         msg.includes('NetworkError') || 
         msg.includes('Load failed') || 
@@ -112,7 +120,7 @@ export const LoginScreen: React.FC = () => {
 
       if (isConnectionIssue) {
         setIsNetworkError(true);
-        setError('Authentication service is unavailable. You can enter the standalone simulation mode below.');
+        setError('Authentication service is unavailable or waking up on Render. Retry in a moment or enter standalone simulation mode below.');
       } else {
         setIsNetworkError(false);
         setError(msg || 'Authentication failed. Please verify credentials.');
@@ -153,7 +161,7 @@ export const LoginScreen: React.FC = () => {
       loginOffline('LEAD_DETECTIVE');
     }
     sessionStorage.setItem('chronos_case_selected', 'true');
-    navigate('/vision?tab=gait');
+    navigate('/vision-gait?tab=gait');
   };
 
   const handleOfflineEnter = () => {
@@ -257,7 +265,7 @@ export const LoginScreen: React.FC = () => {
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#ef4444]" />
                 <span className="leading-relaxed font-medium">{error}</span>
               </div>
-              {isNetworkError && demoLoginEnabled && (
+              {isNetworkError && (
                 <button
                   type="button"
                   onClick={handleOfflineEnter}

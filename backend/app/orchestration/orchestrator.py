@@ -466,8 +466,13 @@ class MasterOrchestrator:
             except Exception:
                 inc_type = IncidentTypeEnum.OTHER
 
+            try:
+                case_uuid = uuid.UUID(db_case.id)
+            except (ValueError, TypeError):
+                case_uuid = uuid.uuid5(uuid.NAMESPACE_DNS, str(db_case.id))
+
             case = Case(
-                id=uuid.UUID(db_case.id),
+                id=case_uuid,
                 case_number=db_case.case_number,
                 title=db_case.title,
                 incident_type=inc_type,

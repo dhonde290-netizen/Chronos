@@ -2,6 +2,7 @@
 Master FastAPI Application Entrypoint for Project CHRONOS.
 Integrates CORS, security dependencies, API v1 routing, and application lifespans.
 """
+import asyncio
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 from fastapi import FastAPI
@@ -48,13 +49,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
         await session.commit()
 
-    # Ensure YOLO11n ONNX model is present (downloads ~6MB on first run)
-    ensure_yolo_model()
+    # Ensure YOLO11n ONNX model is present in the background so startup never blocks /health.
+    yolo_task = asyncio.create_task(asyncio.to_thread(ensure_yolo_model))
 
-    yield
-
-    # Shutdown: Clean up any active state if needed
-    pass
+    try:
+        yield
+    finally:
+        if not yolo_task.done():
+            yolo_task.cancel()
 
 
 def create_application() -> FastAPI:
@@ -82,6 +84,7 @@ def create_application() -> FastAPI:
     # Mount API v1 router
     app.include_router(api_v1_router, prefix=settings.API_V1_STR)
 
+    @app.get("/", tags=["Health"])
     @app.get("/health", tags=["Health"])
     async def health_check() -> dict[str, str]:
         return {

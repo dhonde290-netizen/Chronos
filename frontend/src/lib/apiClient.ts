@@ -1,8 +1,14 @@
+const DEFAULT_PRODUCTION_API_ORIGIN = 'https://chronos-backend-dzmn.onrender.com';
+const REQUEST_TIMEOUT_MS = 45000;
+
 const configuredApiUrl = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '');
-const apiOrigin = configuredApiUrl?.replace(/\/api\/v1$/i, '');
-export const API_BASE_URL = apiOrigin
-  ? `${apiOrigin}/api/v1`
-  : (import.meta.env.DEV ? 'http://localhost:8000/api/v1' : '');
+const configuredOrigin = configuredApiUrl?.replace(/\/api\/v1$/i, '');
+
+export const API_ORIGIN = configuredOrigin
+  ? configuredOrigin
+  : (import.meta.env.DEV ? 'http://localhost:8000' : DEFAULT_PRODUCTION_API_ORIGIN);
+
+export const API_BASE_URL = `${API_ORIGIN}/api/v1`;
 
 class ApiClient {
   getToken(): string | null {
@@ -14,6 +20,22 @@ class ApiClient {
       sessionStorage.setItem('chronos_token', token);
     } else {
       sessionStorage.removeItem('chronos_token');
+    }
+  }
+
+  async pingHealth(timeoutMs = 15000): Promise<boolean> {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(`${API_ORIGIN}/health`, {
+        method: 'GET',
+        signal: controller.signal,
+      });
+      return response.ok;
+    } catch {
+      return false;
+    } finally {
+      window.clearTimeout(timer);
     }
   }
 
@@ -32,12 +54,46 @@ class ApiClient {
       headers.set('Authorization', `Bearer ${token}`);
     }
 
+    const controller = new AbortController();
+    const externalSignal = options.signal;
+    let timedOut = false;
+
+    const onExternalAbort = () => controller.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        controller.abort();
+      } else {
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+      }
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, REQUEST_TIMEOUT_MS);
+
     const config: RequestInit = {
       ...options,
       headers,
+      signal: controller.signal,
     };
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+    } catch (err: any) {
+      if (timedOut) {
+        const timeoutErr = new Error('Connection to the Render backend timed out. The server may be waking up from sleep.') as any;
+        timeoutErr.isTimeout = true;
+        throw timeoutErr;
+      }
+      throw err;
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (externalSignal) {
+        externalSignal.removeEventListener('abort', onExternalAbort);
+      }
+    }
 
     if (response.status === 401 && endpoint !== '/auth/token' && endpoint !== '/auth/logout') {
       window.dispatchEvent(new Event('chronos:unauthorized'));

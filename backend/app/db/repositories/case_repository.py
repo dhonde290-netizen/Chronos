@@ -72,3 +72,7 @@ class CaseRepository:
             select(CaseORM.id).where(CaseORM.case_number == case_number)
         )
         return result.scalar_one_or_none() is not None
+
+    async def delete(self, case_orm: CaseORM) -> None:
+        await self._session.delete(case_orm)
+        await self._session.flush()

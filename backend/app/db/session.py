@@ -3,6 +3,8 @@ Async SQLAlchemy Engine & Session Factory for Project CHRONOS.
 Supports SQLite (dev/test) and PostgreSQL (production) via DATABASE_URL.
 """
 from collections.abc import AsyncGenerator
+from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -32,12 +34,26 @@ def _build_engine() -> AsyncEngine:
             echo=settings.DEBUG,
             connect_args={"check_same_thread": False},
         )
+
+    parsed = urlsplit(url)
+    query_params = dict(parse_qsl(parsed.query, keep_blank_values=True))
+    ssl_mode = (query_params.pop("sslmode", "") or query_params.pop("ssl", "")).lower()
+    cleaned_url = urlunsplit(parsed._replace(query=urlencode(query_params)))
+
+    connect_args: dict[str, Any] = {"timeout": 15}
+    hostname = parsed.hostname or ""
+    if ssl_mode in {"require", "verify-ca", "verify-full", "true", "1"} or (
+        not ssl_mode and hostname.endswith(".render.com")
+    ):
+        connect_args["ssl"] = "require"
+
     return create_async_engine(
-        url,
+        cleaned_url,
         echo=settings.DEBUG,
         pool_size=10,
         max_overflow=20,
         pool_pre_ping=True,
+        connect_args=connect_args,
     )
 
 
