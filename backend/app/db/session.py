@@ -3,6 +3,7 @@ Async SQLAlchemy Engine & Session Factory for Project CHRONOS.
 Supports SQLite (dev/test) and PostgreSQL (production) via DATABASE_URL.
 """
 from collections.abc import AsyncGenerator
+import logging
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from sqlalchemy.ext.asyncio import (
@@ -15,6 +16,17 @@ from sqlalchemy import inspect, text
 from sqlalchemy.engine import Connection
 from backend.app.config import settings
 from backend.app.db.base import Base
+
+logger = logging.getLogger(__name__)
+FALLBACK_SQLITE_URL = "sqlite+aiosqlite:///./chronos_forensics.db"
+
+
+def _build_sqlite_engine(url: str = FALLBACK_SQLITE_URL) -> AsyncEngine:
+    return create_async_engine(
+        url,
+        echo=settings.DEBUG,
+        connect_args={"check_same_thread": False},
+    )
 
 
 def _build_engine() -> AsyncEngine:
@@ -29,11 +41,7 @@ def _build_engine() -> AsyncEngine:
         url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
 
     if url.startswith("sqlite"):
-        return create_async_engine(
-            url,
-            echo=settings.DEBUG,
-            connect_args={"check_same_thread": False},
-        )
+        return _build_sqlite_engine(url)
 
     parsed = urlsplit(url)
     query_params = dict(parse_qsl(parsed.query, keep_blank_values=True))
@@ -71,11 +79,34 @@ AsyncSessionLocal: async_sessionmaker[AsyncSession] = async_sessionmaker(
 async def create_all_tables() -> None:
     """
     Creates all ORM tables if they don't exist.
-    Called on application startup.
+    Called on application startup. Falls back to local SQLite if the configured
+    PostgreSQL host is unreachable (e.g., expired free-tier Render database) so
+    the API server can still boot and serve requests.
     """
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-        await conn.run_sync(_apply_compatibility_migrations)
+    global engine
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+            await conn.run_sync(_apply_compatibility_migrations)
+    except Exception as exc:
+        if settings.DATABASE_URL.startswith("sqlite"):
+            raise
+        parsed = urlsplit(settings.DATABASE_URL)
+        logger.error(
+            "PostgreSQL database host %r is unreachable (%s: %s). "
+            "Falling back to local SQLite (%s) so the backend remains online. "
+            "Update DATABASE_URL in Render Environment with an active PostgreSQL database for persistent storage.",
+            parsed.hostname,
+            type(exc).__name__,
+            exc,
+            FALLBACK_SQLITE_URL,
+        )
+        await engine.dispose()
+        engine = _build_sqlite_engine()
+        AsyncSessionLocal.configure(bind=engine)
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+            await conn.run_sync(_apply_compatibility_migrations)
 
 
 def _apply_compatibility_migrations(connection: Connection) -> None:
