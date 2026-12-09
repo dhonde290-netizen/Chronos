@@ -2,7 +2,7 @@
 Evidence Repository — Async CRUD for EvidenceORM, CustodyTransferORM, and TimelineEventORM.
 """
 from typing import Optional
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.db.models import EvidenceORM, CustodyTransferORM, TimelineEventORM
 
@@ -88,3 +88,16 @@ class EvidenceRepository:
             select(TimelineEventORM).order_by(TimelineEventORM.timestamp_epoch.asc())
         )
         return list(result.scalars().all())
+
+    async def get_timeline_event(self, case_id: str, event_id: str) -> Optional[TimelineEventORM]:
+        result = await self._session.execute(
+            select(TimelineEventORM).where(
+                TimelineEventORM.case_id == case_id,
+                or_(TimelineEventORM.event_id == event_id, TimelineEventORM.id == event_id),
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def delete_timeline_event(self, event: TimelineEventORM) -> None:
+        await self._session.delete(event)
+        await self._session.flush()

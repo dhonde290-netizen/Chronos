@@ -1,7 +1,7 @@
 /**
  * Frontend forensic and vision analysis service connecting to Project CHRONOS REST APIs.
  */
-import { apiClient, API_BASE_URL } from '../lib/apiClient';
+import { apiClient, API_ORIGIN } from '../lib/apiClient';
 
 export interface PhotoDetection {
   label: string;
@@ -148,19 +148,26 @@ async function checkSuspectSupport(): Promise<boolean> {
   if (suspectApiSupported !== null) return suspectApiSupported;
   if (!suspectCheckPromise) {
     suspectCheckPromise = (async () => {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 10000);
       try {
-        const origin = API_BASE_URL.replace(/\/api\/v1\/?$/i, '');
-        const res = await fetch(`${origin}/openapi.json`);
+        const res = await fetch(`${API_ORIGIN}/openapi.json`, { signal: controller.signal });
         if (res.ok) {
           const spec = await res.json();
           const hasRoute = Boolean(spec?.paths && Object.keys(spec.paths).some((p: string) => p.includes('/suspects')));
           suspectApiSupported = hasRoute;
           return hasRoute;
         }
+        if (res.status === 404) {
+          suspectApiSupported = false;
+          return false;
+        }
       } catch {
-        // Fallback when OpenAPI spec cannot be reached
+        // Transient network/timeout error while backend wakes up: do not lock support to false.
+      } finally {
+        window.clearTimeout(timer);
+        suspectCheckPromise = null;
       }
-      suspectApiSupported = false;
       return false;
     })();
   }

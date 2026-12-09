@@ -162,6 +162,25 @@ async def get_case(
     return case_orm.to_dict()
 
 
+@router.delete("/{case_number}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_case(
+    case_number: str,
+    orchestrator: MasterOrchestrator = Depends(get_orchestrator),
+    user: dict[str, Any] = Depends(require_roles([SwornRoleEnum.LEAD_DETECTIVE, SwornRoleEnum.PROSECUTOR])),
+    db: AsyncSession = Depends(get_db_session),
+) -> Response:
+    """Deletes a case and its cascaded records from the database."""
+    repo = CaseRepository(db)
+    case_orm = await repo.get_by_case_number(case_number)
+    if not case_orm:
+        case_orm = await repo.get_by_id(case_number)
+    if not case_orm:
+        raise HTTPException(status_code=404, detail="Case not found.")
+    orchestrator.cases.pop(case_orm.case_number, None)
+    await repo.delete(case_orm)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post("/{case_number}/seal")
 async def seal_case_for_court(
     case_number: str,

@@ -4,7 +4,7 @@ import time
 import uuid
 from typing import Any, Optional
 import numpy as np
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form
+from fastapi import APIRouter, Depends, HTTPException, Response, status, UploadFile, File, Form
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -565,6 +565,35 @@ async def get_case_timeline(
 
     events = await ev_repo.list_timeline_by_case(case.id)
     return [ev.to_dict() for ev in events]
+
+
+@router.delete("/timeline/{case_number}/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_case_timeline_event(
+    case_number: str,
+    event_id: str,
+    orchestrator: MasterOrchestrator = Depends(get_orchestrator),
+    user: dict[str, Any] = Depends(require_roles([
+        SwornRoleEnum.FIRST_RESPONDER,
+        SwornRoleEnum.LEAD_DETECTIVE,
+        SwornRoleEnum.LAB_EXAMINER,
+        SwornRoleEnum.PROSECUTOR,
+    ])),
+    db: AsyncSession = Depends(get_db_session),
+) -> Response:
+    """Deletes a timeline event from the database and in-memory orchestrator."""
+    case = await CaseRepository(db).get_by_case_number(case_number)
+    if not case:
+        raise HTTPException(status_code=404, detail=f"Case #{case_number} not found.")
+    ev_repo = EvidenceRepository(db)
+    event = await ev_repo.get_timeline_event(case.id, event_id)
+    if not event:
+        raise HTTPException(status_code=404, detail=f"Timeline event '{event_id}' not found.")
+    orchestrator.timeline_events = [
+        item for item in orchestrator.timeline_events
+        if item.event_id not in {event.event_id, event.id}
+    ]
+    await ev_repo.delete_timeline_event(event)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # ---------------------------------------------------------------------------

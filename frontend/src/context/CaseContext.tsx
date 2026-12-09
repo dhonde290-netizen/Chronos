@@ -485,13 +485,15 @@ export const CaseProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addTimelineEvent = (event: TimelineEvent) => {
     const targetCase = cases.find(c => c.id === activeCaseId) || cases.find(c => c.caseId === activeCaseId) || cases[0];
     if (targetCase) {
+      const parsedEpoch = event.isoTime ? Date.parse(event.isoTime) : NaN;
       forensicService.createTimelineEvent({
         case_number: targetCase.caseId,
         title: event.title,
         event_type: event.type,
         description: event.description,
         source_ref: event.source,
-        location: event.location
+        location: event.location,
+        timestamp_epoch: Number.isFinite(parsedEpoch) ? parsedEpoch / 1000 : undefined,
       }).catch(() => {});
     }
 
